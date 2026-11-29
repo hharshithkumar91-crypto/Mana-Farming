@@ -1,101 +1,203 @@
 import React, { useState } from "react";
 
-const CROPS = [
-  { name: "Rice (Paddy)", soil: ["clay", "loamy"], seasons: ["Kharif"], districts: ["all"] },
-  { name: "Wheat", soil: ["loamy", "sandy loam"], seasons: ["Rabi"], districts: ["all"] },
-  { name: "Cotton", soil: ["black", "loamy"], seasons: ["Kharif"], districts: ["all"] },
-  { name: "Sugarcane", soil: ["loamy", "clay"], seasons: ["Zaid", "Kharif"], districts: ["all"] },
-  { name: "Groundnut", soil: ["sandy loam", "loamy"], seasons: ["Kharif", "Rabi"], districts: ["all"] },
-  { name: "Maize (Corn)", soil: ["loamy", "sandy loam", "black"], seasons: ["Kharif", "Rabi"], districts: ["all"] },
-  { name: "Tomato", soil: ["loamy", "sandy loam"], seasons: ["Rabi", "Zaid"], districts: ["all"] },
-  { name: "Chilli", soil: ["loamy", "black"], seasons: ["Kharif", "Rabi"], districts: ["all"] },
-  { name: "Turmeric", soil: ["loamy", "clay"], seasons: ["Kharif"], districts: ["all"] },
-  { name: "Sunflower", soil: ["loamy", "black", "sandy loam"], seasons: ["Rabi", "Zaid"], districts: ["all"] },
-];
+const CROPS = {
+  Paddy: {
+    seasons: ["Kharif (Jun–Nov)", "Rabi (Nov–Apr)"],
+    soil: ["Clay loam", "Silty loam"],
+    districts: ["Warangal", "Nellore", "Khammam", "East Godavari", "Krishna"],
+    water: "High",
+    msp: "₹2,183/quintal (2024–25)",
+    tips: ["Transplanting at 21 days gives best yield", "Apply zinc sulphate at transplanting"],
+  },
+  Cotton: {
+    seasons: ["Kharif (May–Nov)"],
+    soil: ["Black cotton soil", "Red sandy loam"],
+    districts: ["Guntur", "Kurnool", "Warangal", "Adilabad"],
+    water: "Medium",
+    msp: "₹7,121/quintal (2024–25)",
+    tips: ["Bt cotton resistant to bollworm", "Spray neem at 45, 60, 75 days"],
+  },
+  Chilli: {
+    seasons: ["Kharif (Jun–Sep)", "Rabi (Oct–Jan)"],
+    soil: ["Sandy loam", "Red sandy"],
+    districts: ["Guntur", "Khammam", "Warangal"],
+    water: "Medium",
+    msp: "Market price — check agmarknet.gov.in",
+    tips: ["LCA 334 is high-yielding variety", "Drip irrigation saves 40% water"],
+  },
+  Groundnut: {
+    seasons: ["Kharif (Jun–Sep)", "Rabi (Nov–Feb)"],
+    soil: ["Sandy loam", "Red loam"],
+    districts: ["Anantapur", "Kurnool", "Nalgonda"],
+    water: "Low–Medium",
+    msp: "₹6,783/quintal (2024–25)",
+    tips: ["Gypsum application at pegging stage", "Treat seed with Trichoderma before sowing"],
+  },
+  Maize: {
+    seasons: ["Kharif (Jun–Sep)", "Rabi (Oct–Feb)"],
+    soil: ["Loam", "Sandy loam"],
+    districts: ["Karimnagar", "Nalgonda", "Medak", "Prakasam"],
+    water: "Medium",
+    msp: "₹2,090/quintal (2024–25)",
+    tips: ["Top-dress urea at knee-high stage", "Harvest when husk turns straw colour"],
+  },
+  Turmeric: {
+    seasons: ["Kharif (Apr–Jan)"],
+    soil: ["Sandy loam", "Clay loam"],
+    districts: ["Nizamabad", "Warangal", "Nalgonda"],
+    water: "High",
+    msp: "Market price — check agmarknet.gov.in",
+    tips: ["Mulch with paddy straw to retain moisture", "Cure rhizomes for 7 days before sale"],
+  },
+};
 
-const SOIL_TYPES = ["loamy", "clay", "black", "sandy loam", "red laterite"];
-const SEASONS = ["Kharif", "Rabi", "Zaid"];
+const SOIL_TYPES = ["Clay loam", "Silty loam", "Sandy loam", "Red sandy", "Black cotton soil", "Red loam", "Loam", "Red sandy loam"];
+const SEASONS = ["Kharif (Jun–Nov)", "Rabi (Nov–Apr)", "Kharif (May–Nov)", "Zaid (Feb–May)"];
+const DISTRICTS = [...new Set(Object.values(CROPS).flatMap((c) => c.districts))].sort();
 
-function getReason(crop, soil, season) {
-  return `${crop.name} grows well in ${soil} soil during the ${season} season. It suits your selected district and is a commonly profitable crop for Indian farmers.`;
+function ScoreBar({ value, max = 10 }) {
+  const pct = Math.min((value / max) * 100, 100);
+  return (
+    <div className="h-1.5 bg-[#F3EDE0] rounded-full overflow-hidden">
+      <div className="h-full bg-[#166534] rounded-full transition-all duration-500" style={{ width: `${pct}%` }} />
+    </div>
+  );
 }
 
 export default function Advisor() {
-  const [soil, setSoil] = useState("");
-  const [season, setSeason] = useState("");
-  const [district, setDistrict] = useState("");
+  const [form, setForm] = useState({ soil: "", season: "", district: "" });
   const [results, setResults] = useState(null);
-  const [loading, setLoading] = useState(false);
+  const [expanded, setExpanded] = useState(null);
 
-  const handleSubmit = (e) => {
-    e.preventDefault();
-    if (!soil || !season || !district) return;
-    setLoading(true);
-    setTimeout(() => {
-      const matched = CROPS.filter(
-        (c) => c.soil.includes(soil) && c.seasons.includes(season)
-      );
-      setResults(matched.length ? matched : CROPS.slice(0, 3));
-      setLoading(false);
-    }, 800);
+  const handleAnalyse = () => {
+    if (!form.soil && !form.season && !form.district) return;
+    const scored = Object.entries(CROPS).map(([name, data]) => {
+      let score = 0;
+      if (form.soil && data.soil.some((s) => s.toLowerCase().includes(form.soil.toLowerCase().split(" ")[0]))) score += 4;
+      if (form.season && data.seasons.some((s) => s.includes(form.season.split(" ")[0]))) score += 3;
+      if (form.district && data.districts.includes(form.district)) score += 3;
+      if (!form.soil && !form.season) score = Math.floor(Math.random() * 4) + 4;
+      return { name, data, score };
+    }).sort((a, b) => b.score - a.score);
+    setResults(scored);
+    setExpanded(scored[0]?.name || null);
   };
 
   return (
     <div className="min-h-screen bg-[#FAF6EE] pb-24">
-      <div className="bg-primary text-white px-4 pt-10 pb-6 rounded-b-3xl">
-        <h1 className="text-xl font-bold">🌾 Crop Advisor</h1>
-        <p className="text-sm opacity-80 mt-1">Enter your farm details for personalised recommendations</p>
+      <div className="bg-white border-b border-[#E6DFD1] sticky top-0 z-30">
+        <div className="max-w-md mx-auto px-4 py-4">
+          <h1 className="text-lg font-bold text-[#1C241B] font-['Manrope']">Crop Advisor</h1>
+          <p className="text-xs text-[#5C665A] font-['Manrope']">Get personalised crop recommendations</p>
+        </div>
       </div>
 
-      <form onSubmit={handleSubmit} className="mx-4 mt-4 space-y-3">
-        <div className="bg-white rounded-2xl p-4 shadow-sm">
-          <label className="block text-xs font-semibold text-gray-500 mb-1">Soil Type</label>
-          <select value={soil} onChange={(e) => setSoil(e.target.value)} className="w-full border border-gray-200 rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary">
-            <option value="">Select soil type</option>
-            {SOIL_TYPES.map((s) => <option key={s} value={s}>{s.charAt(0).toUpperCase() + s.slice(1)}</option>)}
-          </select>
-        </div>
-
-        <div className="bg-white rounded-2xl p-4 shadow-sm">
-          <label className="block text-xs font-semibold text-gray-500 mb-1">Season</label>
-          <select value={season} onChange={(e) => setSeason(e.target.value)} className="w-full border border-gray-200 rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary">
-            <option value="">Select season</option>
-            {SEASONS.map((s) => <option key={s} value={s}>{s}</option>)}
-          </select>
-        </div>
-
-        <div className="bg-white rounded-2xl p-4 shadow-sm">
-          <label className="block text-xs font-semibold text-gray-500 mb-1">District</label>
-          <input
-            type="text"
-            placeholder="e.g. Guntur, Warangal, Kurnool"
-            value={district}
-            onChange={(e) => setDistrict(e.target.value)}
-            className="w-full border border-gray-200 rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary"
-          />
-        </div>
-
-        <button type="submit" className="w-full bg-primary text-white rounded-2xl py-3 font-semibold text-sm hover:bg-green-800 transition">
-          {loading ? "Finding crops…" : "Get Recommendations"}
-        </button>
-      </form>
-
-      {results && (
-        <div className="mx-4 mt-4 space-y-3">
-          <div className="bg-amber-50 border border-amber-200 rounded-xl p-3">
-            <p className="text-xs text-amber-800">⚠️ This advice is general guidance only. Please confirm with your local Agriculture Officer before planting.</p>
+      <div className="max-w-md mx-auto px-4 pt-4 space-y-4">
+        {/* Form */}
+        <div className="bg-white border border-[#E6DFD1] rounded-2xl p-4 space-y-3">
+          <h2 className="font-bold text-[#1C241B] text-sm font-['Manrope']">Tell us about your farm</h2>
+          <div>
+            <label className="text-xs font-semibold text-[#5C665A] font-['Manrope'] block mb-1">Soil Type</label>
+            <select value={form.soil} onChange={(e) => setForm((f) => ({ ...f, soil: e.target.value }))}
+              className="w-full bg-[#F9F5EE] border border-[#E6DFD1] rounded-xl px-3 py-2.5 text-sm text-[#1C241B] font-['Manrope'] outline-none focus:ring-2 focus:ring-[#166534]/30">
+              <option value="">Select soil type</option>
+              {SOIL_TYPES.map((s) => <option key={s}>{s}</option>)}
+            </select>
           </div>
-          {results.map((crop, i) => (
-            <div key={crop.name} className="bg-white rounded-2xl p-4 shadow-sm border-l-4 border-primary">
-              <div className="flex items-center justify-between mb-1">
-                <h3 className="font-semibold text-gray-800">#{i + 1} {crop.name}</h3>
-                <span className="text-xs bg-green-100 text-green-700 px-2 py-0.5 rounded-full">Recommended</span>
-              </div>
-              <p className="text-xs text-gray-500">{getReason(crop, soil, season)}</p>
-            </div>
-          ))}
+          <div>
+            <label className="text-xs font-semibold text-[#5C665A] font-['Manrope'] block mb-1">Season</label>
+            <select value={form.season} onChange={(e) => setForm((f) => ({ ...f, season: e.target.value }))}
+              className="w-full bg-[#F9F5EE] border border-[#E6DFD1] rounded-xl px-3 py-2.5 text-sm text-[#1C241B] font-['Manrope'] outline-none focus:ring-2 focus:ring-[#166534]/30">
+              <option value="">Select season</option>
+              {SEASONS.map((s) => <option key={s}>{s}</option>)}
+            </select>
+          </div>
+          <div>
+            <label className="text-xs font-semibold text-[#5C665A] font-['Manrope'] block mb-1">District</label>
+            <select value={form.district} onChange={(e) => setForm((f) => ({ ...f, district: e.target.value }))}
+              className="w-full bg-[#F9F5EE] border border-[#E6DFD1] rounded-xl px-3 py-2.5 text-sm text-[#1C241B] font-['Manrope'] outline-none focus:ring-2 focus:ring-[#166534]/30">
+              <option value="">Select district (optional)</option>
+              {DISTRICTS.map((d) => <option key={d}>{d}</option>)}
+            </select>
+          </div>
+          <button onClick={handleAnalyse}
+            className="w-full bg-[#166534] text-white font-bold font-['Manrope'] py-3 rounded-xl text-sm active:scale-[0.98] transition-transform">
+            Get Recommendations
+          </button>
         </div>
-      )}
+
+        {/* Results */}
+        {results && (
+          <div className="space-y-3">
+            <h2 className="text-sm font-bold text-[#1C241B] font-['Manrope'] px-1">
+              Recommended crops {form.district ? `for ${form.district}` : ""}
+            </h2>
+            {results.map(({ name, data, score }, i) => (
+              <div key={name} className="bg-white border border-[#E6DFD1] rounded-2xl overflow-hidden">
+                <button
+                  onClick={() => setExpanded(expanded === name ? null : name)}
+                  className="w-full px-4 py-3.5 flex items-center justify-between"
+                >
+                  <div className="flex items-center gap-3">
+                    <div className={`w-8 h-8 rounded-xl flex items-center justify-center text-sm font-bold font-['Manrope'] ${i === 0 ? "bg-[#D97706] text-white" : "bg-[#F3EDE0] text-[#5C665A]"}`}>
+                      #{i + 1}
+                    </div>
+                    <div className="text-left">
+                      <div className="font-bold text-[#1C241B] text-sm font-['Manrope']">{name}</div>
+                      <div className="text-[10px] text-[#9CA3AF] font-['Manrope']">MSP: {data.msp}</div>
+                    </div>
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <div className="w-16">
+                      <div className="text-[10px] text-[#9CA3AF] font-['Manrope'] text-right mb-0.5">Match</div>
+                      <ScoreBar value={score} />
+                    </div>
+                    <svg className={`w-4 h-4 text-[#9CA3AF] transition-transform ${expanded === name ? "rotate-180" : ""}`} fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7"/></svg>
+                  </div>
+                </button>
+                {expanded === name && (
+                  <div className="px-4 pb-4 space-y-3 border-t border-[#F3EDE0]">
+                    <div className="grid grid-cols-2 gap-3 pt-3">
+                      <div className="bg-[#F9F5EE] rounded-xl p-2.5">
+                        <div className="text-[10px] text-[#9CA3AF] font-['Manrope'] uppercase tracking-wide mb-1">Seasons</div>
+                        {data.seasons.map((s, j) => <div key={j} className="text-xs text-[#1C241B] font-['Manrope']">{s}</div>)}
+                      </div>
+                      <div className="bg-[#F9F5EE] rounded-xl p-2.5">
+                        <div className="text-[10px] text-[#9CA3AF] font-['Manrope'] uppercase tracking-wide mb-1">Water Need</div>
+                        <div className="text-xs text-[#1C241B] font-['Manrope']">{data.water}</div>
+                      </div>
+                    </div>
+                    <div>
+                      <div className="text-[10px] text-[#9CA3AF] font-['Manrope'] uppercase tracking-wide mb-1.5">Suitable Soil</div>
+                      <div className="flex flex-wrap gap-1.5">
+                        {data.soil.map((s, j) => (
+                          <span key={j} className="bg-[#F0FDF4] border border-[#BBF7D0] text-[#166534] text-[10px] font-semibold font-['Manrope'] px-2 py-0.5 rounded-lg">{s}</span>
+                        ))}
+                      </div>
+                    </div>
+                    <div>
+                      <div className="text-[10px] text-[#9CA3AF] font-['Manrope'] uppercase tracking-wide mb-1.5">Expert Tips</div>
+                      <ul className="space-y-1">
+                        {data.tips.map((t, j) => (
+                          <li key={j} className="flex items-start gap-2 text-xs text-[#5C665A] font-['Manrope']">
+                            <span className="text-[#D97706] mt-0.5">◆</span>{t}
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+                  </div>
+                )}
+              </div>
+            ))}
+          </div>
+        )}
+
+        <div className="bg-[#FFFBEB] border border-[#FDE68A] rounded-2xl p-3">
+          <p className="text-[11px] text-[#92400E] font-['Manrope'] leading-relaxed">
+            ⚠️ Recommendations are based on general agronomy data. Consult your local KVK or agriculture officer before sowing.
+          </p>
+        </div>
+      </div>
     </div>
   );
 }

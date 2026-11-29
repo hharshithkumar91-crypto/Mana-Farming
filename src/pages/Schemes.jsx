@@ -2,112 +2,190 @@ import React, { useState } from "react";
 
 const SCHEMES = [
   {
+    id: "pmkisan",
+    emoji: "💰",
     name: "PM-KISAN",
-    desc: "Direct income support of ₹6,000 per year to farmer families.",
-    link: "https://pmkisan.gov.in",
-    questions: [
-      { q: "Do you own agricultural land?", key: "land" },
-      { q: "Is your annual family income below ₹2 lakh?", key: "income" },
-      { q: "Are you a small or marginal farmer?", key: "marginal" },
+    fullName: "Pradhan Mantri Kisan Samman Nidhi",
+    benefit: "₹6,000/year (₹2,000 per instalment)",
+    frequency: "3 instalments per year",
+    who: "Small & marginal land-holding farmers",
+    color: "#166534",
+    bg: "#F0FDF4",
+    border: "#BBF7D0",
+    eligibility: [
+      "Must be a landholding farmer",
+      "Land records must be in your name",
+      "Aadhaar card is mandatory",
+      "Active bank account linked to Aadhaar",
+      "Not an income tax payer",
     ],
-    minYes: 2,
+    howToApply: "Visit pmkisan.gov.in or your nearest Common Service Centre (CSC)",
+    helpline: "155261 / 011-24300606",
+    documents: ["Aadhaar Card", "Land records (7/12 or Patta)", "Bank passbook", "Mobile number"],
   },
   {
-    name: "PM Fasal Bima Yojana",
-    desc: "Crop insurance coverage against natural calamities, pests and disease.",
-    link: "https://pmfby.gov.in",
-    questions: [
-      { q: "Do you grow notified crops in your area?", key: "notified" },
-      { q: "Have you taken a crop loan from a bank?", key: "loan" },
+    id: "pmfby",
+    emoji: "🛡️",
+    name: "PMFBY",
+    fullName: "Pradhan Mantri Fasal Bima Yojana",
+    benefit: "Crop insurance against natural losses",
+    frequency: "Per season (Kharif & Rabi)",
+    who: "All farmers growing notified crops",
+    color: "#D97706",
+    bg: "#FFFBEB",
+    border: "#FDE68A",
+    eligibility: [
+      "Must be cultivating a notified crop",
+      "Must have a valid land record or tenancy agreement",
+      "Must enrol before cut-off date",
+      "Loanee farmers auto-enrolled through banks",
+      "Non-loanee farmers can apply voluntarily",
     ],
-    minYes: 1,
+    howToApply: "Apply at your nearest bank or on the PMFBY portal (pmfby.gov.in)",
+    helpline: "1800-200-7710",
+    documents: ["Aadhaar Card", "Sown certificate", "Bank account details", "Land record"],
   },
   {
-    name: "Kisan Credit Card (KCC)",
-    desc: "Short-term credit up to ₹3 lakh at subsidised interest for farming needs.",
-    link: "https://nabard.org/kcc.aspx",
-    questions: [
-      { q: "Do you have land records in your name?", key: "records" },
-      { q: "Do you have a bank account?", key: "bank" },
+    id: "kcc",
+    emoji: "💳",
+    name: "Kisan Credit Card",
+    fullName: "Kisan Credit Card (KCC) Scheme",
+    benefit: "Credit up to ₹3 lakh at 4% interest p.a.",
+    frequency: "Annual — renewable",
+    who: "All farmers, including tenant farmers & SHGs",
+    color: "#1D4ED8",
+    bg: "#EFF6FF",
+    border: "#BFDBFE",
+    eligibility: [
+      "Must be engaged in agriculture / allied activities",
+      "Should have a satisfactory credit history",
+      "Tenant farmers eligible with valid lease agreement",
+      "Joint Liability Group (JLG) members eligible",
     ],
-    minYes: 2,
+    howToApply: "Apply at your nearest bank (SBI, cooperative bank, RRB etc.)",
+    helpline: "Contact your nearest nationalised bank",
+    documents: ["Aadhaar Card", "PAN Card", "Land records / lease deed", "2 passport photos", "Bank account"],
   },
   {
-    name: "eNAM (National Agriculture Market)",
-    desc: "Online trading platform to sell produce at transparent prices.",
-    link: "https://enam.gov.in",
-    questions: [
-      { q: "Do you have a smartphone or computer access?", key: "device" },
-      { q: "Is your nearest mandi linked to eNAM?", key: "mandi" },
+    id: "enam",
+    emoji: "🏪",
+    name: "eNAM",
+    fullName: "National Agriculture Market",
+    benefit: "Better price discovery by selling online",
+    frequency: "Ongoing — per crop sale",
+    who: "Any farmer wanting to sell at a registered mandi",
+    color: "#7C3AED",
+    bg: "#F5F3FF",
+    border: "#DDD6FE",
+    eligibility: [
+      "Farmer must be registered on eNAM portal",
+      "Produce must be from a notified commodity",
+      "Must have Aadhaar and bank account",
+      "Must be in a state with eNAM-registered mandis",
     ],
-    minYes: 1,
+    howToApply: "Register at enam.gov.in or at your APMC mandi office",
+    helpline: "1800-270-0224",
+    documents: ["Aadhaar Card", "Bank account details", "Mobile number"],
+  },
+  {
+    id: "pkvy",
+    emoji: "🌱",
+    name: "PKVY",
+    fullName: "Paramparagat Krishi Vikas Yojana",
+    benefit: "₹50,000/ha over 3 years for organic farming",
+    frequency: "3-year programme",
+    who: "Farmers transitioning to organic farming",
+    color: "#166534",
+    bg: "#F0FDF4",
+    border: "#BBF7D0",
+    eligibility: [
+      "Must form a cluster of 50 farmers (20 ha minimum)",
+      "Must commit to chemical-free farming",
+      "Must get third-party organic certification",
+    ],
+    howToApply: "Contact your District Agriculture Officer or visit pgsindia.net",
+    helpline: "Contact district agriculture office",
+    documents: ["Aadhaar Card", "Land records", "Group formation certificate"],
   },
 ];
 
-function SchemeCard({ scheme }) {
-  const [answers, setAnswers] = useState({});
-  const [checked, setChecked] = useState(false);
-
-  const toggle = (key) => setAnswers((a) => ({ ...a, [key]: !a[key] }));
-  const yesCount = Object.values(answers).filter(Boolean).length;
-  const eligible = checked && yesCount >= scheme.minYes;
-
-  return (
-    <div className="bg-white rounded-2xl shadow-sm p-4">
-      <h3 className="font-bold text-gray-800 text-sm mb-1">{scheme.name}</h3>
-      <p className="text-xs text-gray-500 mb-3">{scheme.desc}</p>
-
-      <p className="text-xs font-semibold text-gray-600 uppercase tracking-wide mb-2">Quick Eligibility Check</p>
-      <div className="space-y-2 mb-3">
-        {scheme.questions.map((q) => (
-          <label key={q.key} className="flex items-center space-x-2 cursor-pointer">
-            <input
-              type="checkbox"
-              checked={!!answers[q.key]}
-              onChange={() => toggle(q.key)}
-              className="accent-primary"
-            />
-            <span className="text-xs text-gray-700">{q.q}</span>
-          </label>
-        ))}
-      </div>
-
-      <button
-        onClick={() => setChecked(true)}
-        className="text-xs bg-primary/10 text-primary px-3 py-1.5 rounded-xl font-semibold"
-      >
-        Check Eligibility
-      </button>
-
-      {checked && (
-        <div className={`mt-3 p-3 rounded-xl text-xs ${eligible ? "bg-[#FAF6EE] border border-green-200 text-green-800" : "bg-gray-50 border border-gray-200 text-gray-700"}`}>
-          {eligible
-            ? `✅ You may qualify for ${scheme.name}. Visit the official portal to apply.`
-            : `ℹ️ You may not meet the basic criteria. Check the official portal for full eligibility details.`}
-          <br />
-          <span className="font-semibold">Note: This is a suggestion only. The app does not guarantee eligibility.</span>
-        </div>
-      )}
-
-      <a href={scheme.link} target="_blank" rel="noopener noreferrer" className="mt-3 flex items-center text-xs text-primary font-semibold hover:underline">
-        Visit Official Portal →
-      </a>
-    </div>
-  );
-}
-
 export default function Schemes() {
+  const [expanded, setExpanded] = useState("pmkisan");
+
   return (
     <div className="min-h-screen bg-[#FAF6EE] pb-24">
-      <div className="bg-primary text-white px-4 pt-10 pb-6 rounded-b-3xl">
-        <h1 className="text-xl font-bold">🏛️ Government Schemes</h1>
-        <p className="text-sm opacity-80 mt-1">Check eligibility and apply via official portals</p>
+      <div className="bg-white border-b border-[#E6DFD1] sticky top-0 z-30">
+        <div className="max-w-md mx-auto px-4 py-4">
+          <h1 className="text-lg font-bold text-[#1C241B] font-['Manrope']">Government Schemes</h1>
+          <p className="text-xs text-[#5C665A] font-['Manrope']">Benefits you may be eligible for</p>
+        </div>
       </div>
-      <div className="mx-4 mt-4 bg-amber-50 border border-amber-200 rounded-xl p-3 mb-4">
-        <p className="text-xs text-amber-800">ℹ️ This app only suggests schemes to check. It does not confirm eligibility. Always verify through the official government portal.</p>
-      </div>
-      <div className="mx-4 space-y-4">
-        {SCHEMES.map((s) => <SchemeCard key={s.name} scheme={s} />)}
+
+      <div className="max-w-md mx-auto px-4 pt-4 space-y-3">
+        {SCHEMES.map((s) => (
+          <div key={s.id} className="bg-white border border-[#E6DFD1] rounded-2xl overflow-hidden">
+            <button
+              onClick={() => setExpanded(expanded === s.id ? null : s.id)}
+              className="w-full px-4 py-4 flex items-center gap-3 text-left"
+            >
+              <div className="w-12 h-12 rounded-xl flex items-center justify-center text-2xl flex-shrink-0" style={{ background: s.bg, border: `1px solid ${s.border}` }}>
+                {s.emoji}
+              </div>
+              <div className="flex-1 min-w-0">
+                <div className="flex items-center gap-2 mb-0.5">
+                  <span className="font-bold text-[#1C241B] text-sm font-['Manrope']">{s.name}</span>
+                  <span className="text-[10px] font-bold font-['Manrope'] px-1.5 py-0.5 rounded-lg" style={{ color: s.color, background: s.bg, border: `1px solid ${s.border}` }}>
+                    {s.frequency}
+                  </span>
+                </div>
+                <div className="text-xs text-[#5C665A] font-['Manrope'] truncate">{s.benefit}</div>
+              </div>
+              <svg className={`w-4 h-4 text-[#9CA3AF] flex-shrink-0 transition-transform ${expanded === s.id ? "rotate-180" : ""}`} fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7"/></svg>
+            </button>
+
+            {expanded === s.id && (
+              <div className="px-4 pb-4 border-t border-[#F3EDE0] space-y-3 pt-3">
+                <div>
+                  <div className="text-[10px] text-[#9CA3AF] font-['Manrope'] uppercase tracking-wide mb-0.5">Full Name</div>
+                  <div className="text-xs font-semibold text-[#1C241B] font-['Manrope']">{s.fullName}</div>
+                </div>
+                <div>
+                  <div className="text-[10px] text-[#9CA3AF] font-['Manrope'] uppercase tracking-wide mb-0.5">Who can apply</div>
+                  <div className="text-xs text-[#5C665A] font-['Manrope']">{s.who}</div>
+                </div>
+                <div>
+                  <div className="text-[10px] text-[#9CA3AF] font-['Manrope'] uppercase tracking-wide mb-1.5">Eligibility Checklist</div>
+                  <ul className="space-y-1.5">
+                    {s.eligibility.map((e, i) => (
+                      <li key={i} className="flex items-start gap-2 text-xs text-[#5C665A] font-['Manrope']">
+                        <span className="mt-0.5 text-[#166534]">✓</span>{e}
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+                <div>
+                  <div className="text-[10px] text-[#9CA3AF] font-['Manrope'] uppercase tracking-wide mb-1.5">Documents Needed</div>
+                  <div className="flex flex-wrap gap-1.5">
+                    {s.documents.map((d, i) => (
+                      <span key={i} className="bg-[#F9F5EE] border border-[#E6DFD1] text-[#5C665A] text-[10px] font-semibold font-['Manrope'] px-2 py-0.5 rounded-lg">{d}</span>
+                    ))}
+                  </div>
+                </div>
+                <div className="bg-[#F9F5EE] rounded-xl p-3 space-y-1">
+                  <div className="text-[10px] text-[#9CA3AF] font-['Manrope'] uppercase tracking-wide">How to Apply</div>
+                  <div className="text-xs text-[#1C241B] font-['Manrope']">{s.howToApply}</div>
+                  <div className="text-xs text-[#5C665A] font-['Manrope']">📞 Helpline: <strong>{s.helpline}</strong></div>
+                </div>
+              </div>
+            )}
+          </div>
+        ))}
+
+        <div className="bg-[#FFFBEB] border border-[#FDE68A] rounded-2xl p-3">
+          <p className="text-[11px] text-[#92400E] font-['Manrope'] leading-relaxed">
+            ⚠️ Eligibility criteria and benefit amounts may change. Always verify with your local agriculture department or gram panchayat before applying.
+          </p>
+        </div>
       </div>
     </div>
   );

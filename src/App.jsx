@@ -1,5 +1,5 @@
 import React, { Suspense, lazy } from "react";
-import { BrowserRouter, Routes, Route, Link } from "react-router-dom";
+import { HashRouter, Routes, Route, Link } from "react-router-dom";
 import BottomNav from "./components/BottomNav.jsx";
 
 const Home = lazy(() => import("./pages/Home.jsx"));
@@ -48,7 +48,7 @@ function NotFound() {
 
 export default function App() {
   return (
-    <BrowserRouter basename="/Mana-Farming">
+    <HashRouter>
       <div className="max-w-md mx-auto relative min-h-screen bg-[#FAF6EE]">
         <main id="main-content">
           <Suspense fallback={<Loading />}>
@@ -69,6 +69,6 @@ export default function App() {
         </main>
         <BottomNav />
       </div>
-    </BrowserRouter>
+    </HashRouter>
   );
 }

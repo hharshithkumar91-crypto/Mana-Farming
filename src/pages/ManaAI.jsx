@@ -1,218 +1,170 @@
-import React, { useState, useRef } from "react";
-import { getLang } from "../i18n";
+import React, { useState, useEffect, useRef } from "react";
 
-const KNOWLEDGE_BASE = [
-  {
-    keywords: ["paddy", "rice", "వరి"],
-    en: "For Paddy (Rice): Use clay or loamy soil in Kharif. Maintain 2-5 cm standing water during vegetative stage. Apply NPK 120:60:40 kg/ha in 3 splits. Watch for Brown Planthopper and Blast.",
-    te: "వరి సాగు కోసం: ఖరీఫ్‌లో బంకమట్టి లేదా లోమీ నేల అనుకూలం. పెరుగుదల దశలో 2-5 సెం.మీ నీరు నిల్వ ఉంచండి. ఎకరాకు సిఫార్సు చేసిన NPK ఎరువులను 3 దశల్లో వేయండి.",
-  },
-  {
-    keywords: ["cotton", "పత్తి"],
-    en: "For Cotton: Black cotton soil is ideal. Space plants 90x45 cm. Watch for Pink Bollworm and Whitefly; use pheromone traps (4-5/acre) before spraying.",
-    te: "పత్తి సాగు కోసం: నల్లరేగడి నేల ఉత్తమం. మొక్కల మధ్య 90x45 సెం.మీ దూరం ఉంచండి. గులాబీ రంగు పురుగు నివారణకు ఎకరాకు 4-5 లింగాకర్షక బుట్టలు పెట్టండి.",
-  },
-  {
-    keywords: ["chilli", "మిర్చి", "mirchi"],
-    en: "For Chilli: Needs well-drained loamy or black soil. Avoid waterlogging. Watch for Thrips and Leaf Curl; neem oil (3 ml/L) helps at early stage.",
-    te: "మిర్చి సాగు కోసం: నీరు నిలవని లోమీ లేదా నల్లరేగడి నేల మంచిది. తామర పురుగులు మరియు ఆకు ముడత కోసం ప్రారంభ దశలో వేప నూనె (లీటరుకు 3 మి.లీ) పిచికారీ చేయండి.",
-  },
-  {
-    keywords: ["fertilizer", "urea", "dap", "npk", "ఎరువు"],
-    en: "Fertilizer tip: Do a soil test before applying Urea or DAP. Split Nitrogen into 2-3 doses instead of all at once to reduce leaching and save 15-20% cost.",
-    te: "ఎరువుల సూచన: యూరియా లేదా DAP వేసే ముందు మట్టి పరీక్ష చేయించండి. నత్రజనిని ఒకేసారి కాకుండా 2-3 దశల్లో వేస్తే ఖర్చు 15-20% తగ్గుతుంది.",
-  },
-  {
-    keywords: ["water", "irrigation", "drip", "నీరు", "నీటి"],
-    en: "Irrigation tip: Irrigate early morning or evening to cut evaporation. Drip irrigation saves 40-50% water for vegetables, chilli, and cotton.",
-    te: "నీటి పారుదల సూచన: ఉదయం లేదా సాయంత్రం నీరు పెట్టండి. కూరగాయలు, మిర్చి, పత్తికి బిందు సేద్యం (డ్రిప్) ద్వారా 40-50% నీరు ఆదా అవుతుంది.",
-  },
-  {
-    keywords: ["scheme", "pm-kisan", "loan", "insurance", "పథకం"],
-    en: "Key schemes: PM-KISAN (₹6,000/yr), PM Fasal Bima Yojana (crop insurance), and Kisan Credit Card (low-interest farm credit). Open the Schemes tab to check portals.",
-    te: "ముఖ్య పథకాలు: PM-KISAN (సంవత్సరానికి ₹6,000), పంటల బీమా (PMFBY), కిసాన్ క్రెడిట్ కార్డ్ (KCC). వివరాల కోసం 'పథకాలు' ట్యాబ్ చూడండి.",
-  },
+const QUICK_PROMPTS = [
+  { label: "Paddy care tips", q: "What are the best paddy cultivation tips for AP?" },
+  { label: "Cotton pest control", q: "How to control pests in cotton crop?" },
+  { label: "Water saving tips", q: "How can I save water in my farm?" },
+  { label: "Soil health", q: "How to improve soil health naturally?" },
+  { label: "Subsidy schemes", q: "What government subsidies are available for farmers?" },
+  { label: "Organic farming", q: "How to start organic farming?" },
 ];
 
-function getReply(text, lang) {
-  const q = text.toLowerCase();
-  const match = KNOWLEDGE_BASE.find((item) => item.keywords.some((k) => q.includes(k)));
-  if (match) return lang === "te" ? match.te : match.en;
-  return lang === "te"
-    ? "మీ ప్రశ్నకు ధన్యవాదాలు. దయచేసి పంట పేరు (వరి, పత్తి, మిర్చి), ఎరువులు, నీటి పారుదల లేదా పథకాల గురించి అడగండి. క్లిష్ట సమస్యల కోసం మీ స్థానిక వ్యవసాయ అధికారిని సంప్రదించండి."
-    : "Thanks for asking! Try asking about a crop (Paddy, Cotton, Chilli), fertilizers, irrigation, or government schemes. For complex field issues, please consult your local Agriculture Officer.";
+const RESPONSES = {
+  "paddy": "For paddy cultivation in AP: (1) Transplant at 21 days seedling age. (2) Maintain 2–3 cm water during vegetative stage. (3) Apply zinc sulphate (25 kg/ha) before transplanting. (4) Use BPT 5204 or MTU 1010 varieties for high yield. (5) Drain field 10 days before harvest. Contact your KVK at 155261 for free expert advice.",
+  "cotton": "For cotton pest control: (1) Install pheromone traps for bollworm monitoring. (2) Spray Neem oil (5ml/litre) at 45, 60, 75 days. (3) For heavy infestation: Spinosad 45 SC (0.3ml/litre). (4) Avoid spraying in flowering stage. (5) Use Bt cotton varieties like Bollgard II. Always follow label instructions.",
+  "water": "Water-saving farming tips: (1) Drip irrigation saves 40–50% water vs flood irrigation. (2) Mulch with paddy straw to reduce evaporation. (3) Water crops in early morning or evening. (4) Laser land levelling improves water use efficiency. (5) Check NABARD subsidy for drip installation — up to 50% subsidy available.",
+  "soil": "To improve soil health naturally: (1) Add 2–3 tonnes farmyard manure (FYM) per acre before sowing. (2) Use green manuring — grow dhaincha and plough it in. (3) Apply Trichoderma viride (2.5 kg/ha) to control soil diseases. (4) Avoid burning crop residue — incorporate it. (5) Get soil tested at your nearest soil testing lab (free in many states).",
+  "subsidy": "Major farmer subsidies: (1) PM-KISAN: ₹6,000/year direct benefit. (2) PMFBY: Crop insurance at 1.5–2% premium. (3) KCC: Loan up to ₹3 lakh at 4% interest. (4) Drip irrigation: 50–90% subsidy under PMKSY. (5) Soil testing: Free or subsidised. Call 1800-180-1551 (Kisan Call Centre) for details.",
+  "organic": "Starting organic farming: (1) Register under PKVY scheme for ₹50,000/ha support over 3 years. (2) Stop chemical inputs 2–3 years before certification. (3) Prepare vermicompost on-farm. (4) Use Panchagavya and jeevamrut for plant nutrition. (5) Get PGS-India certification for direct market access. Visit pgsindia.net for more.",
+  "default": "I'm your Mana AI farming assistant! I can help with crop advice, pest management, irrigation tips, government schemes, and market information for AP and Telangana farmers. Ask me anything about farming — in English or Telugu!",
+};
+
+function getResponse(text) {
+  const t = text.toLowerCase();
+  if (t.includes("paddy") || t.includes("rice")) return RESPONSES.paddy;
+  if (t.includes("cotton") || t.includes("pest") || t.includes("bollworm")) return RESPONSES.cotton;
+  if (t.includes("water") || t.includes("irrigation") || t.includes("drip")) return RESPONSES.water;
+  if (t.includes("soil") || t.includes("manure") || t.includes("organic matter")) return RESPONSES.soil;
+  if (t.includes("subsidy") || t.includes("scheme") || t.includes("pm-kisan") || t.includes("government")) return RESPONSES.subsidy;
+  if (t.includes("organic") || t.includes("natural") || t.includes("pkvy")) return RESPONSES.organic;
+  return RESPONSES.default;
+}
+
+function Message({ msg }) {
+  const isUser = msg.role === "user";
+  return (
+    <div className={`flex gap-2 ${isUser ? "justify-end" : "justify-start"}`}>
+      {!isUser && (
+        <div className="w-7 h-7 bg-[#F0FDF4] border border-[#BBF7D0] rounded-xl flex items-center justify-center text-sm flex-shrink-0 mt-0.5">🌿</div>
+      )}
+      <div
+        className={`max-w-[80%] rounded-2xl px-3.5 py-2.5 text-sm font-['Manrope'] leading-relaxed ${
+          isUser
+            ? "bg-[#166534] text-white rounded-tr-sm"
+            : "bg-white border border-[#E6DFD1] text-[#1C241B] rounded-tl-sm"
+        }`}
+      >
+        {msg.text}
+      </div>
+    </div>
+  );
 }
 
 export default function ManaAI() {
-  const [lang, setLang] = useState(getLang());
   const [messages, setMessages] = useState([
-    {
-      role: "ai",
-      text:
-        getLang() === "te"
-          ? "నమస్కారం! నేను మన AI వ్యవసాయ సహాయకుడిని. పంటలు, ఎరువులు, నీటి పారుదల లేదా పథకాల గురించి తెలుగులో లేదా ఇంగ్లీష్‌లో అడగండి."
-          : "Namaste! I am Mana AI, your farming assistant. Ask about crops, fertilizers, irrigation, or schemes in English or Telugu.",
-    },
+    { id: 0, role: "ai", text: "నమస్కారం! 🌿 I am Mana AI, your farming assistant. Ask me anything about crops, pests, irrigation, schemes or market prices!" },
   ]);
   const [input, setInput] = useState("");
   const [listening, setListening] = useState(false);
-  const recognitionRef = useRef(null);
+  const [lang, setLangState] = useState("te");
+  const bottomRef = useRef();
+  const recRef = useRef(null);
 
-  const speak = (text) => {
-    if (!("speechSynthesis" in window)) return;
-    window.speechSynthesis.cancel();
-    const utter = new SpeechSynthesisUtterance(text);
-    utter.lang = lang === "te" ? "te-IN" : "en-IN";
-    window.speechSynthesis.speak(utter);
-  };
+  useEffect(() => {
+    bottomRef.current?.scrollIntoView({ behavior: "smooth" });
+  }, [messages]);
 
-  const send = async (textToSend) => {
-    const query = (textToSend ?? input).trim();
-    if (!query) return;
-    setMessages((m) => [...m, { role: "user", text: query }]);
+  const send = (text) => {
+    if (!text.trim()) return;
+    const userMsg = { id: Date.now(), role: "user", text: text.trim() };
+    setMessages((m) => [...m, userMsg]);
     setInput("");
-
-    let reply = getReply(query, lang);
-    const apiBase = import.meta.env.VITE_API_URL;
-    if (apiBase) {
-      try {
-        const res = await fetch(`${apiBase}/v1/ai`, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ message: query, lang }),
-        });
-        if (res.ok) {
-          const data = await res.json();
-          if (data.reply) reply = data.reply;
-        }
-      } catch {
-        // Fallback to local agronomy knowledge base
-      }
-    }
-
-    setMessages((m) => [...m, { role: "ai", text: reply }]);
+    setTimeout(() => {
+      const reply = { id: Date.now() + 1, role: "ai", text: getResponse(text) };
+      setMessages((m) => [...m, reply]);
+    }, 800);
   };
 
-  const toggleVoice = () => {
-    const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
-    if (!SpeechRecognition) {
-      alert("Voice input is not supported in this browser. Please type your question.");
-      return;
-    }
-    if (listening && recognitionRef.current) {
-      recognitionRef.current.stop();
-      setListening(false);
-      return;
-    }
-    const rec = new SpeechRecognition();
+  const startVoice = () => {
+    const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (!SR) { alert("Voice input not supported on this browser"); return; }
+    const rec = new SR();
     rec.lang = lang === "te" ? "te-IN" : "en-IN";
     rec.interimResults = false;
-    rec.onresult = (e) => {
-      const transcript = e.results[0][0].transcript;
-      setListening(false);
-      send(transcript);
-    };
-    rec.onerror = () => setListening(false);
+    rec.onstart = () => setListening(true);
     rec.onend = () => setListening(false);
-    recognitionRef.current = rec;
-    setListening(true);
+    rec.onresult = (e) => { const t = e.results[0][0].transcript; setInput(t); send(t); };
+    rec.onerror = () => setListening(false);
+    recRef.current = rec;
     rec.start();
   };
 
-  const quickPrompts =
-    lang === "te"
-      ? ["వరి సాగు సలహా", "పత్తిలో పురుగు నివారణ", "ఎరువుల ఖర్చు తగ్గించడం ఎలా?", "ప్రభుత్వ పథకాలు"]
-      : ["Paddy cultivation tips", "Cotton pest control", "How to save fertilizer cost?", "Government schemes"];
-
   return (
-    <div className="min-h-screen bg-[#FAF6EE] pb-24 flex flex-col">
-      <div className="bg-primary text-white px-4 pt-10 pb-5 rounded-b-3xl flex justify-between items-center">
-        <div>
-          <h1 className="text-xl font-bold">🤖 Mana AI Assistant</h1>
-          <p className="text-xs opacity-80 mt-0.5">Voice & text farming guidance (EN / తెలుగు)</p>
+    <div className="flex flex-col h-screen bg-[#FAF6EE]">
+      {/* Header */}
+      <div className="bg-white border-b border-[#E6DFD1] flex-shrink-0">
+        <div className="max-w-md mx-auto px-4 py-4">
+          <div className="flex items-center justify-between">
+            <div className="flex items-center gap-3">
+              <div className="w-10 h-10 bg-[#F0FDF4] border border-[#BBF7D0] rounded-xl flex items-center justify-center text-xl">🌿</div>
+              <div>
+                <h1 className="text-sm font-bold text-[#1C241B] font-['Manrope']">Mana AI</h1>
+                <p className="text-xs text-[#5C665A] font-['Manrope']">Farming assistant · Guidance only</p>
+              </div>
+            </div>
+            <div className="flex gap-1 bg-[#F3EDE0] p-1 rounded-xl">
+              {["te", "en"].map((l) => (
+                <button key={l} onClick={() => setLangState(l)}
+                  className={`px-3 py-1 rounded-lg text-xs font-bold font-['Manrope'] transition-all ${lang === l ? "bg-white text-[#166534] shadow-sm" : "text-[#5C665A]"}`}>
+                  {l === "te" ? "తెలుగు" : "EN"}
+                </button>
+              ))}
+            </div>
+          </div>
         </div>
-        <div className="flex space-x-1">
-          {["en", "te"].map((l) => (
-            <button
-              key={l}
-              onClick={() => setLang(l)}
-              className={`text-xs px-2.5 py-1 rounded-lg font-semibold ${
-                lang === l ? "bg-white text-primary" : "bg-white/20 text-white"
-              }`}
-            >
-              {l === "en" ? "EN" : "తె"}
+      </div>
+
+      {/* Quick prompts */}
+      <div className="flex-shrink-0 bg-white border-b border-[#F3EDE0]">
+        <div className="max-w-md mx-auto px-4 py-2 flex gap-2 overflow-x-auto no-scrollbar">
+          {QUICK_PROMPTS.map((p) => (
+            <button key={p.label} onClick={() => send(p.q)}
+              className="flex-shrink-0 bg-[#F9F5EE] border border-[#E6DFD1] text-[#5C665A] text-[10px] font-semibold font-['Manrope'] px-3 py-1.5 rounded-xl whitespace-nowrap hover:border-[#166534]/40 transition-colors">
+              {p.label}
             </button>
           ))}
         </div>
       </div>
 
-      {/* Quick prompts */}
-      <div className="px-4 mt-3 flex gap-2 overflow-x-auto pb-1">
-        {quickPrompts.map((p) => (
-          <button
-            key={p}
-            onClick={() => send(p)}
-            className="whitespace-nowrap bg-white border border-green-200 text-primary text-xs px-3 py-1.5 rounded-full font-medium shadow-sm"
-          >
-            {p}
-          </button>
-        ))}
-      </div>
-
       {/* Messages */}
-      <div className="flex-1 px-4 mt-3 space-y-3 overflow-y-auto">
-        {messages.map((m, i) => (
-          <div key={i} className={`flex ${m.role === "user" ? "justify-end" : "justify-start"}`}>
-            <div
-              className={`max-w-[85%] rounded-2xl px-4 py-3 text-sm shadow-sm ${
-                m.role === "user"
-                  ? "bg-primary text-white rounded-br-sm"
-                  : "bg-white text-gray-800 border border-green-100 rounded-bl-sm"
-              }`}
-            >
-              <p className="leading-relaxed">{m.text}</p>
-              {m.role === "ai" && (
-                <button
-                  onClick={() => speak(m.text)}
-                  className="mt-2 text-xs text-primary font-semibold flex items-center gap-1 hover:underline"
-                >
-                  🔊 {lang === "te" ? "వినండి" : "Listen"}
-                </button>
-              )}
-            </div>
-          </div>
-        ))}
+      <div className="flex-1 overflow-y-auto max-w-md mx-auto w-full px-4 py-4 space-y-3 pb-32">
+        {messages.map((msg) => <Message key={msg.id} msg={msg} />)}
+        <div ref={bottomRef} />
       </div>
 
-      {/* Input bar */}
-      <div className="px-4 mt-4">
-        <div className="bg-white rounded-2xl shadow-md border border-green-100 p-2 flex items-center gap-2">
-          <button
-            onClick={toggleVoice}
-            title="Voice input"
-            className={`w-10 h-10 rounded-xl flex items-center justify-center text-lg transition ${
-              listening ? "bg-red-500 text-white animate-pulse" : "bg-[#FAF6EE] text-primary"
-            }`}
-          >
-            🎤
-          </button>
-          <input
-            value={input}
-            onChange={(e) => setInput(e.target.value)}
-            onKeyDown={(e) => e.key === "Enter" && send()}
-            placeholder={lang === "te" ? "తెలుగు లేదా ఇంగ్లీష్‌లో అడగండి…" : "Ask about crops, pests, schemes…"}
-            className="flex-1 text-sm outline-none px-2"
-          />
-          <button
-            onClick={() => send()}
-            className="bg-primary text-white px-4 py-2 rounded-xl text-sm font-semibold hover:bg-green-800"
-          >
-            Send
-          </button>
+      {/* Input */}
+      <div className="fixed bottom-16 left-0 right-0 bg-white/95 backdrop-blur-sm border-t border-[#E6DFD1]">
+        <div className="max-w-md mx-auto px-4 py-3">
+          <div className="flex items-center gap-2">
+            <div className="flex-1 relative">
+              <input
+                type="text"
+                placeholder={lang === "te" ? "మీ ప్రశ్న టైప్ చేయండి..." : "Ask anything about farming..."}
+                value={input}
+                onChange={(e) => setInput(e.target.value)}
+                onKeyDown={(e) => e.key === "Enter" && send(input)}
+                className="w-full bg-[#F9F5EE] border border-[#E6DFD1] rounded-xl px-4 py-2.5 pr-10 text-sm text-[#1C241B] font-['Manrope'] outline-none focus:ring-2 focus:ring-[#166534]/30"
+              />
+            </div>
+            <button onClick={startVoice}
+              className={`w-10 h-10 rounded-xl flex items-center justify-center transition-all flex-shrink-0 ${listening ? "bg-[#DC2626] animate-pulse" : "bg-[#F9F5EE] border border-[#E6DFD1]"}`}
+              aria-label="Voice input">
+              <svg className={`w-4 h-4 ${listening ? "text-white" : "text-[#5C665A]"}`} fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 11a7 7 0 01-7 7m0 0a7 7 0 01-7-7m7 7v4m0 0H8m4 0h4m-4-8a3 3 0 01-3-3V5a3 3 0 116 0v6a3 3 0 01-3 3z" />
+              </svg>
+            </button>
+            <button onClick={() => send(input)}
+              disabled={!input.trim()}
+              className="w-10 h-10 bg-[#166534] rounded-xl flex items-center justify-center flex-shrink-0 disabled:opacity-40 active:scale-95 transition-transform">
+              <svg className="w-4 h-4 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8" />
+              </svg>
+            </button>
+          </div>
+          <p className="text-[10px] text-[#9CA3AF] font-['Manrope'] text-center mt-1.5">
+            ⚠️ Guidance only · Not certified agricultural advice
+          </p>
         </div>
-        <p className="text-[11px] text-gray-400 text-center mt-2">
-          General agronomy guidance only. Confirm critical decisions with an Agriculture Officer.
-        </p>
       </div>
     </div>
   );

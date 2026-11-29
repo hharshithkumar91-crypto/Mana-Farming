@@ -1,149 +1,204 @@
 import React, { useState } from "react";
 
-const CROP_PRESETS = {
-  Paddy:     { yieldPerAcre: 24, pricePerUnit: 2200, unit: "Quintal", water: "High",   season: "Kharif", seedCost: 2500, fertCost: 5500, labourCost: 9000, irrigCost: 2500 },
-  Cotton:    { yieldPerAcre: 10, pricePerUnit: 6800, unit: "Quintal", water: "Medium", season: "Kharif", seedCost: 3200, fertCost: 6500, labourCost: 11000, irrigCost: 2000 },
-  Maize:     { yieldPerAcre: 22, pricePerUnit: 1950, unit: "Quintal", water: "Medium", season: "Kharif/Rabi", seedCost: 2200, fertCost: 4800, labourCost: 6500, irrigCost: 1800 },
-  Chilli:    { yieldPerAcre: 18, pricePerUnit: 12000, unit: "Quintal", water: "Medium", season: "Kharif", seedCost: 6000, fertCost: 14000, labourCost: 25000, irrigCost: 5000 },
-  Groundnut: { yieldPerAcre: 10, pricePerUnit: 5500, unit: "Quintal", water: "Low",    season: "Kharif/Rabi", seedCost: 5000, fertCost: 3800, labourCost: 7000, irrigCost: 1500 },
+const CROP_DATA = {
+  Paddy: {
+    emoji: "🌾",
+    seasons: ["Kharif", "Rabi"],
+    costPerAcre: { seeds: 1500, fertilizer: 4500, pesticide: 2000, labour: 8000, irrigation: 2500, other: 1500 },
+    yieldPerAcre: 20, // quintals
+    pricePerQuintal: 2183,
+    msp: 2183,
+  },
+  Cotton: {
+    emoji: "🌿",
+    seasons: ["Kharif"],
+    costPerAcre: { seeds: 1800, fertilizer: 5000, pesticide: 4000, labour: 9000, irrigation: 2000, other: 2000 },
+    yieldPerAcre: 8,
+    pricePerQuintal: 7121,
+    msp: 7121,
+  },
+  Maize: {
+    emoji: "🌽",
+    seasons: ["Kharif", "Rabi"],
+    costPerAcre: { seeds: 1200, fertilizer: 3500, pesticide: 1500, labour: 5000, irrigation: 2000, other: 1000 },
+    yieldPerAcre: 25,
+    pricePerQuintal: 2090,
+    msp: 2090,
+  },
+  Chilli: {
+    emoji: "🌶️",
+    seasons: ["Kharif", "Rabi"],
+    costPerAcre: { seeds: 2500, fertilizer: 6000, pesticide: 5000, labour: 15000, irrigation: 4000, other: 2500 },
+    yieldPerAcre: 15,
+    pricePerQuintal: 12000,
+    msp: null,
+  },
+  Groundnut: {
+    emoji: "🥜",
+    seasons: ["Kharif", "Rabi"],
+    costPerAcre: { seeds: 3000, fertilizer: 4000, pesticide: 2500, labour: 7000, irrigation: 1500, other: 1500 },
+    yieldPerAcre: 10,
+    pricePerQuintal: 6783,
+    msp: 6783,
+  },
+  Turmeric: {
+    emoji: "🟡",
+    seasons: ["Kharif"],
+    costPerAcre: { seeds: 8000, fertilizer: 5000, pesticide: 2000, labour: 12000, irrigation: 3000, other: 2000 },
+    yieldPerAcre: 20,
+    pricePerQuintal: 9500,
+    msp: null,
+  },
 };
+
+const COST_LABELS = { seeds: "Seeds", fertilizer: "Fertilizer", pesticide: "Pesticide", labour: "Labour", irrigation: "Irrigation", other: "Other" };
+const COST_COLORS = { seeds: "#166534", fertilizer: "#D97706", pesticide: "#DC2626", labour: "#1D4ED8", irrigation: "#0891B2", other: "#7C3AED" };
+
+function fmt(n) { return n?.toLocaleString("en-IN") || "0"; }
 
 export default function Profit() {
   const [crop, setCrop] = useState("Paddy");
   const [acres, setAcres] = useState(2);
-  const [costs, setCosts] = useState({ ...CROP_PRESETS.Paddy });
+  const [priceOverride, setPriceOverride] = useState("");
 
-  const selectCrop = (name) => {
-    setCrop(name);
-    setCosts({ ...CROP_PRESETS[name] });
-  };
-
-  const totalCostPerAcre = Number(costs.seedCost) + Number(costs.fertCost) + Number(costs.labourCost) + Number(costs.irrigCost);
+  const data = CROP_DATA[crop];
+  const totalCostPerAcre = Object.values(data.costPerAcre).reduce((a, b) => a + b, 0);
   const totalCost = totalCostPerAcre * acres;
-  const totalRevenue = Number(costs.yieldPerAcre) * Number(costs.pricePerUnit) * acres;
-  const netProfit = totalRevenue - totalCost;
-  const roi = totalCost > 0 ? Math.round((netProfit / totalCost) * 100) : 0;
+  const marketPrice = priceOverride ? parseFloat(priceOverride) : data.pricePerQuintal;
+  const revenue = data.yieldPerAcre * acres * marketPrice;
+  const profit = revenue - totalCost;
+  const roi = ((profit / totalCost) * 100).toFixed(1);
+  const profitPerAcre = profit / acres;
 
   return (
     <div className="min-h-screen bg-[#FAF6EE] pb-24">
-      <div className="bg-primary text-white px-4 pt-10 pb-6 rounded-b-3xl">
-        <h1 className="text-xl font-bold">💰 Crop Profit Calculator</h1>
-        <p className="text-xs opacity-80 mt-1">Estimate costs, revenue, and compare crops</p>
+      <div className="bg-white border-b border-[#E6DFD1] sticky top-0 z-30">
+        <div className="max-w-md mx-auto px-4 py-4">
+          <h1 className="text-lg font-bold text-[#1C241B] font-['Manrope']">Profit Calculator</h1>
+          <p className="text-xs text-[#5C665A] font-['Manrope']">Estimate your crop profit before sowing</p>
+        </div>
       </div>
 
-      <div className="mx-4 mt-4 space-y-4">
-        {/* Crop selector + Acres */}
-        <div className="bg-white rounded-2xl p-4 shadow-sm space-y-3">
+      <div className="max-w-md mx-auto px-4 pt-4 space-y-4">
+        {/* Crop selector */}
+        <div className="bg-white border border-[#E6DFD1] rounded-2xl p-4 space-y-3">
+          <h2 className="font-bold text-[#1C241B] text-sm font-['Manrope']">Select Crop & Input Details</h2>
           <div>
-            <label className="block text-xs font-semibold text-gray-500 mb-1">Select Crop</label>
-            <div className="flex flex-wrap gap-2">
-              {Object.keys(CROP_PRESETS).map((name) => (
-                <button
-                  key={name}
-                  onClick={() => selectCrop(name)}
-                  className={`text-xs px-3 py-1.5 rounded-full font-semibold transition ${
-                    crop === name ? "bg-primary text-white" : "bg-[#FAF6EE] text-primary"
-                  }`}
-                >
-                  {name}
+            <label className="text-xs font-semibold text-[#5C665A] font-['Manrope'] block mb-1">Crop</label>
+            <div className="grid grid-cols-3 gap-2">
+              {Object.entries(CROP_DATA).map(([name, d]) => (
+                <button key={name} onClick={() => { setCrop(name); setPriceOverride(""); }}
+                  className={`flex flex-col items-center py-2.5 px-1 rounded-xl border text-center transition-all ${crop === name ? "bg-[#166534] border-[#166534] text-white" : "bg-[#F9F5EE] border-[#E6DFD1] text-[#5C665A]"}`}>
+                  <span className="text-xl mb-0.5">{d.emoji}</span>
+                  <span className="text-[10px] font-bold font-['Manrope']">{name}</span>
                 </button>
               ))}
             </div>
           </div>
-
           <div>
-            <label className="block text-xs font-semibold text-gray-500 mb-1">Land Size (Acres)</label>
-            <input
-              type="number"
-              min="0.5"
-              step="0.5"
-              value={acres}
-              onChange={(e) => setAcres(Math.max(0.5, Number(e.target.value)))}
-              className="w-full border border-gray-200 rounded-xl px-3 py-2 text-sm"
-            />
+            <label className="text-xs font-semibold text-[#5C665A] font-['Manrope'] block mb-1">Area (acres)</label>
+            <div className="flex items-center gap-3">
+              <button onClick={() => setAcres((a) => Math.max(0.5, a - 0.5))}
+                className="w-10 h-10 bg-[#F3EDE0] rounded-xl flex items-center justify-center text-[#166534] font-bold text-lg">−</button>
+              <input type="number" value={acres} min={0.5} max={100} step={0.5}
+                onChange={(e) => setAcres(parseFloat(e.target.value) || 1)}
+                className="flex-1 bg-[#F9F5EE] border border-[#E6DFD1] rounded-xl py-2.5 text-center text-sm font-bold text-[#1C241B] font-['Manrope'] outline-none" />
+              <button onClick={() => setAcres((a) => Math.min(100, a + 0.5))}
+                className="w-10 h-10 bg-[#166534] rounded-xl flex items-center justify-center text-white font-bold text-lg">+</button>
+            </div>
           </div>
-
-          <div className="grid grid-cols-2 gap-3">
-            {[
-              { key: "seedCost", label: "Seeds (₹/acre)" },
-              { key: "fertCost", label: "Fertilizer (₹/acre)" },
-              { key: "labourCost", label: "Labour (₹/acre)" },
-              { key: "irrigCost", label: "Irrigation (₹/acre)" },
-              { key: "yieldPerAcre", label: `Yield (${costs.unit}/acre)` },
-              { key: "pricePerUnit", label: `Market Price (₹/${costs.unit})` },
-            ].map((f) => (
-              <div key={f.key}>
-                <label className="block text-[11px] font-semibold text-gray-500 mb-1">{f.label}</label>
-                <input
-                  type="number"
-                  value={costs[f.key]}
-                  onChange={(e) => setCosts({ ...costs, [f.key]: Number(e.target.value) })}
-                  className="w-full border border-gray-200 rounded-xl px-3 py-1.5 text-sm"
-                />
-              </div>
-            ))}
+          <div>
+            <label className="text-xs font-semibold text-[#5C665A] font-['Manrope'] block mb-1">
+              Market Price (₹/quintal) <span className="text-[#9CA3AF] font-normal">— override default ₹{data.pricePerQuintal}</span>
+            </label>
+            <input type="number" placeholder={`Default: ₹${data.pricePerQuintal}`} value={priceOverride}
+              onChange={(e) => setPriceOverride(e.target.value)}
+              className="w-full bg-[#F9F5EE] border border-[#E6DFD1] rounded-xl px-3 py-2.5 text-sm text-[#1C241B] font-['Manrope'] outline-none focus:ring-2 focus:ring-[#166534]/30" />
           </div>
         </div>
 
-        {/* Summary Card */}
-        <div className="bg-white rounded-2xl p-4 shadow-sm border border-green-100">
-          <h2 className="text-sm font-bold text-gray-800 mb-3">Estimated Summary ({acres} Acres · {crop})</h2>
-          <div className="grid grid-cols-2 gap-3">
-            <div className="bg-gray-50 rounded-xl p-3">
-              <p className="text-xs text-gray-500">Total Cost</p>
-              <p className="text-base font-bold text-gray-800">₹{totalCost.toLocaleString("en-IN")}</p>
-            </div>
-            <div className="bg-gray-50 rounded-xl p-3">
-              <p className="text-xs text-gray-500">Est. Revenue</p>
-              <p className="text-base font-bold text-primary">₹{totalRevenue.toLocaleString("en-IN")}</p>
-            </div>
-            <div className={`rounded-xl p-3 col-span-2 ${netProfit >= 0 ? "bg-[#FAF6EE] border border-green-200" : "bg-red-50 border border-red-200"}`}>
-              <div className="flex justify-between items-center">
-                <div>
-                  <p className="text-xs text-gray-600">{netProfit >= 0 ? "Estimated Net Profit" : "Estimated Loss"}</p>
-                  <p className={`text-xl font-bold ${netProfit >= 0 ? "text-green-700" : "text-red-600"}`}>
-                    ₹{netProfit.toLocaleString("en-IN")}
-                  </p>
+        {/* Summary cards */}
+        <div className="grid grid-cols-2 gap-3">
+          <div className="bg-white border border-[#E6DFD1] rounded-2xl p-4">
+            <div className="text-[10px] text-[#9CA3AF] font-['Manrope'] uppercase tracking-wide mb-1">Total Cost</div>
+            <div className="text-xl font-bold text-[#DC2626] font-['Manrope']">₹{fmt(totalCost)}</div>
+            <div className="text-[10px] text-[#9CA3AF] font-['Manrope'] mt-0.5">₹{fmt(totalCostPerAcre)}/acre</div>
+          </div>
+          <div className="bg-white border border-[#E6DFD1] rounded-2xl p-4">
+            <div className="text-[10px] text-[#9CA3AF] font-['Manrope'] uppercase tracking-wide mb-1">Expected Revenue</div>
+            <div className="text-xl font-bold text-[#166534] font-['Manrope']">₹{fmt(revenue)}</div>
+            <div className="text-[10px] text-[#9CA3AF] font-['Manrope'] mt-0.5">{data.yieldPerAcre * acres} qtls × ₹{fmt(marketPrice)}</div>
+          </div>
+          <div className={`col-span-2 rounded-2xl p-4 border ${profit >= 0 ? "bg-[#F0FDF4] border-[#BBF7D0]" : "bg-[#FEF2F2] border-[#FECACA]"}`}>
+            <div className="flex items-center justify-between">
+              <div>
+                <div className="text-[10px] font-['Manrope'] uppercase tracking-wide mb-1" style={{ color: profit >= 0 ? "#166534" : "#DC2626" }}>
+                  {profit >= 0 ? "Net Profit" : "Net Loss"}
                 </div>
-                <span className={`text-xs font-bold px-2.5 py-1 rounded-full ${netProfit >= 0 ? "bg-green-200 text-green-800" : "bg-red-200 text-red-800"}`}>
-                  ROI: {roi}%
-                </span>
+                <div className="text-2xl font-bold font-['Manrope']" style={{ color: profit >= 0 ? "#166534" : "#DC2626" }}>
+                  {profit >= 0 ? "+" : ""}₹{fmt(Math.abs(profit))}
+                </div>
+                <div className="text-[10px] font-['Manrope'] mt-0.5" style={{ color: profit >= 0 ? "#166534" : "#DC2626" }}>
+                  ₹{fmt(Math.abs(profitPerAcre))}/acre
+                </div>
+              </div>
+              <div className="text-right">
+                <div className="text-[10px] text-[#9CA3AF] font-['Manrope'] mb-1">ROI</div>
+                <div className="text-3xl font-bold font-['Manrope']" style={{ color: profit >= 0 ? "#166534" : "#DC2626" }}>
+                  {roi}%
+                </div>
               </div>
             </div>
           </div>
         </div>
 
-        {/* Crop Comparison Table */}
-        <div className="bg-white rounded-2xl p-4 shadow-sm">
-          <h2 className="text-sm font-bold text-gray-800 mb-2">Smart Crop Comparison (Per Acre)</h2>
-          <div className="overflow-x-auto">
-            <table className="w-full text-xs text-left">
-              <thead>
-                <tr className="text-gray-500 border-b">
-                  <th className="py-2">Crop</th>
-                  <th className="py-2">Water</th>
-                  <th className="py-2">Est. Cost</th>
-                  <th className="py-2">Est. Profit</th>
-                </tr>
-              </thead>
-              <tbody>
-                {Object.entries(CROP_PRESETS).map(([name, c]) => {
-                  const cost = c.seedCost + c.fertCost + c.labourCost + c.irrigCost;
-                  const profit = c.yieldPerAcre * c.pricePerUnit - cost;
-                  return (
-                    <tr key={name} className="border-b last:border-0">
-                      <td className="py-2 font-semibold text-gray-800">{name}</td>
-                      <td className="py-2 text-gray-600">{c.water}</td>
-                      <td className="py-2">₹{cost.toLocaleString("en-IN")}</td>
-                      <td className="py-2 font-bold text-green-700">₹{profit.toLocaleString("en-IN")}</td>
-                    </tr>
-                  );
-                })}
-              </tbody>
-            </table>
+        {/* Cost breakdown */}
+        <div className="bg-white border border-[#E6DFD1] rounded-2xl p-4">
+          <h3 className="font-bold text-[#1C241B] text-sm font-['Manrope'] mb-3">Cost Breakdown (per acre)</h3>
+          <div className="space-y-2.5">
+            {Object.entries(data.costPerAcre).map(([key, val]) => {
+              const pct = ((val / totalCostPerAcre) * 100).toFixed(0);
+              return (
+                <div key={key}>
+                  <div className="flex items-center justify-between mb-1">
+                    <span className="text-xs text-[#5C665A] font-['Manrope']">{COST_LABELS[key]}</span>
+                    <span className="text-xs font-semibold text-[#1C241B] font-['Manrope']">₹{fmt(val)} ({pct}%)</span>
+                  </div>
+                  <div className="h-1.5 bg-[#F3EDE0] rounded-full overflow-hidden">
+                    <div className="h-full rounded-full transition-all duration-500" style={{ width: `${pct}%`, background: COST_COLORS[key] }} />
+                  </div>
+                </div>
+              );
+            })}
           </div>
-          <p className="text-[11px] text-amber-700 mt-2">
-            ⚠️ Estimates vary by rainfall, soil fertility, and mandi rates.
+        </div>
+
+        {/* Comparison */}
+        <div className="bg-white border border-[#E6DFD1] rounded-2xl p-4">
+          <h3 className="font-bold text-[#1C241B] text-sm font-['Manrope'] mb-3">Compare All Crops (per acre)</h3>
+          <div className="space-y-2">
+            {Object.entries(CROP_DATA).map(([name, d]) => {
+              const c = Object.values(d.costPerAcre).reduce((a, b) => a + b, 0);
+              const r = d.yieldPerAcre * d.pricePerQuintal;
+              const p = r - c;
+              return (
+                <div key={name} className={`flex items-center justify-between py-2 px-3 rounded-xl ${name === crop ? "bg-[#F0FDF4] border border-[#BBF7D0]" : ""}`}>
+                  <div className="flex items-center gap-2">
+                    <span>{d.emoji}</span>
+                    <span className="text-xs font-semibold text-[#1C241B] font-['Manrope']">{name}</span>
+                  </div>
+                  <span className={`text-xs font-bold font-['Manrope'] ${p >= 0 ? "text-[#166534]" : "text-[#DC2626]"}`}>
+                    {p >= 0 ? "+" : ""}₹{fmt(p)}
+                  </span>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+
+        <div className="bg-[#FFFBEB] border border-[#FDE68A] rounded-2xl p-3">
+          <p className="text-[11px] text-[#92400E] font-['Manrope'] leading-relaxed">
+            ⚠️ Estimates based on typical AP/Telangana averages. Actual yields and prices vary by season, variety and market. Use for planning only.
           </p>
         </div>
       </div>

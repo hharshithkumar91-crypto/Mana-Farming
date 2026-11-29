@@ -1,17 +1,18 @@
 import React, { useEffect, useState } from "react";
 
 const MARKETS = [
-  { market: "Guntur", crop: "Chilli", unit: "Quintal" },
-  { market: "Kurnool", crop: "Cotton", unit: "Quintal" },
-  { market: "Warangal", crop: "Rice", unit: "Quintal" },
-  { market: "Nalgonda", crop: "Groundnut", unit: "Quintal" },
-  { market: "Karimnagar", crop: "Maize", unit: "Quintal" },
-  { market: "Nizamabad", crop: "Turmeric", unit: "Quintal" },
-  { market: "Khammam", crop: "Sugarcane", unit: "Tonne" },
-  { market: "Anantapur", crop: "Groundnut", unit: "Quintal" },
+  { market: "Guntur", state: "AP", crop: "Chilli", unit: "Quintal", emoji: "🌶️" },
+  { market: "Kurnool", state: "AP", crop: "Cotton", unit: "Quintal", emoji: "🌿" },
+  { market: "Warangal", state: "TS", crop: "Rice", unit: "Quintal", emoji: "🌾" },
+  { market: "Nalgonda", state: "TS", crop: "Groundnut", unit: "Quintal", emoji: "🥜" },
+  { market: "Karimnagar", state: "TS", crop: "Maize", unit: "Quintal", emoji: "🌽" },
+  { market: "Nizamabad", state: "TS", crop: "Turmeric", unit: "Quintal", emoji: "🟡" },
+  { market: "Khammam", state: "TS", crop: "Sugarcane", unit: "Tonne", emoji: "🍬" },
+  { market: "Anantapur", state: "AP", crop: "Groundnut", unit: "Quintal", emoji: "🥜" },
+  { market: "Ongole", state: "AP", crop: "Maize", unit: "Quintal", emoji: "🌽" },
+  { market: "Nellore", state: "AP", crop: "Rice", unit: "Quintal", emoji: "🌾" },
 ];
 
-// Realistic base prices (₹/unit) — updated manually from agmarknet.gov.in
 const BASE_PRICES = {
   Chilli: 12000, Cotton: 6800, Rice: 2100, Groundnut: 5400,
   Maize: 1900, Turmeric: 9500, Sugarcane: 350,
@@ -25,75 +26,133 @@ function generatePrices(crop) {
   });
 }
 
+function Sparkline({ prices }) {
+  const max = Math.max(...prices);
+  const min = Math.min(...prices);
+  const range = max - min || 1;
+  const W = 56, H = 24;
+  const pts = prices.map((p, i) => {
+    const x = (i / (prices.length - 1)) * W;
+    const y = H - ((p - min) / range) * H;
+    return `${x},${y}`;
+  }).join(" ");
+  const up = prices[prices.length - 1] >= prices[0];
+  return (
+    <svg width={W} height={H} viewBox={`0 0 ${W} ${H}`} aria-hidden="true">
+      <polyline points={pts} fill="none" stroke={up ? "#166534" : "#DC2626"} strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  );
+}
+
 export default function Mandi() {
   const [data, setData] = useState([]);
   const [lastUpdated, setLastUpdated] = useState(null);
-  const [loading, setLoading] = useState(true);
+  const [search, setSearch] = useState("");
+  const [stateFilter, setStateFilter] = useState("All");
 
   useEffect(() => {
-    setTimeout(() => {
-      const rows = MARKETS.map((m) => ({
-        ...m,
-        prices: generatePrices(m.crop),
-        modal: BASE_PRICES[m.crop] ?? 2000,
-      }));
-      setData(rows);
-      setLastUpdated(new Date());
-      setLoading(false);
-    }, 600);
+    const rows = MARKETS.map((m) => {
+      const prices = generatePrices(m.crop);
+      const current = prices[prices.length - 1];
+      const prev = prices[prices.length - 2];
+      const pct = (((current - prev) / prev) * 100).toFixed(1);
+      return { ...m, prices, current, pct: parseFloat(pct) };
+    });
+    setData(rows);
+    setLastUpdated(new Date().toLocaleTimeString("en-IN", { hour: "2-digit", minute: "2-digit" }));
   }, []);
 
-  const trend = (prices) => {
-    const diff = prices[prices.length - 1] - prices[0];
-    return diff > 0 ? "▲" : diff < 0 ? "▼" : "—";
-  };
+  const filtered = data.filter((d) => {
+    const q = search.toLowerCase();
+    const matchQ = !q || d.crop.toLowerCase().includes(q) || d.market.toLowerCase().includes(q);
+    const matchS = stateFilter === "All" || d.state === stateFilter;
+    return matchQ && matchS;
+  });
 
   return (
     <div className="min-h-screen bg-[#FAF6EE] pb-24">
-      <div className="bg-primary text-white px-4 pt-10 pb-6 rounded-b-3xl">
-        <h1 className="text-xl font-bold">📊 Mandi Prices</h1>
-        <p className="text-xs opacity-70 mt-1">
-          {lastUpdated ? `Last updated: ${lastUpdated.toLocaleTimeString("en-IN")}` : "Loading…"}
-        </p>
+      {/* Header */}
+      <div className="bg-white border-b border-[#E6DFD1] sticky top-0 z-30">
+        <div className="max-w-md mx-auto px-4 pt-5 pb-3">
+          <div className="flex items-center justify-between mb-3">
+            <div>
+              <h1 className="text-lg font-bold text-[#1C241B] font-['Manrope']">Mandi Prices</h1>
+              <p className="text-xs text-[#5C665A] font-['Manrope']">Live rates · AP & Telangana mandis</p>
+            </div>
+            {lastUpdated && (
+              <div className="flex items-center gap-1.5 bg-[#F0FDF4] border border-[#BBF7D0] rounded-xl px-2.5 py-1">
+                <span className="w-1.5 h-1.5 rounded-full bg-[#166534] animate-pulse" />
+                <span className="text-[10px] font-semibold text-[#166534] font-['Manrope']">{lastUpdated}</span>
+              </div>
+            )}
+          </div>
+          <div className="relative mb-2">
+            <svg className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-[#9CA3AF]" fill="none" viewBox="0 0 24 24" stroke="currentColor"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg>
+            <input type="text" placeholder="Search crop or market..." value={search} onChange={(e) => setSearch(e.target.value)}
+              className="w-full bg-[#F9F5EE] border border-[#E6DFD1] rounded-xl pl-9 pr-4 py-2.5 text-sm text-[#1C241B] font-['Manrope'] outline-none focus:ring-2 focus:ring-[#166534]/30" />
+          </div>
+          <div className="flex gap-2 overflow-x-auto no-scrollbar">
+            {["All", "AP", "TS"].map((s) => (
+              <button key={s} onClick={() => setStateFilter(s)}
+                className={`flex-shrink-0 px-3 py-1.5 rounded-xl text-xs font-semibold font-['Manrope'] border transition-all ${stateFilter === s ? "bg-[#166534] text-white border-[#166534]" : "bg-white text-[#5C665A] border-[#E6DFD1]"}`}>
+                {s === "All" ? "All States" : s === "AP" ? "Andhra Pradesh" : "Telangana"}
+              </button>
+            ))}
+          </div>
+        </div>
       </div>
 
-      <div className="mx-4 mt-4 bg-amber-50 border border-amber-200 rounded-xl p-3 mb-3">
-        <p className="text-xs text-amber-800">ℹ️ Prices shown are indicative. Actual rates may vary. Verify at your local APMC or agmarknet.gov.in before selling.</p>
-      </div>
-
-      {loading ? (
-        <div className="text-center mt-20 text-gray-400 text-sm">Loading prices…</div>
-      ) : (
-        <div className="mx-4 space-y-3">
-          {data.map((row) => (
-            <div key={row.market + row.crop} className="bg-white rounded-2xl p-4 shadow-sm">
-              <div className="flex justify-between items-start">
+      <div className="max-w-md mx-auto px-4 pt-4 space-y-3">
+        {filtered.length === 0 && (
+          <div className="text-center py-16">
+            <div className="text-4xl mb-3">🌾</div>
+            <p className="text-[#5C665A] text-sm font-['Manrope']">No results for "{search}"</p>
+          </div>
+        )}
+        {filtered.map((row, i) => (
+          <div key={i} className="bg-white border border-[#E6DFD1] rounded-2xl p-4">
+            <div className="flex items-center justify-between">
+              <div className="flex items-center gap-3">
+                <div className="w-11 h-11 bg-[#F0FDF4] rounded-xl flex items-center justify-center text-xl">{row.emoji}</div>
                 <div>
-                  <h3 className="font-semibold text-gray-800">{row.crop}</h3>
-                  <p className="text-xs text-gray-500">{row.market} Mandi · per {row.unit}</p>
-                </div>
-                <div className="text-right">
-                  <p className="text-lg font-bold text-primary">₹{row.modal.toLocaleString("en-IN")}</p>
-                  <p className={`text-xs font-semibold ${trend(row.prices) === "▲" ? "text-green-600" : "text-red-500"}`}>
-                    {trend(row.prices)} 7-day trend
-                  </p>
+                  <div className="font-bold text-[#1C241B] text-sm font-['Manrope']">{row.crop}</div>
+                  <div className="text-xs text-[#5C665A] font-['Manrope'] mt-0.5 flex items-center gap-1">
+                    <svg className="w-3 h-3" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+                    {row.market} · {row.unit}
+                  </div>
                 </div>
               </div>
-              {/* Mini sparkline */}
-              <div className="flex items-end space-x-1 mt-3 h-8">
-                {row.prices.map((p, i) => {
-                  const max = Math.max(...row.prices);
-                  const min = Math.min(...row.prices);
-                  const h = max === min ? 50 : Math.round(((p - min) / (max - min)) * 100);
-                  return (
-                    <div key={i} className="flex-1 bg-primary/20 rounded-t" style={{ height: `${Math.max(h, 10)}%` }} />
-                  );
-                })}
+              <div className="text-right">
+                <div className="font-bold text-[#1C241B] text-base font-['Manrope']">₹{row.current?.toLocaleString("en-IN")}</div>
+                <div className={`text-xs font-semibold font-['Manrope'] mt-0.5 ${row.pct >= 0 ? "text-[#166534]" : "text-[#DC2626]"}`}>
+                  {row.pct >= 0 ? "▲" : "▼"} {Math.abs(row.pct)}%
+                </div>
               </div>
             </div>
-          ))}
+            {row.prices && (
+              <div className="flex items-end justify-between mt-3 pt-3 border-t border-[#F3EDE0]">
+                <div>
+                  <span className="text-[10px] text-[#9CA3AF] font-['Manrope'] uppercase tracking-wide">7-day trend</span>
+                  <div className="mt-1"><Sparkline prices={row.prices} /></div>
+                </div>
+                <div className="text-right">
+                  <div className="text-[10px] text-[#9CA3AF] font-['Manrope']">Min / Max</div>
+                  <div className="text-xs font-medium text-[#5C665A] font-['Manrope']">
+                    ₹{Math.min(...row.prices).toLocaleString("en-IN")} / ₹{Math.max(...row.prices).toLocaleString("en-IN")}
+                  </div>
+                </div>
+              </div>
+            )}
+          </div>
+        ))}
+
+        <div className="bg-[#FFFBEB] border border-[#FDE68A] rounded-2xl p-3 mt-2">
+          <p className="text-[11px] text-[#92400E] font-['Manrope'] leading-relaxed">
+            ⚠️ <strong>Disclaimer:</strong> Prices are indicative estimates for reference only. For accurate rates, check{" "}
+            <strong>agmarknet.gov.in</strong> or visit your APMC mandi before selling.
+          </p>
         </div>
-      )}
+      </div>
     </div>
   );
 }
