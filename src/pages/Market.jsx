@@ -1,269 +1,592 @@
 import React, { useState } from "react";
+import { PageWrap, LiftCard, PressButton } from "../components/Motion.jsx";
 
-const INITIAL_LISTINGS = [
-  { id: 1, title: "Fresh Tomatoes", seller: "Raju Farms, Guntur", price: 25, unit: "kg", category: "Produce", emoji: "🍅", stock: 500 },
-  { id: 2, title: "Basmati Rice", seller: "Kumar Exports, Kurnool", price: 65, unit: "kg", category: "Grains", emoji: "🌾", stock: 2000 },
-  { id: 3, title: "Groundnut Oil", seller: "Lakshmi Traders, Nellore", price: 160, unit: "litre", category: "Oil", emoji: "🫙", stock: 100 },
-  { id: 4, title: "Cotton Seed", seller: "Green Agro, Warangal", price: 450, unit: "pack", category: "Seeds", emoji: "🌱", stock: 300 },
-  { id: 5, title: "Guntur Red Chilli", seller: "Spice Hub, Guntur", price: 220, unit: "kg", category: "Spices", emoji: "🌶️", stock: 150 },
-  { id: 6, title: "Turmeric Powder", seller: "Organic Fields, Nizamabad", price: 180, unit: "kg", category: "Spices", emoji: "🟡", stock: 200 },
-  { id: 7, title: "Groundnut (Raw)", seller: "Farmers Coop, Anantapur", price: 70, unit: "kg", category: "Grains", emoji: "🥜", stock: 800 },
-  { id: 8, title: "Neem Pesticide", seller: "Eco Agro, Hyderabad", price: 320, unit: "litre", category: "Inputs", emoji: "🧪", stock: 60 },
+export const DEFAULT_LISTINGS = [
+  {
+    id: 1,
+    title: "Organic Tomatoes",
+    seller: "Raju Farms",
+    location: "Guntur, AP",
+    verified: true,
+    price: 35,
+    mrp: 48,
+    unit: "kg",
+    minOrder: 1,
+    stock: 420,
+    category: "Vegetables",
+    rating: 4.6,
+    reviewsCount: 128,
+    delivery: "Tomorrow, 7 AM – 11 AM",
+    img: "https://images.unsplash.com/photo-1592924357228-91a4daadcfea?w=500&h=400&fit=crop&q=80",
+    description: "Farm-fresh pesticide-free vine tomatoes harvested daily in Guntur. Ideal for home kitchens and bulk mandi buyers.",
+    reviews: [
+      { id: 1, author: "Kiran R.", rating: 5, text: "Very fresh and firm tomatoes, delivered early morning." },
+      { id: 2, author: "Anitha M.", rating: 4, text: "Good quality, well packed in crate." },
+    ],
+  },
+  {
+    id: 2,
+    title: "Organic Basmati Rice",
+    seller: "Kumar Exports",
+    location: "Kurnool, AP",
+    verified: true,
+    price: 60,
+    mrp: 85,
+    unit: "kg",
+    minOrder: 5,
+    stock: 1500,
+    category: "Grains",
+    rating: 4.8,
+    reviewsCount: 342,
+    delivery: "In 2 days · Free above ₹500",
+    img: "https://images.unsplash.com/photo-1586201375761-83865001e31c?w=500&h=400&fit=crop&q=80",
+    description: "Aged long-grain aromatic Basmati rice directly from Kurnool farmers. 10% off on wholesale orders of 25 kg+.",
+    reviews: [
+      { id: 1, author: "Srinivas P.", rating: 5, text: "Excellent aroma and grain length. Ordered 25 kg." },
+    ],
+  },
+  {
+    id: 3,
+    title: "Guntur Red Chilli (Teja)",
+    seller: "Spice Hub",
+    location: "Guntur, AP",
+    verified: true,
+    price: 220,
+    mrp: 265,
+    unit: "kg",
+    minOrder: 1,
+    stock: 180,
+    category: "Spices",
+    rating: 4.7,
+    reviewsCount: 215,
+    delivery: "In 2–3 days",
+    img: "https://images.unsplash.com/photo-1596040033229-a9821ebd058d?w=500&h=400&fit=crop&q=80",
+    description: "Sun-dried Grade-A Guntur Teja red chillies with rich colour and natural heat.",
+    reviews: [],
+  },
+  {
+    id: 4,
+    title: "Cold-Pressed Groundnut Oil",
+    seller: "Lakshmi Traders",
+    location: "Nellore, AP",
+    verified: true,
+    price: 165,
+    mrp: 195,
+    unit: "litre",
+    minOrder: 1,
+    stock: 95,
+    category: "Organic",
+    rating: 4.5,
+    reviewsCount: 89,
+    delivery: "In 2 days",
+    img: "https://images.unsplash.com/photo-1474979266404-7eaacdc50f35?w=500&h=400&fit=crop&q=80",
+    description: "Wood-pressed unrefined groundnut oil made from Anantapur groundnuts.",
+    reviews: [],
+  },
+  {
+    id: 5,
+    title: "Bt Cotton Seed Pack",
+    seller: "Green Agro",
+    location: "Warangal, TS",
+    verified: true,
+    price: 450,
+    mrp: 520,
+    unit: "bag",
+    minOrder: 1,
+    stock: 300,
+    category: "Seeds",
+    rating: 4.4,
+    reviewsCount: 67,
+    delivery: "In 1–2 days",
+    img: "https://images.unsplash.com/photo-1416879595882-3373a0480b5b?w=500&h=400&fit=crop&q=80",
+    description: "High-germination certified cotton seed pack suited for black cotton and red loam soils.",
+    reviews: [],
+  },
+  {
+    id: 6,
+    title: "Yellow Maize (Feed & Grain)",
+    seller: "Venkatesh Farms",
+    location: "Karimnagar, TS",
+    verified: false,
+    price: 24,
+    mrp: 30,
+    unit: "kg",
+    minOrder: 10,
+    stock: 500,
+    category: "Grains",
+    rating: 4.3,
+    reviewsCount: 41,
+    delivery: "In 3 days",
+    img: "https://images.unsplash.com/photo-1551754655-cd27e38d2076?w=500&h=400&fit=crop&q=80",
+    description: "Clean sun-dried yellow maize ready for farmer-to-farmer bulk purchase.",
+    reviews: [],
+  },
 ];
 
-const CATEGORIES = ["All", "Produce", "Grains", "Seeds", "Spices", "Oil", "Inputs"];
+const CATEGORIES = ["All", "Vegetables", "Grains", "Seeds", "Spices", "Organic", "Fertilizer", "Equipment"];
+const ORDER_STEPS = ["Confirmed", "Packed", "Shipped", "Out for Delivery", "Delivered"];
 
-function Badge({ count }) {
-  if (!count) return null;
+function Stars({ rating, count }) {
   return (
-    <span className="ml-1 bg-[#DC2626] text-white text-[9px] font-bold rounded-full px-1.5 py-0.5 font-['Manrope']">{count}</span>
+    <div className="flex items-center gap-1">
+      <svg className="w-3.5 h-3.5 text-[#B7791F]" fill="currentColor" viewBox="0 0 20 20">
+        <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z" />
+      </svg>
+      <span className="text-[11px] font-bold text-[#1A1A1A] font-heading">{Number(rating || 4.5).toFixed(1)}</span>
+      {count !== undefined && <span className="text-[10px] text-[#6B7280] font-body">({count})</span>}
+    </div>
   );
 }
 
 export default function Market() {
-  const [mode, setMode] = useState("buy");
+  const [tab, setTab] = useState("shop"); // shop | wishlist | orders
   const [listings, setListings] = useState(() => {
-    try { return JSON.parse(localStorage.getItem("mf_listings")) || INITIAL_LISTINGS; } catch { return INITIAL_LISTINGS; }
+    try {
+      const saved = JSON.parse(localStorage.getItem("mf_listings"));
+      return saved && saved.length > 0 ? saved : DEFAULT_LISTINGS;
+    } catch { return DEFAULT_LISTINGS; }
+  });
+  const [cart, setCart] = useState(() => {
+    try { return JSON.parse(localStorage.getItem("mf_cart")) || {}; } catch { return {}; }
+  });
+  const [wishlist, setWishlist] = useState(() => {
+    try { return JSON.parse(localStorage.getItem("mf_wishlist")) || []; } catch { return []; }
   });
   const [orders, setOrders] = useState(() => {
     try { return JSON.parse(localStorage.getItem("mf_orders")) || []; } catch { return []; }
   });
-  const [cart, setCart] = useState({});
-  const [cartOpen, setCartOpen] = useState(false);
+
   const [search, setSearch] = useState("");
   const [category, setCategory] = useState("All");
-  const [payment, setPayment] = useState("upi");
-  const [newItem, setNewItem] = useState({ title: "", price: "", unit: "kg", category: "Produce", stock: "100", seller: "My Farm", emoji: "🌱" });
-  const [sellSuccess, setSellSuccess] = useState(false);
-  const [checkoutSuccess, setCheckoutSuccess] = useState(null);
+  const [sortBy, setSortBy] = useState("popular"); // popular | price_asc | price_desc | rating
+  const [selectedProduct, setSelectedProduct] = useState(null);
+  const [detailQty, setDetailQty] = useState(1);
 
+  const [cartOpen, setCartOpen] = useState(false);
+  const [coupon, setCoupon] = useState("");
+  const [appliedCoupon, setAppliedCoupon] = useState(null);
+  const [payment, setPayment] = useState("upi");
+  const [address, setAddress] = useState({ name: "Raju Reddy", phone: "9876543210", line: "Plot 12, Main Road", district: "Guntur, AP", pincode: "522001" });
+
+  const [invoiceOrder, setInvoiceOrder] = useState(null);
+  const [reviewTarget, setReviewTarget] = useState(null); // { orderId, item }
+  const [reviewForm, setReviewForm] = useState({ stars: 5, text: "" });
+  const [toast, setToast] = useState("");
+
+  const notify = (msg) => {
+    setToast(msg);
+    setTimeout(() => setToast(""), 2500);
+  };
+
+  const saveCart = (next) => { setCart(next); localStorage.setItem("mf_cart", JSON.stringify(next)); };
   const saveListings = (next) => { setListings(next); localStorage.setItem("mf_listings", JSON.stringify(next)); };
   const saveOrders = (next) => { setOrders(next); localStorage.setItem("mf_orders", JSON.stringify(next)); };
 
-  const addToCart = (id) => setCart((c) => ({ ...c, [id]: (c[id] || 0) + 1 }));
-  const removeFromCart = (id) => setCart((c) => { const n = { ...c }; if (n[id] > 1) n[id]--; else delete n[id]; return n; });
+  const toggleWishlist = (id) => {
+    const next = wishlist.includes(id) ? wishlist.filter((w) => w !== id) : [...wishlist, id];
+    setWishlist(next);
+    localStorage.setItem("mf_wishlist", JSON.stringify(next));
+    notify(wishlist.includes(id) ? "Removed from Wishlist" : "Saved to Wishlist");
+  };
 
-  const totalItems = Object.values(cart).reduce((a, b) => a + b, 0);
-  const totalPrice = Object.entries(cart).reduce((sum, [id, qty]) => {
-    const item = listings.find((l) => l.id === parseInt(id));
-    return sum + (item ? item.price * qty : 0);
-  }, 0);
+  const addToCart = (id, qty = 1) => {
+    const item = listings.find((l) => l.id === id);
+    if (!item || item.stock <= 0) return notify("Out of stock");
+    const current = cart[id] || 0;
+    const nextQty = Math.min(item.stock, current + qty);
+    saveCart({ ...cart, [id]: nextQty });
+    notify(`Added ${qty} ${item.unit} to cart`);
+  };
+
+  const updateCartQty = (id, delta) => {
+    const item = listings.find((l) => l.id === id);
+    const nextQty = (cart[id] || 0) + delta;
+    const next = { ...cart };
+    if (nextQty <= 0) delete next[id];
+    else next[id] = item ? Math.min(item.stock, nextQty) : nextQty;
+    saveCart(next);
+  };
+
+  const cartEntries = Object.entries(cart)
+    .map(([id, qty]) => ({ item: listings.find((l) => l.id === Number(id)), qty }))
+    .filter((e) => e.item && e.qty > 0);
+
+  const totalItems = cartEntries.reduce((s, e) => s + e.qty, 0);
+  const subtotal = cartEntries.reduce((s, e) => s + e.item.price * e.qty, 0);
+  const discount = appliedCoupon === "FARM10" ? Math.round(subtotal * 0.1) : 0;
+  const shipping = subtotal > 500 || subtotal === 0 ? 0 : 40;
+  const grandTotal = subtotal - discount + shipping;
+
+  const applyCoupon = () => {
+    if (coupon.trim().toUpperCase() === "FARM10") {
+      setAppliedCoupon("FARM10");
+      notify("Coupon FARM10 applied (10% off)");
+    } else {
+      notify("Try coupon code FARM10 for 10% off");
+    }
+  };
 
   const handleCheckout = () => {
-    if (!totalItems) return;
-    const items = Object.entries(cart).map(([id, qty]) => {
-      const item = listings.find((l) => l.id === parseInt(id));
-      return { title: item?.title || "Item", qty, price: item?.price || 0, emoji: item?.emoji || "📦" };
-    });
-    const order = {
-      id: "ORD-" + String(Date.now()).slice(-5),
-      items,
-      total: totalPrice,
+    if (!cartEntries.length) return;
+    if (!address.name.trim() || !address.pincode.trim()) {
+      return notify("Please enter delivery name and pincode");
+    }
+    const orderItems = cartEntries.map(({ item, qty }) => ({
+      id: item.id,
+      title: item.title,
+      seller: item.seller,
+      unit: item.unit,
+      qty,
+      price: item.price,
+      img: item.img,
+    }));
+
+    const newOrder = {
+      id: "MF-" + String(Date.now()).slice(-6),
+      items: orderItems,
+      subtotal,
+      discount,
+      shipping,
+      total: grandTotal,
       payment,
+      address,
       date: new Date().toLocaleDateString("en-IN"),
-      status: "Confirmed",
+      statusIndex: 0,
+      status: ORDER_STEPS[0],
+      returnRequested: false,
     };
-    saveOrders([order, ...orders]);
-    setCheckoutSuccess(order);
-    setCart({});
+
+    // Reserve/deduct stock automatically
+    const updatedListings = listings.map((l) => {
+      const ordered = cart[l.id] || 0;
+      return ordered ? { ...l, stock: Math.max(0, l.stock - ordered) } : l;
+    });
+
+    saveListings(updatedListings);
+    saveOrders([newOrder, ...orders]);
+    saveCart({});
+    setAppliedCoupon(null);
     setCartOpen(false);
+    setTab("orders");
+    notify(`Order ${newOrder.id} confirmed! Stock reserved.`);
   };
 
-  const handleSell = () => {
-    if (!newItem.title.trim() || !newItem.price) return;
-    const item = {
-      id: Date.now(),
-      ...newItem,
-      price: parseFloat(newItem.price),
-      stock: parseInt(newItem.stock) || 100,
-    };
-    saveListings([item, ...listings]);
-    setNewItem({ title: "", price: "", unit: "kg", category: "Produce", stock: "100", seller: "My Farm", emoji: "🌱" });
-    setSellSuccess(true);
-    setTimeout(() => setSellSuccess(false), 3000);
+  const advanceOrderStatus = (orderId) => {
+    const next = orders.map((o) => {
+      if (o.id !== orderId) return o;
+      const nextIdx = Math.min(ORDER_STEPS.length - 1, (o.statusIndex || 0) + 1);
+      return { ...o, statusIndex: nextIdx, status: ORDER_STEPS[nextIdx] };
+    });
+    saveOrders(next);
   };
 
-  const filtered = listings.filter((l) => {
-    const q = search.toLowerCase();
-    const matchQ = !q || l.title.toLowerCase().includes(q) || l.seller.toLowerCase().includes(q);
-    const matchC = category === "All" || l.category === category;
-    return matchQ && matchC;
-  });
+  const requestReturn = (orderId) => {
+    const next = orders.map((o) => (o.id === orderId ? { ...o, returnRequested: true, status: "Return Requested" } : o));
+    saveOrders(next);
+    notify("Return request submitted");
+  };
 
-  const TABS = [
-    { id: "buy", label: "Buy" },
-    { id: "sell", label: "Sell" },
-    { id: "orders", label: "Orders" },
-  ];
+  const submitReview = () => {
+    if (!reviewTarget) return;
+    const { item } = reviewTarget;
+    const updatedListings = listings.map((l) => {
+      if (l.id !== item.id) return l;
+      const prevCount = l.reviewsCount || 0;
+      const prevRating = l.rating || 4.5;
+      const newCount = prevCount + 1;
+      const newRating = Number(((prevRating * prevCount + reviewForm.stars) / newCount).toFixed(1));
+      const newRev = { id: Date.now(), author: address.name || "Verified Buyer", rating: reviewForm.stars, text: reviewForm.text || "Verified purchase" };
+      return { ...l, rating: newRating, reviewsCount: newCount, reviews: [newRev, ...(l.reviews || [])] };
+    });
+    saveListings(updatedListings);
+    setReviewTarget(null);
+    setReviewForm({ stars: 5, text: "" });
+    notify("Thank you! Your review has been published.");
+  };
+
+  const filtered = listings
+    .filter((l) => {
+      const q = search.toLowerCase();
+      const matchQ = !q || l.title.toLowerCase().includes(q) || l.seller.toLowerCase().includes(q) || (l.location || "").toLowerCase().includes(q);
+      const matchC = category === "All" || l.category === category;
+      const matchW = tab === "wishlist" ? wishlist.includes(l.id) : true;
+      return matchQ && matchC && matchW;
+    })
+    .sort((a, b) => {
+      if (sortBy === "price_asc") return a.price - b.price;
+      if (sortBy === "price_desc") return b.price - a.price;
+      if (sortBy === "rating") return (b.rating || 0) - (a.rating || 0);
+      return (b.reviewsCount || 0) - (a.reviewsCount || 0);
+    });
 
   return (
-    <div className="min-h-screen bg-[#FAF6EE] pb-24">
-      {/* Header */}
-      <div className="bg-white border-b border-[#E6DFD1] sticky top-0 z-30">
-        <div className="max-w-md mx-auto px-4 pt-4 pb-2">
+    <PageWrap className="min-h-screen bg-[#FEFDF8] pb-24">
+      {/* Sticky Header */}
+      <header className="sticky top-0 z-30 bg-white/95 backdrop-blur-md border-b border-[#E8E2D6]">
+        <div className="max-w-md mx-auto px-4 pt-4 pb-2.5">
           <div className="flex items-center justify-between mb-3">
             <div>
-              <h1 className="text-lg font-bold text-[#1C241B] font-['Manrope']">Agri Market</h1>
-              <p className="text-xs text-[#5C665A] font-['Manrope']">Buy & sell farm produce directly</p>
+              <h1 className="text-lg font-extrabold text-[#1B4332] font-heading">Mana Market</h1>
+              <p className="text-[11px] text-[#6B7280] font-body">Amazon-style verified agri marketplace</p>
             </div>
-            {totalItems > 0 && (
-              <button onClick={() => setCartOpen(true)}
-                className="relative bg-[#166534] text-white px-3 py-2 rounded-xl flex items-center gap-2 text-sm font-semibold font-['Manrope'] active:scale-95 transition-transform">
-                🛒
-                <span className="absolute -top-1.5 -right-1.5 w-5 h-5 bg-[#D97706] rounded-full text-[10px] font-bold flex items-center justify-center">{totalItems}</span>
-              </button>
-            )}
+            <button
+              onClick={() => setCartOpen(true)}
+              className="relative bg-[#1B4332] text-white px-3.5 py-2 rounded-xl flex items-center gap-2 text-xs font-bold font-heading active:scale-95 transition-transform"
+            >
+              <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z" />
+              </svg>
+              <span>Cart</span>
+              {totalItems > 0 && (
+                <span className="bg-[#D4A843] text-[#1A1A1A] text-[10px] font-extrabold rounded-full px-1.5 py-0.5">
+                  {totalItems}
+                </span>
+              )}
+            </button>
           </div>
-          {/* Tabs */}
-          <div className="flex gap-1 bg-[#F3EDE0] p-1 rounded-xl">
-            {TABS.map((t) => (
-              <button key={t.id} onClick={() => { setMode(t.id); setCheckoutSuccess(null); }}
-                className={`flex-1 py-2 rounded-lg text-xs font-bold font-['Manrope'] transition-all ${mode === t.id ? "bg-white text-[#166534] shadow-sm" : "text-[#5C665A]"}`}>
+
+          {/* Sub-navigation Tabs */}
+          <div className="flex gap-1 bg-[#F7F4ED] p-1 rounded-xl">
+            {[
+              { id: "shop", label: "Shop" },
+              { id: "wishlist", label: `Wishlist (${wishlist.length})` },
+              { id: "orders", label: `Orders (${orders.length})` },
+            ].map((t) => (
+              <button
+                key={t.id}
+                onClick={() => setTab(t.id)}
+                className={`flex-1 py-2 rounded-lg text-xs font-bold font-heading transition-all ${
+                  tab === t.id ? "bg-white text-[#1B4332] shadow-sm" : "text-[#6B7280]"
+                }`}
+              >
                 {t.label}
-                {t.id === "orders" && orders.length > 0 && <Badge count={orders.length} />}
               </button>
             ))}
           </div>
         </div>
-      </div>
+      </header>
 
-      <div className="max-w-md mx-auto px-4 pt-4">
-        {/* BUY TAB */}
-        {mode === "buy" && (
+      {toast && (
+        <div className="fixed top-20 left-1/2 -translate-x-1/2 z-50 bg-[#1B4332] text-white text-xs font-semibold font-heading px-4 py-2 rounded-full shadow-lg">
+          {toast}
+        </div>
+      )}
+
+      <div className="max-w-md mx-auto px-4 pt-3">
+        {(tab === "shop" || tab === "wishlist") && (
           <div className="space-y-3">
-            {/* Search */}
-            <div className="relative">
-              <svg className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-[#9CA3AF]" fill="none" viewBox="0 0 24 24" stroke="currentColor"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg>
-              <input type="text" placeholder="Search produce, seeds, spices..." value={search} onChange={(e) => setSearch(e.target.value)}
-                className="w-full bg-white border border-[#E6DFD1] rounded-xl pl-9 pr-4 py-2.5 text-sm text-[#1C241B] font-['Manrope'] outline-none focus:ring-2 focus:ring-[#166534]/30" />
+            {/* Search & Sort */}
+            <div className="flex gap-2">
+              <div className="relative flex-1">
+                <svg className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-[#9CA3AF]" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <circle cx="11" cy="11" r="8" /><path d="M21 21l-4.35-4.35" />
+                </svg>
+                <input
+                  type="text"
+                  placeholder="Search seeds, rice, tomatoes, sellers..."
+                  value={search}
+                  onChange={(e) => setSearch(e.target.value)}
+                  className="w-full bg-white border border-[#E8E2D6] rounded-xl pl-9 pr-3 py-2.5 text-xs text-[#1A1A1A] font-body outline-none focus:border-[#1B4332]"
+                />
+              </div>
+              <select
+                value={sortBy}
+                onChange={(e) => setSortBy(e.target.value)}
+                aria-label="Sort products"
+                className="bg-white border border-[#E8E2D6] rounded-xl px-2.5 py-2 text-xs font-semibold text-[#374151] font-body outline-none"
+              >
+                <option value="popular">Popular</option>
+                <option value="rating">Top Rated</option>
+                <option value="price_asc">Price: Low</option>
+                <option value="price_desc">Price: High</option>
+              </select>
             </div>
-            {/* Category strip */}
-            <div className="flex gap-2 overflow-x-auto no-scrollbar">
+
+            {/* Categories */}
+            <div className="flex gap-2 overflow-x-auto no-scrollbar pb-1">
               {CATEGORIES.map((c) => (
-                <button key={c} onClick={() => setCategory(c)}
-                  className={`flex-shrink-0 px-3 py-1.5 rounded-xl text-xs font-semibold font-['Manrope'] border transition-all ${category === c ? "bg-[#166534] text-white border-[#166534]" : "bg-white text-[#5C665A] border-[#E6DFD1]"}`}>
+                <button
+                  key={c}
+                  onClick={() => setCategory(c)}
+                  className={`flex-shrink-0 px-3 py-1.5 rounded-xl text-xs font-semibold font-heading border transition-all ${
+                    category === c ? "bg-[#1B4332] text-white border-[#1B4332]" : "bg-white text-[#374151] border-[#E8E2D6]"
+                  }`}
+                >
                   {c}
                 </button>
               ))}
             </div>
 
-            {/* Product grid */}
-            <div className="grid grid-cols-2 gap-3">
-              {filtered.map((item) => (
-                <div key={item.id} className="bg-white border border-[#E6DFD1] rounded-2xl p-3 flex flex-col">
-                  <div className="w-full h-20 bg-[#F3EDE0] rounded-xl flex items-center justify-center text-4xl mb-2">{item.emoji}</div>
-                  <div className="font-bold text-[#1C241B] text-xs font-['Manrope'] leading-tight">{item.title}</div>
-                  <div className="text-[10px] text-[#9CA3AF] font-['Manrope'] mt-0.5 truncate">{item.seller}</div>
-                  <div className="flex items-center justify-between mt-auto pt-2">
-                    <div>
-                      <span className="font-bold text-[#1C241B] text-sm font-['Manrope']">₹{item.price}</span>
-                      <span className="text-[10px] text-[#9CA3AF] font-['Manrope']">/{item.unit}</span>
-                    </div>
-                    {cart[item.id] ? (
-                      <div className="flex items-center gap-1.5">
-                        <button onClick={() => removeFromCart(item.id)} className="w-6 h-6 bg-[#F3EDE0] rounded-lg flex items-center justify-center text-[#166534] font-bold text-sm">−</button>
-                        <span className="text-xs font-bold text-[#1C241B] font-['Manrope'] w-4 text-center">{cart[item.id]}</span>
-                        <button onClick={() => addToCart(item.id)} className="w-6 h-6 bg-[#166534] rounded-lg flex items-center justify-center text-white font-bold text-sm">+</button>
-                      </div>
-                    ) : (
-                      <button onClick={() => addToCart(item.id)} className="bg-[#166534] text-white text-[10px] font-bold font-['Manrope'] px-2.5 py-1.5 rounded-lg active:scale-95 transition-transform">
-                        Add
-                      </button>
-                    )}
-                  </div>
-                </div>
-              ))}
-            </div>
-            {filtered.length === 0 && (
-              <div className="text-center py-12">
-                <div className="text-4xl mb-2">📦</div>
-                <p className="text-sm text-[#5C665A] font-['Manrope']">No products found</p>
+            {/* Product Grid */}
+            {filtered.length === 0 ? (
+              <div className="text-center py-14 bg-white border border-[#E8E2D6] rounded-2xl">
+                <p className="text-sm font-bold text-[#1A1A1A] font-heading">No products found</p>
+                <p className="text-xs text-[#6B7280] font-body mt-1">Try a different search or category</p>
               </div>
-            )}
-          </div>
-        )}
-
-        {/* SELL TAB */}
-        {mode === "sell" && (
-          <div className="space-y-3">
-            {sellSuccess && (
-              <div className="bg-[#F0FDF4] border border-[#BBF7D0] rounded-2xl p-3 flex items-center gap-2">
-                <span className="text-[#166534] text-lg">✅</span>
-                <p className="text-sm font-semibold text-[#166534] font-['Manrope']">Listing published successfully!</p>
-              </div>
-            )}
-            <div className="bg-white border border-[#E6DFD1] rounded-2xl p-4 space-y-3">
-              <h2 className="font-bold text-[#1C241B] text-sm font-['Manrope']">List your produce</h2>
-              {[
-                { label: "Product Name", key: "title", placeholder: "e.g. Fresh Tomatoes", type: "text" },
-                { label: "Seller / Farm Name", key: "seller", placeholder: "e.g. Raju Farms, Guntur", type: "text" },
-                { label: "Price (₹)", key: "price", placeholder: "e.g. 25", type: "number" },
-                { label: "Stock (qty)", key: "stock", placeholder: "e.g. 100", type: "number" },
-              ].map((f) => (
-                <div key={f.key}>
-                  <label className="text-xs font-semibold text-[#5C665A] font-['Manrope'] block mb-1">{f.label}</label>
-                  <input type={f.type} placeholder={f.placeholder} value={newItem[f.key]}
-                    onChange={(e) => setNewItem((n) => ({ ...n, [f.key]: e.target.value }))}
-                    className="w-full bg-[#F9F5EE] border border-[#E6DFD1] rounded-xl px-3 py-2.5 text-sm text-[#1C241B] font-['Manrope'] outline-none focus:ring-2 focus:ring-[#166534]/30" />
-                </div>
-              ))}
+            ) : (
               <div className="grid grid-cols-2 gap-3">
-                <div>
-                  <label className="text-xs font-semibold text-[#5C665A] font-['Manrope'] block mb-1">Unit</label>
-                  <select value={newItem.unit} onChange={(e) => setNewItem((n) => ({ ...n, unit: e.target.value }))}
-                    className="w-full bg-[#F9F5EE] border border-[#E6DFD1] rounded-xl px-3 py-2.5 text-sm text-[#1C241B] font-['Manrope'] outline-none">
-                    {["kg", "litre", "quintal", "tonne", "pack", "bundle"].map((u) => <option key={u}>{u}</option>)}
-                  </select>
-                </div>
-                <div>
-                  <label className="text-xs font-semibold text-[#5C665A] font-['Manrope'] block mb-1">Category</label>
-                  <select value={newItem.category} onChange={(e) => setNewItem((n) => ({ ...n, category: e.target.value }))}
-                    className="w-full bg-[#F9F5EE] border border-[#E6DFD1] rounded-xl px-3 py-2.5 text-sm text-[#1C241B] font-['Manrope'] outline-none">
-                    {["Produce", "Grains", "Seeds", "Spices", "Oil", "Inputs"].map((c) => <option key={c}>{c}</option>)}
-                  </select>
-                </div>
+                {filtered.map((item) => {
+                  const isWished = wishlist.includes(item.id);
+                  return (
+                    <LiftCard key={item.id} className="bg-white border border-[#E8E2D6] rounded-2xl overflow-hidden flex flex-col">
+                      <div className="relative cursor-pointer" onClick={() => { setSelectedProduct(item); setDetailQty(item.minOrder || 1); }}>
+                        <img src={item.img} alt={item.title} className="w-full h-32 object-cover" loading="lazy" />
+                        {item.verified && (
+                          <span className="absolute top-2 left-2 bg-[#1B4332]/90 text-white text-[9px] font-bold font-heading px-2 py-0.5 rounded-md">
+                            ✓ Verified
+                          </span>
+                        )}
+                        <button
+                          onClick={(e) => { e.stopPropagation(); toggleWishlist(item.id); }}
+                          aria-label="Wishlist"
+                          className="absolute top-2 right-2 w-7 h-7 bg-white/90 rounded-full flex items-center justify-center shadow-sm"
+                        >
+                          <svg className={`w-3.5 h-3.5 ${isWished ? "text-red-500" : "text-[#9CA3AF]"}`} fill={isWished ? "currentColor" : "none"} viewBox="0 0 24 24" stroke="currentColor">
+                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z" />
+                          </svg>
+                        </button>
+                      </div>
+
+                      <div className="p-3 flex flex-col flex-1">
+                        <h3
+                          onClick={() => { setSelectedProduct(item); setDetailQty(item.minOrder || 1); }}
+                          className="text-xs font-bold text-[#1A1A1A] font-heading leading-snug line-clamp-2 cursor-pointer"
+                        >
+                          {item.title}
+                        </h3>
+                        <p className="text-[10px] text-[#6B7280] font-body mt-0.5 truncate">
+                          {item.seller} · {item.location || "AP/TS"}
+                        </p>
+                        <div className="mt-1">
+                          <Stars rating={item.rating} count={item.reviewsCount} />
+                        </div>
+                        <p className="text-[10px] text-[#2D6A4F] font-medium font-body mt-1">
+                          {item.stock > 0 ? `${item.stock} ${item.unit} in stock` : "Out of stock"}
+                        </p>
+
+                        <div className="flex items-center justify-between mt-auto pt-2">
+                          <div>
+                            <span className="text-sm font-extrabold text-[#1A1A1A] font-heading">₹{item.price}</span>
+                            <span className="text-[10px] text-[#6B7280] font-body">/{item.unit}</span>
+                            {item.mrp > item.price && (
+                              <span className="text-[10px] text-[#9CA3AF] line-through ml-1">₹{item.mrp}</span>
+                            )}
+                          </div>
+                          <PressButton
+                            onClick={() => addToCart(item.id, item.minOrder || 1)}
+                            disabled={item.stock <= 0}
+                            className="bg-[#1B4332] text-white text-[10px] font-bold font-heading px-2.5 py-1.5 rounded-lg disabled:opacity-40"
+                          >
+                            + Add
+                          </PressButton>
+                        </div>
+                      </div>
+                    </LiftCard>
+                  );
+                })}
               </div>
-              <button onClick={handleSell}
-                className="w-full bg-[#166534] text-white font-bold font-['Manrope'] py-3 rounded-xl text-sm active:scale-[0.98] transition-transform">
-                Publish Listing
-              </button>
-            </div>
+            )}
           </div>
         )}
 
         {/* ORDERS TAB */}
-        {mode === "orders" && (
-          <div className="space-y-3">
-            {checkoutSuccess && (
-              <div className="bg-[#F0FDF4] border border-[#BBF7D0] rounded-2xl p-4">
-                <p className="text-sm font-bold text-[#166534] font-['Manrope']">✅ Order placed! #{checkoutSuccess.id}</p>
-                <p className="text-xs text-[#5C665A] font-['Manrope'] mt-1">Total: ₹{checkoutSuccess.total} · {checkoutSuccess.payment.toUpperCase()}</p>
-              </div>
-            )}
+        {tab === "orders" && (
+          <div className="space-y-3 pt-1">
             {orders.length === 0 ? (
-              <div className="text-center py-16">
-                <div className="text-4xl mb-3">📋</div>
-                <p className="text-sm text-[#5C665A] font-['Manrope']">No orders yet</p>
-                <p className="text-xs text-[#9CA3AF] font-['Manrope'] mt-1">Your purchases will appear here</p>
+              <div className="text-center py-14 bg-white border border-[#E8E2D6] rounded-2xl">
+                <p className="text-sm font-bold text-[#1A1A1A] font-heading">No orders yet</p>
+                <p className="text-xs text-[#6B7280] font-body mt-1">Products you order will appear here with live tracking</p>
+                <button onClick={() => setTab("shop")} className="mt-4 bg-[#1B4332] text-white text-xs font-bold font-heading px-5 py-2.5 rounded-xl">
+                  Browse Market
+                </button>
               </div>
             ) : (
-              orders.map((o) => (
-                <div key={o.id} className="bg-white border border-[#E6DFD1] rounded-2xl p-4">
-                  <div className="flex items-center justify-between mb-2">
-                    <span className="text-xs font-bold text-[#1C241B] font-['Manrope']">{o.id}</span>
-                    <span className="bg-[#F0FDF4] border border-[#BBF7D0] text-[#166534] text-[10px] font-bold font-['Manrope'] px-2 py-0.5 rounded-lg">{o.status}</span>
+              orders.map((order) => (
+                <div key={order.id} className="bg-white border border-[#E8E2D6] rounded-2xl p-4 space-y-3">
+                  <div className="flex items-center justify-between">
+                    <div>
+                      <span className="text-xs font-extrabold text-[#1A1A1A] font-heading">{order.id}</span>
+                      <span className="text-[10px] text-[#6B7280] font-body ml-2">{order.date}</span>
+                    </div>
+                    <span className="bg-[#E9F2EC] text-[#1B4332] text-[10px] font-bold font-heading px-2.5 py-1 rounded-lg">
+                      {order.status}
+                    </span>
                   </div>
-                  <div className="space-y-1 mb-2">
-                    {o.items.map((item, j) => (
-                      <div key={j} className="flex items-center justify-between text-xs text-[#5C665A] font-['Manrope']">
-                        <span>{item.emoji || "📦"} {item.title} × {item.qty}</span>
-                        <span className="font-semibold">₹{item.price * item.qty}</span>
+
+                  {/* 5-step Order Tracker */}
+                  {!order.returnRequested && (
+                    <div className="pt-1">
+                      <div className="flex items-center justify-between text-[9px] font-semibold font-body text-[#6B7280] mb-1">
+                        {ORDER_STEPS.map((st, idx) => (
+                          <span key={st} className={idx <= (order.statusIndex || 0) ? "text-[#1B4332] font-bold" : ""}>
+                            {st.split(" ")[0]}
+                          </span>
+                        ))}
+                      </div>
+                      <div className="h-1.5 bg-[#F7F4ED] rounded-full overflow-hidden">
+                        <div
+                          className="h-full bg-[#1B4332] rounded-full transition-all duration-300"
+                          style={{ width: `${(((order.statusIndex || 0) + 1) / ORDER_STEPS.length) * 100}%` }}
+                        />
+                      </div>
+                    </div>
+                  )}
+
+                  {/* Items */}
+                  <div className="space-y-2 border-t border-[#F7F4ED] pt-2">
+                    {order.items.map((it, idx) => (
+                      <div key={idx} className="flex items-center justify-between text-xs font-body">
+                        <div className="flex items-center gap-2 min-w-0">
+                          {it.img && <img src={it.img} alt={it.title} className="w-9 h-9 rounded-lg object-cover" />}
+                          <div className="truncate">
+                            <p className="font-semibold text-[#1A1A1A] truncate">{it.title}</p>
+                            <p className="text-[10px] text-[#6B7280]">{it.qty} {it.unit} × ₹{it.price}</p>
+                          </div>
+                        </div>
+                        <div className="flex items-center gap-2 flex-shrink-0">
+                          <span className="font-bold text-[#1A1A1A]">₹{it.price * it.qty}</span>
+                          {order.status === "Delivered" && (
+                            <button
+                              onClick={() => setReviewTarget({ orderId: order.id, item: it })}
+                              className="text-[10px] font-bold text-[#B7791F] bg-[#FEF3C7] px-2 py-1 rounded-lg"
+                            >
+                              Rate ★
+                            </button>
+                          )}
+                        </div>
                       </div>
                     ))}
                   </div>
-                  <div className="flex items-center justify-between pt-2 border-t border-[#F3EDE0]">
-                    <span className="text-[10px] text-[#9CA3AF] font-['Manrope']">{o.date} · {o.payment?.toUpperCase()}</span>
-                    <span className="text-sm font-bold text-[#1C241B] font-['Manrope']">₹{o.total}</span>
+
+                  {/* Footer Actions */}
+                  <div className="flex items-center justify-between pt-2 border-t border-[#F7F4ED]">
+                    <span className="text-xs font-extrabold text-[#1B4332] font-heading">
+                      Total: ₹{order.total} ({order.payment?.toUpperCase()})
+                    </span>
+                    <div className="flex gap-2">
+                      <button
+                        onClick={() => setInvoiceOrder(order)}
+                        className="text-[10px] font-semibold text-[#374151] bg-[#F7F4ED] px-2.5 py-1.5 rounded-lg"
+                      >
+                        Invoice
+                      </button>
+                      {(order.statusIndex || 0) < ORDER_STEPS.length - 1 && !order.returnRequested && (
+                        <button
+                          onClick={() => advanceOrderStatus(order.id)}
+                          className="text-[10px] font-bold text-white bg-[#2D6A4F] px-2.5 py-1.5 rounded-lg"
+                        >
+                          Update Status
+                        </button>
+                      )}
+                      {order.status === "Delivered" && !order.returnRequested && (
+                        <button
+                          onClick={() => requestReturn(order.id)}
+                          className="text-[10px] font-semibold text-red-600 bg-red-50 px-2.5 py-1.5 rounded-lg"
+                        >
+                          Return
+                        </button>
+                      )}
+                    </div>
                   </div>
                 </div>
               ))
@@ -272,60 +595,280 @@ export default function Market() {
         )}
       </div>
 
-      {/* Cart sheet */}
+      {/* Product Detail Modal (Amazon-style with Interactive Quantity & Price) */}
+      {selectedProduct && (
+        <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center">
+          <div className="absolute inset-0 bg-black/50 backdrop-blur-sm" onClick={() => setSelectedProduct(null)} />
+          <div className="relative bg-white rounded-t-3xl sm:rounded-3xl max-w-md w-full max-h-[88vh] overflow-y-auto">
+            <div className="relative">
+              <img src={selectedProduct.img} alt={selectedProduct.title} className="w-full h-56 object-cover" />
+              <button
+                onClick={() => setSelectedProduct(null)}
+                className="absolute top-3 right-3 w-8 h-8 bg-white/90 rounded-full flex items-center justify-center text-[#1A1A1A] font-bold shadow"
+              >
+                ✕
+              </button>
+            </div>
+            <div className="p-5 space-y-4">
+              <div>
+                <div className="flex items-center justify-between">
+                  <span className="text-[10px] font-bold uppercase tracking-wider text-[#2D6A4F] bg-[#E9F2EC] px-2 py-0.5 rounded-md">
+                    {selectedProduct.category}
+                  </span>
+                  <Stars rating={selectedProduct.rating} count={selectedProduct.reviewsCount} />
+                </div>
+                <h2 className="text-lg font-extrabold text-[#1A1A1A] font-heading mt-2">{selectedProduct.title}</h2>
+                <p className="text-xs text-[#6B7280] font-body mt-0.5">
+                  Sold by <strong className="text-[#1A1A1A]">{selectedProduct.seller}</strong> ({selectedProduct.location || "AP/TS"})
+                  {selectedProduct.verified && " · ✓ Verified Seller"}
+                </p>
+              </div>
+
+              <div className="flex items-baseline gap-2">
+                <span className="text-2xl font-extrabold text-[#1B4332] font-heading">₹{selectedProduct.price}</span>
+                <span className="text-xs text-[#6B7280] font-body">/ {selectedProduct.unit}</span>
+                {selectedProduct.mrp > selectedProduct.price && (
+                  <span className="text-xs text-[#9CA3AF] line-through">₹{selectedProduct.mrp}</span>
+                )}
+              </div>
+
+              <p className="text-xs text-[#374151] font-body leading-relaxed">{selectedProduct.description}</p>
+
+              <div className="bg-[#FEFDF8] border border-[#E8E2D6] rounded-xl p-3 flex items-center justify-between text-xs font-body">
+                <span>🚚 {selectedProduct.delivery || "Delivery in 2 days"}</span>
+                <span className="font-bold text-[#2D6A4F]">{selectedProduct.stock} {selectedProduct.unit} left</span>
+              </div>
+
+              {/* Interactive Quantity & Price Calculator */}
+              <div className="bg-[#F7F4ED] rounded-2xl p-3.5 flex items-center justify-between">
+                <div>
+                  <p className="text-[10px] font-bold uppercase text-[#6B7280] font-heading">Select Quantity</p>
+                  <p className="text-sm font-extrabold text-[#1A1A1A] font-heading mt-0.5">
+                    {detailQty} {selectedProduct.unit} = ₹{(detailQty * selectedProduct.price).toLocaleString("en-IN")}
+                  </p>
+                </div>
+                <div className="flex items-center gap-2.5">
+                  <button
+                    onClick={() => setDetailQty((q) => Math.max(selectedProduct.minOrder || 1, q - 1))}
+                    className="w-8 h-8 bg-white border border-[#E8E2D6] rounded-xl font-bold text-[#1B4332]"
+                  >
+                    −
+                  </button>
+                  <span className="text-sm font-extrabold text-[#1A1A1A] w-8 text-center">{detailQty}</span>
+                  <button
+                    onClick={() => setDetailQty((q) => Math.min(selectedProduct.stock, q + 1))}
+                    className="w-8 h-8 bg-[#1B4332] text-white rounded-xl font-bold"
+                  >
+                    +
+                  </button>
+                </div>
+              </div>
+
+              <div className="flex gap-2.5">
+                <button
+                  onClick={() => { addToCart(selectedProduct.id, detailQty); setSelectedProduct(null); }}
+                  className="flex-1 bg-[#E9F2EC] text-[#1B4332] font-bold font-heading py-3 rounded-xl text-xs"
+                >
+                  Add to Cart
+                </button>
+                <button
+                  onClick={() => { addToCart(selectedProduct.id, detailQty); setSelectedProduct(null); setCartOpen(true); }}
+                  className="flex-1 bg-[#1B4332] text-white font-bold font-heading py-3 rounded-xl text-xs"
+                >
+                  Buy Now · ₹{(detailQty * selectedProduct.price).toLocaleString("en-IN")}
+                </button>
+              </div>
+
+              {/* Reviews */}
+              <div className="border-t border-[#E8E2D6] pt-3">
+                <h3 className="text-xs font-bold text-[#1A1A1A] font-heading mb-2">Customer Reviews</h3>
+                {(selectedProduct.reviews || []).length === 0 ? (
+                  <p className="text-xs text-[#9CA3AF] font-body">No written reviews yet.</p>
+                ) : (
+                  <div className="space-y-2">
+                    {selectedProduct.reviews.map((r) => (
+                      <div key={r.id} className="bg-[#FEFDF8] border border-[#E8E2D6] rounded-xl p-2.5">
+                        <div className="flex items-center justify-between">
+                          <span className="text-xs font-bold text-[#1A1A1A] font-heading">{r.author}</span>
+                          <span className="text-[10px] font-bold text-[#B7791F]">{"★".repeat(r.rating)}</span>
+                        </div>
+                        <p className="text-xs text-[#374151] font-body mt-1">{r.text}</p>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Cart & Checkout Sheet */}
       {cartOpen && (
         <div className="fixed inset-0 z-50 flex flex-col justify-end">
-          <div className="absolute inset-0 bg-black/40 backdrop-blur-sm" onClick={() => setCartOpen(false)} />
-          <div className="relative bg-white rounded-t-3xl p-5 max-h-[80vh] overflow-y-auto max-w-md mx-auto w-full">
-            <div className="flex items-center justify-between mb-4">
-              <h2 className="font-bold text-[#1C241B] text-base font-['Manrope']">Your Cart</h2>
+          <div className="absolute inset-0 bg-black/50 backdrop-blur-sm" onClick={() => setCartOpen(false)} />
+          <div className="relative bg-white rounded-t-3xl p-5 max-h-[88vh] overflow-y-auto max-w-md mx-auto w-full space-y-4">
+            <div className="flex items-center justify-between">
+              <h2 className="font-extrabold text-[#1A1A1A] text-base font-heading">Checkout ({totalItems} items)</h2>
               <button onClick={() => setCartOpen(false)} className="text-[#9CA3AF] text-xl">✕</button>
             </div>
-            <div className="space-y-2 mb-4">
-              {Object.entries(cart).map(([id, qty]) => {
-                const item = listings.find((l) => l.id === parseInt(id));
-                if (!item) return null;
-                return (
-                  <div key={id} className="flex items-center justify-between bg-[#F9F5EE] rounded-xl px-3 py-2.5">
-                    <div className="flex items-center gap-2">
-                      <span className="text-xl">{item.emoji}</span>
-                      <div>
-                        <div className="text-xs font-bold text-[#1C241B] font-['Manrope']">{item.title}</div>
-                        <div className="text-[10px] text-[#9CA3AF] font-['Manrope']">₹{item.price}/{item.unit}</div>
+
+            {cartEntries.length === 0 ? (
+              <p className="text-xs text-[#6B7280] font-body py-8 text-center">Your cart is empty.</p>
+            ) : (
+              <>
+                <div className="space-y-2">
+                  {cartEntries.map(({ item, qty }) => (
+                    <div key={item.id} className="flex items-center justify-between bg-[#FEFDF8] border border-[#E8E2D6] rounded-xl p-2.5">
+                      <div className="flex items-center gap-2.5 min-w-0">
+                        <img src={item.img} alt={item.title} className="w-10 h-10 rounded-lg object-cover" />
+                        <div className="min-w-0">
+                          <p className="text-xs font-bold text-[#1A1A1A] truncate">{item.title}</p>
+                          <p className="text-[10px] text-[#6B7280]">₹{item.price}/{item.unit} · Subtotal ₹{item.price * qty}</p>
+                        </div>
+                      </div>
+                      <div className="flex items-center gap-1.5 flex-shrink-0">
+                        <button onClick={() => updateCartQty(item.id, -1)} className="w-6 h-6 bg-[#F7F4ED] rounded-lg text-[#1B4332] font-bold">−</button>
+                        <span className="text-xs font-bold w-6 text-center">{qty}</span>
+                        <button onClick={() => updateCartQty(item.id, 1)} className="w-6 h-6 bg-[#1B4332] text-white rounded-lg font-bold">+</button>
                       </div>
                     </div>
-                    <div className="flex items-center gap-2">
-                      <button onClick={() => removeFromCart(parseInt(id))} className="w-6 h-6 bg-white border border-[#E6DFD1] rounded-lg text-[#166534] font-bold text-sm">−</button>
-                      <span className="text-xs font-bold text-[#1C241B] font-['Manrope'] w-4 text-center">{qty}</span>
-                      <button onClick={() => addToCart(parseInt(id))} className="w-6 h-6 bg-[#166534] rounded-lg text-white font-bold text-sm">+</button>
-                    </div>
-                  </div>
-                );
-              })}
-            </div>
-            <div className="border-t border-[#E6DFD1] pt-3 mb-4">
-              <div className="flex items-center justify-between">
-                <span className="text-sm font-bold text-[#1C241B] font-['Manrope']">Total</span>
-                <span className="text-lg font-bold text-[#166534] font-['Manrope']">₹{totalPrice}</span>
-              </div>
-            </div>
-            <div className="mb-4">
-              <label className="text-xs font-semibold text-[#5C665A] font-['Manrope'] block mb-2">Payment Method</label>
-              <div className="grid grid-cols-2 gap-2">
-                {[{ id: "upi", label: "UPI / GPay" }, { id: "cod", label: "Cash on Delivery" }].map((p) => (
-                  <button key={p.id} onClick={() => setPayment(p.id)}
-                    className={`py-2.5 rounded-xl text-xs font-bold font-['Manrope'] border transition-all ${payment === p.id ? "bg-[#166534] text-white border-[#166534]" : "bg-[#F9F5EE] text-[#5C665A] border-[#E6DFD1]"}`}>
-                    {p.label}
+                  ))}
+                </div>
+
+                {/* Coupon */}
+                <div className="flex gap-2">
+                  <input
+                    type="text"
+                    placeholder="Coupon code (try FARM10)"
+                    value={coupon}
+                    onChange={(e) => setCoupon(e.target.value)}
+                    className="flex-1 bg-[#FEFDF8] border border-[#E8E2D6] rounded-xl px-3 py-2 text-xs font-body outline-none"
+                  />
+                  <button onClick={applyCoupon} className="bg-[#2D6A4F] text-white text-xs font-bold font-heading px-3.5 rounded-xl">
+                    Apply
                   </button>
-                ))}
-              </div>
+                </div>
+
+                {/* Delivery Address */}
+                <div className="bg-[#FEFDF8] border border-[#E8E2D6] rounded-xl p-3 space-y-2">
+                  <p className="text-xs font-bold text-[#1A1A1A] font-heading">Delivery Address</p>
+                  <div className="grid grid-cols-2 gap-2">
+                    <input type="text" placeholder="Full Name" value={address.name} onChange={(e) => setAddress({ ...address, name: e.target.value })}
+                      className="bg-white border border-[#E8E2D6] rounded-lg px-2.5 py-1.5 text-xs outline-none" />
+                    <input type="tel" placeholder="Phone" value={address.phone} onChange={(e) => setAddress({ ...address, phone: e.target.value })}
+                      className="bg-white border border-[#E8E2D6] rounded-lg px-2.5 py-1.5 text-xs outline-none" />
+                    <input type="text" placeholder="Village / Street" value={address.line} onChange={(e) => setAddress({ ...address, line: e.target.value })}
+                      className="bg-white border border-[#E8E2D6] rounded-lg px-2.5 py-1.5 text-xs outline-none" />
+                    <input type="text" placeholder="Pincode" value={address.pincode} onChange={(e) => setAddress({ ...address, pincode: e.target.value })}
+                      className="bg-white border border-[#E8E2D6] rounded-lg px-2.5 py-1.5 text-xs outline-none" />
+                  </div>
+                </div>
+
+                {/* Payment */}
+                <div>
+                  <p className="text-xs font-bold text-[#1A1A1A] font-heading mb-1.5">Payment Method</p>
+                  <div className="grid grid-cols-3 gap-2">
+                    {[
+                      { id: "upi", label: "UPI / GPay" },
+                      { id: "card", label: "Card / Net" },
+                      { id: "cod", label: "Cash (COD)" },
+                    ].map((p) => (
+                      <button
+                        key={p.id}
+                        onClick={() => setPayment(p.id)}
+                        className={`py-2 rounded-xl text-[11px] font-bold font-heading border ${
+                          payment === p.id ? "bg-[#1B4332] text-white border-[#1B4332]" : "bg-[#FEFDF8] text-[#374151] border-[#E8E2D6]"
+                        }`}
+                      >
+                        {p.label}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+
+                {/* Bill Breakdown */}
+                <div className="border-t border-[#E8E2D6] pt-3 space-y-1 text-xs font-body">
+                  <div className="flex justify-between text-[#6B7280]"><span>Subtotal</span><span>₹{subtotal}</span></div>
+                  {discount > 0 && <div className="flex justify-between text-[#2D6A4F] font-semibold"><span>Discount (FARM10)</span><span>−₹{discount}</span></div>}
+                  <div className="flex justify-between text-[#6B7280]"><span>Delivery</span><span>{shipping === 0 ? "FREE" : `₹${shipping}`}</span></div>
+                  <div className="flex justify-between text-sm font-extrabold text-[#1A1A1A] font-heading pt-1"><span>Grand Total</span><span>₹{grandTotal}</span></div>
+                </div>
+
+                <button onClick={handleCheckout} className="w-full bg-[#B7791F] text-white font-bold font-heading py-3.5 rounded-xl text-sm active:scale-[0.98] transition-transform">
+                  Place Order · ₹{grandTotal}
+                </button>
+              </>
+            )}
+          </div>
+        </div>
+      )}
+
+      {/* Invoice Modal */}
+      {invoiceOrder && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
+          <div className="absolute inset-0 bg-black/50" onClick={() => setInvoiceOrder(null)} />
+          <div className="relative bg-white rounded-2xl p-5 max-w-sm w-full space-y-3">
+            <div className="flex items-center justify-between border-b border-[#E8E2D6] pb-2">
+              <h3 className="font-extrabold text-[#1B4332] font-heading">Tax Invoice · {invoiceOrder.id}</h3>
+              <button onClick={() => setInvoiceOrder(null)} className="text-[#9CA3AF]">✕</button>
             </div>
-            <button onClick={handleCheckout} className="w-full bg-[#D97706] text-white font-bold font-['Manrope'] py-3.5 rounded-xl text-sm active:scale-[0.98] transition-transform">
-              Place Order · ₹{totalPrice}
+            <p className="text-xs text-[#6B7280] font-body">Date: {invoiceOrder.date} · Payment: {invoiceOrder.payment?.toUpperCase()}</p>
+            {invoiceOrder.address && (
+              <p className="text-xs text-[#374151] font-body">
+                Ship to: <strong>{invoiceOrder.address.name}</strong>, {invoiceOrder.address.line}, {invoiceOrder.address.district} - {invoiceOrder.address.pincode}
+              </p>
+            )}
+            <div className="border-y border-[#E8E2D6] py-2 space-y-1 text-xs">
+              {invoiceOrder.items.map((it, i) => (
+                <div key={i} className="flex justify-between">
+                  <span>{it.title} ({it.qty} {it.unit})</span>
+                  <span className="font-bold">₹{it.price * it.qty}</span>
+                </div>
+              ))}
+            </div>
+            <div className="flex justify-between text-sm font-extrabold text-[#1A1A1A]">
+              <span>Total Paid</span>
+              <span>₹{invoiceOrder.total}</span>
+            </div>
+            <button onClick={() => window.print()} className="w-full bg-[#1B4332] text-white text-xs font-bold font-heading py-2.5 rounded-xl">
+              Print / Save Invoice
             </button>
           </div>
         </div>
       )}
-    </div>
+
+      {/* Rate & Review Modal */}
+      {reviewTarget && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
+          <div className="absolute inset-0 bg-black/50" onClick={() => setReviewTarget(null)} />
+          <div className="relative bg-white rounded-2xl p-5 max-w-sm w-full space-y-3">
+            <h3 className="font-bold text-[#1A1A1A] font-heading">Rate {reviewTarget.item.title}</h3>
+            <div className="flex gap-2 justify-center py-2">
+              {[1, 2, 3, 4, 5].map((s) => (
+                <button
+                  key={s}
+                  onClick={() => setReviewForm((r) => ({ ...r, stars: s }))}
+                  className={`text-2xl ${s <= reviewForm.stars ? "text-[#B7791F]" : "text-[#E8E2D6]"}`}
+                >
+                  ★
+                </button>
+              ))}
+            </div>
+            <textarea
+              rows={3}
+              placeholder="Write your feedback on product quality & delivery..."
+              value={reviewForm.text}
+              onChange={(e) => setReviewForm((r) => ({ ...r, text: e.target.value }))}
+              className="w-full bg-[#FEFDF8] border border-[#E8E2D6] rounded-xl p-3 text-xs font-body outline-none resize-none"
+            />
+            <div className="flex gap-2">
+              <button onClick={() => setReviewTarget(null)} className="flex-1 bg-[#F7F4ED] text-[#374151] text-xs font-bold py-2.5 rounded-xl">Cancel</button>
+              <button onClick={submitReview} className="flex-1 bg-[#1B4332] text-white text-xs font-bold py-2.5 rounded-xl">Submit Review</button>
+            </div>
+          </div>
+        </div>
+      )}
+    </PageWrap>
   );
 }
