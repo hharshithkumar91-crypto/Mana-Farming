@@ -52,7 +52,7 @@ const NAV = [
 
 export default function BottomNav() {
   return (
-    <nav aria-label="Main navigation" className="fixed bottom-0 left-0 right-0 z-50 bg-white/95 backdrop-blur-md border-t border-[#E8E2D6] shadow-nav">
+    <nav aria-label="Main navigation" className="md:hidden fixed bottom-0 left-0 right-0 z-50 bg-white/95 dark:bg-[#16201B]/95 backdrop-blur-md border-t border-[#E8E2D6] dark:border-[#26352D] shadow-nav">
       <ul className="max-w-md mx-auto flex items-end justify-around px-2 h-16">
         {NAV.map((item) => (
           <li key={item.path} className="flex-1 flex justify-center">

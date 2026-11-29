@@ -1,8 +1,13 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
-  <rect width="64" height="64" rx="16" fill="#1B4332"/>
-  <path d="M16 44V22L25 34L34 22V44" stroke="#FEFDF8" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"/>
-  <path d="M40 44V22H51" stroke="#D4A843" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"/>
-  <path d="M40 33H49" stroke="#D4A843" stroke-width="4.2" stroke-linecap="round"/>
-  <path d="M47 13C42 13 38 17 38 22C43 22 47 18 47 13Z" fill="#40916C"/>
-  <circle cx="51" cy="14" r="2.5" fill="#D4A843"/>
+  <defs>
+    <linearGradient id="mfBg" x1="0" y1="0" x2="64" y2="64" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#1B4332"/>
+      <stop offset="100%" stop-color="#2D6A4F"/>
+    </linearGradient>
+  </defs>
+  <rect width="64" height="64" rx="16" fill="url(#mfBg)"/>
+  <path d="M49 12C39 12 31 19 31 29C41 29 49 22 49 12Z" fill="#74C69D"/>
+  <path d="M14 47V22L24 35L34 22V47" stroke="#FEFDF8" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M40 47V25H51" stroke="#D4A843" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M40 36H49" stroke="#D4A843" stroke-width="4.5" stroke-linecap="round"/>
 </svg>

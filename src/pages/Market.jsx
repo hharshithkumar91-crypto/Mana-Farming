@@ -1,129 +1,9 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
+import { useLocation, useNavigate } from "react-router-dom";
 import { PageWrap, LiftCard, PressButton } from "../components/Motion.jsx";
+import { CATEGORIES as ALL_CATS, DEFAULT_LISTINGS } from "../data/products.js";
 
-export const DEFAULT_LISTINGS = [
-  {
-    id: 1,
-    title: "Organic Tomatoes",
-    seller: "Raju Farms",
-    location: "Guntur, AP",
-    verified: true,
-    price: 35,
-    mrp: 48,
-    unit: "kg",
-    minOrder: 1,
-    stock: 420,
-    category: "Vegetables",
-    rating: 4.6,
-    reviewsCount: 128,
-    delivery: "Tomorrow, 7 AM – 11 AM",
-    img: "https://images.unsplash.com/photo-1592924357228-91a4daadcfea?w=500&h=400&fit=crop&q=80",
-    description: "Farm-fresh pesticide-free vine tomatoes harvested daily in Guntur. Ideal for home kitchens and bulk mandi buyers.",
-    reviews: [
-      { id: 1, author: "Kiran R.", rating: 5, text: "Very fresh and firm tomatoes, delivered early morning." },
-      { id: 2, author: "Anitha M.", rating: 4, text: "Good quality, well packed in crate." },
-    ],
-  },
-  {
-    id: 2,
-    title: "Organic Basmati Rice",
-    seller: "Kumar Exports",
-    location: "Kurnool, AP",
-    verified: true,
-    price: 60,
-    mrp: 85,
-    unit: "kg",
-    minOrder: 5,
-    stock: 1500,
-    category: "Grains",
-    rating: 4.8,
-    reviewsCount: 342,
-    delivery: "In 2 days · Free above ₹500",
-    img: "https://images.unsplash.com/photo-1586201375761-83865001e31c?w=500&h=400&fit=crop&q=80",
-    description: "Aged long-grain aromatic Basmati rice directly from Kurnool farmers. 10% off on wholesale orders of 25 kg+.",
-    reviews: [
-      { id: 1, author: "Srinivas P.", rating: 5, text: "Excellent aroma and grain length. Ordered 25 kg." },
-    ],
-  },
-  {
-    id: 3,
-    title: "Guntur Red Chilli (Teja)",
-    seller: "Spice Hub",
-    location: "Guntur, AP",
-    verified: true,
-    price: 220,
-    mrp: 265,
-    unit: "kg",
-    minOrder: 1,
-    stock: 180,
-    category: "Spices",
-    rating: 4.7,
-    reviewsCount: 215,
-    delivery: "In 2–3 days",
-    img: "https://images.unsplash.com/photo-1596040033229-a9821ebd058d?w=500&h=400&fit=crop&q=80",
-    description: "Sun-dried Grade-A Guntur Teja red chillies with rich colour and natural heat.",
-    reviews: [],
-  },
-  {
-    id: 4,
-    title: "Cold-Pressed Groundnut Oil",
-    seller: "Lakshmi Traders",
-    location: "Nellore, AP",
-    verified: true,
-    price: 165,
-    mrp: 195,
-    unit: "litre",
-    minOrder: 1,
-    stock: 95,
-    category: "Organic",
-    rating: 4.5,
-    reviewsCount: 89,
-    delivery: "In 2 days",
-    img: "https://images.unsplash.com/photo-1474979266404-7eaacdc50f35?w=500&h=400&fit=crop&q=80",
-    description: "Wood-pressed unrefined groundnut oil made from Anantapur groundnuts.",
-    reviews: [],
-  },
-  {
-    id: 5,
-    title: "Bt Cotton Seed Pack",
-    seller: "Green Agro",
-    location: "Warangal, TS",
-    verified: true,
-    price: 450,
-    mrp: 520,
-    unit: "bag",
-    minOrder: 1,
-    stock: 300,
-    category: "Seeds",
-    rating: 4.4,
-    reviewsCount: 67,
-    delivery: "In 1–2 days",
-    img: "https://images.unsplash.com/photo-1416879595882-3373a0480b5b?w=500&h=400&fit=crop&q=80",
-    description: "High-germination certified cotton seed pack suited for black cotton and red loam soils.",
-    reviews: [],
-  },
-  {
-    id: 6,
-    title: "Yellow Maize (Feed & Grain)",
-    seller: "Venkatesh Farms",
-    location: "Karimnagar, TS",
-    verified: false,
-    price: 24,
-    mrp: 30,
-    unit: "kg",
-    minOrder: 10,
-    stock: 500,
-    category: "Grains",
-    rating: 4.3,
-    reviewsCount: 41,
-    delivery: "In 3 days",
-    img: "https://images.unsplash.com/photo-1551754655-cd27e38d2076?w=500&h=400&fit=crop&q=80",
-    description: "Clean sun-dried yellow maize ready for farmer-to-farmer bulk purchase.",
-    reviews: [],
-  },
-];
-
-const CATEGORIES = ["All", "Vegetables", "Grains", "Seeds", "Spices", "Organic", "Fertilizer", "Equipment"];
+const CATEGORIES = ALL_CATS.map((c) => c.id);
 const ORDER_STEPS = ["Confirmed", "Packed", "Shipped", "Out for Delivery", "Delivered"];
 
 function Stars({ rating, count }) {
@@ -138,7 +18,9 @@ function Stars({ rating, count }) {
   );
 }
 
-export default function Market() {
+export default function Market({ dark, toggleTheme }) {
+  const locationState = useLocation().state;
+  const navigate = useNavigate();
   const [tab, setTab] = useState("shop"); // shop | wishlist | orders
   const [listings, setListings] = useState(() => {
     try {
@@ -161,6 +43,16 @@ export default function Market() {
   const [sortBy, setSortBy] = useState("popular"); // popular | price_asc | price_desc | rating
   const [selectedProduct, setSelectedProduct] = useState(null);
   const [detailQty, setDetailQty] = useState(1);
+
+  useEffect(() => {
+    if (locationState?.productId) {
+      const found = listings.find((l) => l.id === locationState.productId);
+      if (found) {
+        setSelectedProduct(found);
+        setDetailQty(found.minOrder || 1);
+      }
+    }
+  }, [locationState, listings]);
 
   const [cartOpen, setCartOpen] = useState(false);
   const [coupon, setCoupon] = useState("");
@@ -320,19 +212,30 @@ export default function Market() {
     });
 
   return (
-    <PageWrap className="min-h-screen bg-[#FEFDF8] pb-24">
+    <PageWrap className="min-h-screen bg-[#FEFDF8] dark:bg-[#0F1713] pb-24">
       {/* Sticky Header */}
-      <header className="sticky top-0 z-30 bg-white/95 backdrop-blur-md border-b border-[#E8E2D6]">
-        <div className="max-w-md mx-auto px-4 pt-4 pb-2.5">
+      <header className="sticky top-0 z-30 bg-white/95 dark:bg-[#16201B]/95 backdrop-blur-md border-b border-[#E8E2D6] dark:border-[#26352D]">
+        <div className="max-w-7xl mx-auto px-4 md:px-6 pt-4 pb-2.5">
           <div className="flex items-center justify-between mb-3">
-            <div>
-              <h1 className="text-lg font-extrabold text-[#1B4332] font-heading">Mana Market</h1>
-              <p className="text-[11px] text-[#6B7280] font-body">Amazon-style verified agri marketplace</p>
+            <div className="flex items-center gap-3">
+              <button onClick={() => navigate("/")} className="text-xs font-bold text-[#1B4332] dark:text-[#74C69D] bg-[#E9F2EC] dark:bg-[#1E3529] px-2.5 py-1.5 rounded-lg">
+                ← Home
+              </button>
+              <div>
+                <h1 className="text-lg font-extrabold text-[#1B4332] dark:text-[#74C69D] font-heading">Mana Market</h1>
+                <p className="text-[11px] text-[#6B7280] dark:text-[#9CA3AF] font-body">Verified agricultural marketplace</p>
+              </div>
             </div>
-            <button
-              onClick={() => setCartOpen(true)}
-              className="relative bg-[#1B4332] text-white px-3.5 py-2 rounded-xl flex items-center gap-2 text-xs font-bold font-heading active:scale-95 transition-transform"
-            >
+            <div className="flex items-center gap-2">
+              {toggleTheme && (
+                <button onClick={toggleTheme} className="w-9 h-9 rounded-xl border border-[#E8E2D6] dark:border-[#26352D] flex items-center justify-center text-sm">
+                  {dark ? "☀️" : "🌙"}
+                </button>
+              )}
+              <button
+                onClick={() => setCartOpen(true)}
+                className="relative bg-[#1B4332] text-white px-3.5 py-2 rounded-xl flex items-center gap-2 text-xs font-bold font-heading active:scale-95 transition-transform"
+              >
               <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z" />
               </svg>
@@ -342,7 +245,8 @@ export default function Market() {
                   {totalItems}
                 </span>
               )}
-            </button>
+              </button>
+            </div>
           </div>
 
           {/* Sub-navigation Tabs */}
@@ -372,7 +276,7 @@ export default function Market() {
         </div>
       )}
 
-      <div className="max-w-md mx-auto px-4 pt-3">
+      <div className="max-w-7xl mx-auto px-4 md:px-6 pt-4">
         {(tab === "shop" || tab === "wishlist") && (
           <div className="space-y-3">
             {/* Search & Sort */}
@@ -424,7 +328,7 @@ export default function Market() {
                 <p className="text-xs text-[#6B7280] font-body mt-1">Try a different search or category</p>
               </div>
             ) : (
-              <div className="grid grid-cols-2 gap-3">
+              <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3 md:gap-4">
                 {filtered.map((item) => {
                   const isWished = wishlist.includes(item.id);
                   return (

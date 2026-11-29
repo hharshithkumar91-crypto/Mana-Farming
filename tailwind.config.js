@@ -1,5 +1,6 @@
 /** @type {import('tailwindcss').Config} */
 export default {
+  darkMode: "class",
   content: ["./index.html", "./src/**/*.{js,jsx}"],
   theme: {
     extend: {
@@ -12,28 +13,15 @@ export default {
         border: "#E8E2D6",
       },
       fontFamily: {
-        display: ['"DM Serif Display"', 'Georgia', 'serif'],
-        heading: ['Manrope', 'system-ui', 'sans-serif'],
-        body: ['Inter', 'system-ui', 'sans-serif'],
-        telugu: ['"Noto Sans Telugu"', 'sans-serif'],
-      },
-      borderRadius: {
-        '3xl': '1.5rem',
-        '4xl': '2rem',
+        display: ['"DM Serif Display"', "Georgia", "serif"],
+        heading: ["Manrope", "system-ui", "sans-serif"],
+        body: ["Inter", "system-ui", "sans-serif"],
+        telugu: ['"Noto Sans Telugu"', "sans-serif"],
       },
       boxShadow: {
-        card: '0 2px 16px rgba(0,0,0,0.06)',
-        'card-hover': '0 8px 30px rgba(0,0,0,0.1)',
-        nav: '0 -1px 20px rgba(0,0,0,0.05)',
-      },
-      animation: {
-        'fade-in': 'fadeIn 0.6s ease-out',
-        'slide-up': 'slideUp 0.5s ease-out',
-        'pulse-slow': 'pulse 3s ease-in-out infinite',
-      },
-      keyframes: {
-        fadeIn: { '0%': { opacity: '0' }, '100%': { opacity: '1' } },
-        slideUp: { '0%': { opacity: '0', transform: 'translateY(20px)' }, '100%': { opacity: '1', transform: 'translateY(0)' } },
+        card: "0 2px 16px rgba(0,0,0,0.06)",
+        "card-hover": "0 8px 30px rgba(0,0,0,0.1)",
+        nav: "0 -1px 20px rgba(0,0,0,0.05)",
       },
     },
   },

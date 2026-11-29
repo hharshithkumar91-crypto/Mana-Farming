@@ -1,7 +1,7 @@
 import React, { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { PageWrap } from "../components/Motion.jsx";
-import { DEFAULT_LISTINGS } from "./Market.jsx";
+import { DEFAULT_LISTINGS } from "../data/products.js";
 
 const PRESET_PRODUCT_IMGS = [
   { label: "Tomatoes", url: "https://images.unsplash.com/photo-1592924357228-91a4daadcfea?w=500&h=400&fit=crop&q=80" },
