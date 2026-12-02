@@ -9,7 +9,7 @@ const SCHEMES = [
     benefit: "₹6,000/year (₹2,000 per instalment)",
     frequency: "3 instalments per year",
     who: "Small & marginal land-holding farmers",
-    color: "#166534",
+    color: "#15803D",
     bg: "#F0FDF4",
     border: "#BBF7D0",
     eligibility: [
@@ -95,7 +95,7 @@ const SCHEMES = [
     benefit: "₹50,000/ha over 3 years for organic farming",
     frequency: "3-year programme",
     who: "Farmers transitioning to organic farming",
-    color: "#166534",
+    color: "#15803D",
     bg: "#F0FDF4",
     border: "#BBF7D0",
     eligibility: [
@@ -158,7 +158,7 @@ export default function Schemes() {
                   <ul className="space-y-1.5">
                     {s.eligibility.map((e, i) => (
                       <li key={i} className="flex items-start gap-2 text-xs text-[#5C665A] font-['Manrope']">
-                        <span className="mt-0.5 text-[#166534]">✓</span>{e}
+                        <span className="mt-0.5 text-[#15803D]">✓</span>{e}
                       </li>
                     ))}
                   </ul>

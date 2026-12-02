@@ -18,7 +18,7 @@ const Weather = lazy(() => import("./pages/Weather.jsx"));
 
 function Loading() {
   return (
-    <div className="min-h-screen bg-[#F7F5ED] dark:bg-[#181818] p-4 max-w-7xl mx-auto space-y-4">
+    <div className="min-h-screen bg-[#F6FAF6] dark:bg-[#181818] p-4 max-w-7xl mx-auto space-y-4">
       <div className="h-14 bg-[#EFECE0] dark:bg-[#212422] rounded-2xl skeleton-pulse" />
       <div className="h-52 bg-[#EFECE0] dark:bg-[#212422] rounded-2xl skeleton-pulse" />
       <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
@@ -31,12 +31,12 @@ function Loading() {
 
 function NotFound() {
   return (
-    <div className="min-h-screen bg-[#F7F5ED] dark:bg-[#181818] flex items-center justify-center p-6 text-center pb-24">
-      <div className="bg-white dark:bg-[#212422] border border-[#E3DEC9] dark:border-[#2F3531] rounded-2xl p-8 max-w-sm w-full shadow-card">
-        <div className="w-16 h-16 bg-[#F7F5ED] dark:bg-[#181818] rounded-2xl flex items-center justify-center text-3xl mx-auto mb-4">🌾</div>
+    <div className="min-h-screen bg-[#F6FAF6] dark:bg-[#181818] flex items-center justify-center p-6 text-center pb-24">
+      <div className="bg-white dark:bg-[#212422] border border-[#DCE6DE] dark:border-[#2F3531] rounded-2xl p-8 max-w-sm w-full shadow-card">
+        <div className="w-16 h-16 bg-[#F6FAF6] dark:bg-[#181818] rounded-2xl flex items-center justify-center text-3xl mx-auto mb-4">🌾</div>
         <h1 className="text-xl font-bold text-[#252B27] dark:text-white font-heading">Page not found</h1>
         <p className="text-sm text-[#636B66] dark:text-[#9CA3AF] font-body mt-2">This page doesn't exist in Mana Farming.</p>
-        <Link to="/" className="inline-block mt-4 bg-[#174C35] text-white text-sm font-bold font-heading py-2.5 px-5 rounded-xl">
+        <Link to="/" className="inline-block mt-4 bg-[#15803D] text-white text-sm font-bold font-heading py-2.5 px-5 rounded-xl">
           Back to Home
         </Link>
       </div>
@@ -62,7 +62,7 @@ export default function App() {
 
   return (
     <HashRouter>
-      <div className="w-full relative min-h-screen bg-[#F7F5ED] dark:bg-[#181818] text-[#252B27] dark:text-[#F3F4F6] transition-colors">
+      <div className="w-full relative min-h-screen bg-[#F6FAF6] dark:bg-[#181818] text-[#252B27] dark:text-[#F3F4F6] transition-colors">
         <main id="main-content">
           <Suspense fallback={<Loading />}>
             <Routes>

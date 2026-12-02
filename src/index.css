@@ -5,12 +5,12 @@
 @layer base {
   html {
     font-family: "Manrope", "Noto Sans Telugu", system-ui, sans-serif;
-    background-color: #F7F5ED;
+    background-color: #F6FAF6;
     color: #252B27;
   }
 
   body {
-    background-color: #F7F5ED;
+    background-color: #F6FAF6;
     color: #252B27;
     -webkit-tap-highlight-color: transparent;
     text-wrap: pretty;

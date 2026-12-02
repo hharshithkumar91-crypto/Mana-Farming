@@ -69,7 +69,7 @@ export default function Profile({ dark, toggleTheme }) {
       <header className="bg-white dark:bg-[#16201B] border-b border-[#E8E2D6] dark:border-[#26352D] sticky top-0 z-30">
         <div className="max-w-3xl mx-auto px-4 py-4 flex items-center justify-between">
           <div className="flex items-center gap-3">
-            <button onClick={() => navigate("/")} className="text-xs font-bold text-[#1B4332] dark:text-[#74C69D] bg-[#E9F2EC] dark:bg-[#1E3529] px-2.5 py-1.5 rounded-lg">
+            <button onClick={() => navigate("/")} className="text-xs font-bold text-[#15803D] dark:text-[#74C69D] bg-[#E9F2EC] dark:bg-[#1E3529] px-2.5 py-1.5 rounded-lg">
               ← Home
             </button>
             <div>
@@ -87,7 +87,7 @@ export default function Profile({ dark, toggleTheme }) {
 
       <div className="max-w-3xl mx-auto px-4 pt-5 space-y-4">
         {saved && (
-          <div className="bg-[#E9F2EC] border border-[#BBF7D0] rounded-2xl p-3 text-xs font-bold text-[#1B4332] font-heading">
+          <div className="bg-[#E9F2EC] border border-[#BBF7D0] rounded-2xl p-3 text-xs font-bold text-[#15803D] font-heading">
             ✅ Account updated successfully!
           </div>
         )}
@@ -112,7 +112,7 @@ export default function Profile({ dark, toggleTheme }) {
                   key={m.id}
                   onClick={() => setAuthMethod(m.id)}
                   className={`flex-1 py-2 rounded-lg text-xs font-bold font-heading transition-all ${
-                    authMethod === m.id ? "bg-white dark:bg-[#1E2B24] text-[#1B4332] dark:text-white shadow-sm" : "text-[#6B7280]"
+                    authMethod === m.id ? "bg-white dark:bg-[#1E2B24] text-[#15803D] dark:text-white shadow-sm" : "text-[#6B7280]"
                   }`}
                 >
                   {m.label}
@@ -143,7 +143,7 @@ export default function Profile({ dark, toggleTheme }) {
                 {!otpSent ? (
                   <button
                     onClick={() => authInput.phone.length === 10 && setOtpSent(true)}
-                    className="w-full bg-[#1B4332] text-white font-bold font-heading py-3 rounded-xl text-xs"
+                    className="w-full bg-[#15803D] text-white font-bold font-heading py-3 rounded-xl text-xs"
                   >
                     Send OTP
                   </button>
@@ -156,7 +156,7 @@ export default function Profile({ dark, toggleTheme }) {
                       onChange={(e) => setAuthInput({ ...authInput, otp: e.target.value })}
                       className="w-full bg-[#FEFDF8] dark:bg-[#0F1713] border border-[#E8E2D6] dark:border-[#26352D] rounded-xl px-3 py-2.5 text-xs outline-none"
                     />
-                    <button onClick={() => handleSignIn("otp")} className="w-full bg-[#1B4332] text-white font-bold font-heading py-3 rounded-xl text-xs">
+                    <button onClick={() => handleSignIn("otp")} className="w-full bg-[#15803D] text-white font-bold font-heading py-3 rounded-xl text-xs">
                       Verify & Sign In
                     </button>
                   </div>
@@ -187,7 +187,7 @@ export default function Profile({ dark, toggleTheme }) {
                   onChange={(e) => setAuthInput({ ...authInput, password: e.target.value })}
                   className="w-full bg-[#FEFDF8] dark:bg-[#0F1713] border border-[#E8E2D6] dark:border-[#26352D] rounded-xl px-3 py-2.5 text-xs outline-none"
                 />
-                <button onClick={() => handleSignIn("email")} className="w-full bg-[#1B4332] text-white font-bold font-heading py-3 rounded-xl text-xs">
+                <button onClick={() => handleSignIn("email")} className="w-full bg-[#15803D] text-white font-bold font-heading py-3 rounded-xl text-xs">
                   Sign In with Email
                 </button>
               </div>
@@ -249,7 +249,7 @@ export default function Profile({ dark, toggleTheme }) {
                     key={r.id}
                     onClick={() => update("role", r.id)}
                     className={`p-2.5 rounded-xl border text-left ${
-                      profile.role === r.id ? "border-[#1B4332] bg-[#E9F2EC] dark:bg-[#1E3529]" : "border-[#E8E2D6] dark:border-[#26352D]"
+                      profile.role === r.id ? "border-[#15803D] bg-[#E9F2EC] dark:bg-[#1E3529]" : "border-[#E8E2D6] dark:border-[#26352D]"
                     }`}
                   >
                     <p className="text-xs font-bold font-heading">{r.label}</p>
@@ -258,7 +258,7 @@ export default function Profile({ dark, toggleTheme }) {
                 ))}
               </div>
 
-              <button onClick={saveProfile} className="w-full bg-[#1B4332] text-white font-bold font-heading py-3 rounded-xl text-xs">
+              <button onClick={saveProfile} className="w-full bg-[#15803D] text-white font-bold font-heading py-3 rounded-xl text-xs">
                 Save Changes
               </button>
             </div>
@@ -282,7 +282,7 @@ export default function Profile({ dark, toggleTheme }) {
               <button
                 key={item.path}
                 onClick={() => navigate(item.path)}
-                className="bg-[#FEFDF8] dark:bg-[#0F1713] border border-[#E8E2D6] dark:border-[#26352D] rounded-xl py-2.5 px-3 text-xs font-bold font-heading text-left hover:border-[#1B4332]"
+                className="bg-[#FEFDF8] dark:bg-[#0F1713] border border-[#E8E2D6] dark:border-[#26352D] rounded-xl py-2.5 px-3 text-xs font-bold font-heading text-left hover:border-[#15803D]"
               >
                 {item.label} →
               </button>

@@ -59,7 +59,7 @@ function ScoreBar({ value, max = 10 }) {
   const pct = Math.min((value / max) * 100, 100);
   return (
     <div className="h-1.5 bg-[#F3EDE0] rounded-full overflow-hidden">
-      <div className="h-full bg-[#166534] rounded-full transition-all duration-500" style={{ width: `${pct}%` }} />
+      <div className="h-full bg-[#15803D] rounded-full transition-all duration-500" style={{ width: `${pct}%` }} />
     </div>
   );
 }
@@ -99,7 +99,7 @@ export default function Advisor() {
           <div>
             <label className="text-xs font-semibold text-[#5C665A] font-['Manrope'] block mb-1">Soil Type</label>
             <select value={form.soil} onChange={(e) => setForm((f) => ({ ...f, soil: e.target.value }))}
-              className="w-full bg-[#F9F5EE] border border-[#E6DFD1] rounded-xl px-3 py-2.5 text-sm text-[#1C241B] font-['Manrope'] outline-none focus:ring-2 focus:ring-[#166534]/30">
+              className="w-full bg-[#F9F5EE] border border-[#E6DFD1] rounded-xl px-3 py-2.5 text-sm text-[#1C241B] font-['Manrope'] outline-none focus:ring-2 focus:ring-[#15803D]/30">
               <option value="">Select soil type</option>
               {SOIL_TYPES.map((s) => <option key={s}>{s}</option>)}
             </select>
@@ -107,7 +107,7 @@ export default function Advisor() {
           <div>
             <label className="text-xs font-semibold text-[#5C665A] font-['Manrope'] block mb-1">Season</label>
             <select value={form.season} onChange={(e) => setForm((f) => ({ ...f, season: e.target.value }))}
-              className="w-full bg-[#F9F5EE] border border-[#E6DFD1] rounded-xl px-3 py-2.5 text-sm text-[#1C241B] font-['Manrope'] outline-none focus:ring-2 focus:ring-[#166534]/30">
+              className="w-full bg-[#F9F5EE] border border-[#E6DFD1] rounded-xl px-3 py-2.5 text-sm text-[#1C241B] font-['Manrope'] outline-none focus:ring-2 focus:ring-[#15803D]/30">
               <option value="">Select season</option>
               {SEASONS.map((s) => <option key={s}>{s}</option>)}
             </select>
@@ -115,13 +115,13 @@ export default function Advisor() {
           <div>
             <label className="text-xs font-semibold text-[#5C665A] font-['Manrope'] block mb-1">District</label>
             <select value={form.district} onChange={(e) => setForm((f) => ({ ...f, district: e.target.value }))}
-              className="w-full bg-[#F9F5EE] border border-[#E6DFD1] rounded-xl px-3 py-2.5 text-sm text-[#1C241B] font-['Manrope'] outline-none focus:ring-2 focus:ring-[#166534]/30">
+              className="w-full bg-[#F9F5EE] border border-[#E6DFD1] rounded-xl px-3 py-2.5 text-sm text-[#1C241B] font-['Manrope'] outline-none focus:ring-2 focus:ring-[#15803D]/30">
               <option value="">Select district (optional)</option>
               {DISTRICTS.map((d) => <option key={d}>{d}</option>)}
             </select>
           </div>
           <button onClick={handleAnalyse}
-            className="w-full bg-[#166534] text-white font-bold font-['Manrope'] py-3 rounded-xl text-sm active:scale-[0.98] transition-transform">
+            className="w-full bg-[#15803D] text-white font-bold font-['Manrope'] py-3 rounded-xl text-sm active:scale-[0.98] transition-transform">
             Get Recommendations
           </button>
         </div>
@@ -171,7 +171,7 @@ export default function Advisor() {
                       <div className="text-[10px] text-[#9CA3AF] font-['Manrope'] uppercase tracking-wide mb-1.5">Suitable Soil</div>
                       <div className="flex flex-wrap gap-1.5">
                         {data.soil.map((s, j) => (
-                          <span key={j} className="bg-[#F0FDF4] border border-[#BBF7D0] text-[#166534] text-[10px] font-semibold font-['Manrope'] px-2 py-0.5 rounded-lg">{s}</span>
+                          <span key={j} className="bg-[#F0FDF4] border border-[#BBF7D0] text-[#15803D] text-[10px] font-semibold font-['Manrope'] px-2 py-0.5 rounded-lg">{s}</span>
                         ))}
                       </div>
                     </div>

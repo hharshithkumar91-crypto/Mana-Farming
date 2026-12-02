@@ -5,12 +5,12 @@ export default {
   theme: {
     extend: {
       colors: {
-        forest: { DEFAULT: "#174C35", light: "#347A48", muted: "#40916C" },
-        ivory: { DEFAULT: "#F7F5ED", warm: "#EFECE0", muted: "#E6E1D3" },
-        harvest: { DEFAULT: "#E9B94E", dark: "#B7791F", muted: "#FDF4DC" },
-        charcoal: { DEFAULT: "#252B27", soft: "#3F4742", muted: "#636B66", faint: "#8C948E" },
-        darkbg: { DEFAULT: "#181818", card: "#212422", border: "#2F3531" },
-        border: "#E3DEC9",
+        forest: { DEFAULT: "#15803D", light: "#16A34A", muted: "#22C55E" },
+        ivory: { DEFAULT: "#F6FAF6", warm: "#ECF5EE", muted: "#DCECE0" },
+        harvest: { DEFAULT: "#EAB308", dark: "#CA8A04", muted: "#FEF9C3" },
+        charcoal: { DEFAULT: "#1E2923", soft: "#334139", muted: "#5B6B61", faint: "#86968C" },
+        darkbg: { DEFAULT: "#141A16", card: "#1C241F", border: "#2A362E" },
+        border: "#DCE6DE",
       },
       fontFamily: {
         display: ['"DM Serif Display"', "Georgia", "serif"],
@@ -19,8 +19,8 @@ export default {
         telugu: ['"Noto Sans Telugu"', "sans-serif"],
       },
       boxShadow: {
-        card: "0 2px 12px rgba(23, 76, 53, 0.05)",
-        "card-hover": "0 8px 24px rgba(23, 76, 53, 0.1)",
+        card: "0 2px 12px rgba(21, 128, 61, 0.06)",
+        "card-hover": "0 8px 24px rgba(21, 128, 61, 0.12)",
         nav: "0 -1px 16px rgba(0,0,0,0.05)",
       },
     },

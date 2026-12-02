@@ -1,0 +1,81 @@
+import { describe, it, expect } from "vitest";
+import fs from "fs";
+import path from "path";
+import { CATEGORIES, DEFAULT_LISTINGS } from "./products.js";
+import { CROP_LIBRARY, RESEARCH_CATEGORIES } from "./crops.js";
+import { INDIA_LOCATIONS } from "./locations.js";
+
+describe("Marketplace catalog integrity", () => {
+  it("contains unique product IDs and positive stock/price", () => {
+    const ids = new Set();
+    for (const item of DEFAULT_LISTINGS) {
+      expect(ids.has(item.id)).toBe(false);
+      ids.add(item.id);
+      expect(item.price).toBeGreaterThan(0);
+      expect(item.stock).toBeGreaterThan(0);
+      expect(item.unit).toBeTruthy();
+      expect(item.img).toMatch(/^https:\/\//);
+    }
+  });
+
+  it("maps every product to a defined category", () => {
+    const catIds = new Set(CATEGORIES.map((c) => c.id));
+    for (const item of DEFAULT_LISTINGS) {
+      expect(catIds.has(item.category)).toBe(true);
+    }
+  });
+});
+
+describe("Crop Research Library integrity", () => {
+  it("includes authoritative sources, review dates, and growth stages for every crop", () => {
+    const researchCats = new Set(RESEARCH_CATEGORIES.map((c) => c.id));
+    for (const crop of CROP_LIBRARY) {
+      expect(researchCats.has(crop.category)).toBe(true);
+      expect(crop.source).toBeTruthy();
+      expect(crop.lastReviewed).toMatch(/^\d{4}-\d{2}$/);
+      expect(crop.stages.length).toBeGreaterThanOrEqual(4);
+      expect(crop.calendars.Default).toBeTruthy();
+    }
+  });
+});
+
+describe("India location hierarchy", () => {
+  it("provides valid coordinates and mandals per district", () => {
+    for (const [, districts] of Object.entries(INDIA_LOCATIONS)) {
+      for (const [, info] of Object.entries(districts)) {
+        expect(info.lat).toBeGreaterThan(6);
+        expect(info.lat).toBeLessThan(38);
+        expect(info.lon).toBeGreaterThan(68);
+        expect(info.lon).toBeLessThan(98);
+        expect(info.mandals.length).toBeGreaterThan(0);
+      }
+    }
+  });
+});
+
+describe("Repository configuration & security hygiene", () => {
+  it("uses Mana-Farming in README and Firebase config without private VITE_ secrets", () => {
+    const rootDir = path.resolve(__dirname, "../..");
+    const readme = fs.readFileSync(path.join(rootDir, "README.md"), "utf8");
+    const envProd = fs.readFileSync(path.join(rootDir, ".env.production"), "utf8");
+    const firebaserc = fs.readFileSync(path.join(rootDir, ".firebaserc"), "utf8");
+
+    expect(readme).toContain("Mana-Farming");
+    expect(readme).not.toContain("Smart-Crop-Advisor-AI");
+    expect(envProd).toContain("VITE_API_URL=");
+    expect(envProd).not.toContain("REACT_APP_");
+    expect(firebaserc).toContain("mana-farming");
+    expect(firebaserc).not.toContain("smart-crop-advisor-ai");
+  });
+
+  it("enforces non-admin signup role and server-side order pricing in backend", () => {
+    const backendRoot = path.resolve(__dirname, "../../../backend/src");
+    const authCtrl = fs.readFileSync(path.join(backendRoot, "controllers/authController.js"), "utf8");
+    const ordersRoute = fs.readFileSync(path.join(backendRoot, "routes/orders.js"), "utf8");
+
+    expect(authCtrl).toContain("ALLOWED_SIGNUP_ROLES");
+    expect(authCtrl).not.toContain("['farmer', 'buyer', 'seller', 'admin']");
+    expect(ordersRoute).toContain("catalogItem.price * qty");
+    expect(ordersRoute).not.toContain("i.price * i.qty");
+  });
+});

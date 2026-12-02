@@ -103,10 +103,10 @@ export default function Sell() {
         <div className="max-w-md mx-auto px-4 pt-4 pb-2.5">
           <div className="flex items-center justify-between mb-3">
             <div>
-              <h1 className="text-lg font-extrabold text-[#1B4332] font-heading">Seller Dashboard</h1>
+              <h1 className="text-lg font-extrabold text-[#15803D] font-heading">Seller Dashboard</h1>
               <p className="text-[11px] text-[#6B7280] font-body">Manage products, stock & customer orders</p>
             </div>
-            <button onClick={() => navigate("/market")} className="text-xs font-bold text-[#1B4332] bg-[#E9F2EC] px-3 py-1.5 rounded-xl">
+            <button onClick={() => navigate("/market")} className="text-xs font-bold text-[#15803D] bg-[#E9F2EC] px-3 py-1.5 rounded-xl">
               View Store →
             </button>
           </div>
@@ -115,7 +115,7 @@ export default function Sell() {
           <div className="grid grid-cols-3 gap-2 mb-3">
             <div className="bg-[#FEFDF8] border border-[#E8E2D6] rounded-xl p-2.5 text-center">
               <p className="text-[9px] uppercase text-[#6B7280] font-heading">Revenue</p>
-              <p className="text-sm font-extrabold text-[#1B4332] font-heading">₹{totalRevenue.toLocaleString("en-IN")}</p>
+              <p className="text-sm font-extrabold text-[#15803D] font-heading">₹{totalRevenue.toLocaleString("en-IN")}</p>
             </div>
             <div className="bg-[#FEFDF8] border border-[#E8E2D6] rounded-xl p-2.5 text-center">
               <p className="text-[9px] uppercase text-[#6B7280] font-heading">Products</p>
@@ -138,7 +138,7 @@ export default function Sell() {
                 key={t.id}
                 onClick={() => setTab(t.id)}
                 className={`flex-1 py-2 rounded-lg text-xs font-bold font-heading transition-all ${
-                  tab === t.id ? "bg-white text-[#1B4332] shadow-sm" : "text-[#6B7280]"
+                  tab === t.id ? "bg-white text-[#15803D] shadow-sm" : "text-[#6B7280]"
                 }`}
               >
                 {t.label}
@@ -149,7 +149,7 @@ export default function Sell() {
       </header>
 
       {toast && (
-        <div className="fixed top-20 left-1/2 -translate-x-1/2 z-50 bg-[#1B4332] text-white text-xs font-semibold font-heading px-4 py-2 rounded-full shadow-lg">
+        <div className="fixed top-20 left-1/2 -translate-x-1/2 z-50 bg-[#15803D] text-white text-xs font-semibold font-heading px-4 py-2 rounded-full shadow-lg">
           {toast}
         </div>
       )}
@@ -165,7 +165,7 @@ export default function Sell() {
                   <button
                     key={p.label}
                     onClick={() => setForm({ ...form, img: p.url })}
-                    className={`rounded-xl overflow-hidden border-2 ${form.img === p.url ? "border-[#1B4332]" : "border-transparent"}`}
+                    className={`rounded-xl overflow-hidden border-2 ${form.img === p.url ? "border-[#15803D]" : "border-transparent"}`}
                   >
                     <img src={p.url} alt={p.label} className="w-full h-14 object-cover" />
                   </button>
@@ -176,7 +176,7 @@ export default function Sell() {
             <div>
               <label className="text-xs font-semibold text-[#374151] font-heading block mb-1">Product Name</label>
               <input type="text" placeholder="e.g. Organic Turmeric Powder" value={form.title} onChange={(e) => setForm({ ...form, title: e.target.value })}
-                className="w-full bg-[#FEFDF8] border border-[#E8E2D6] rounded-xl px-3 py-2.5 text-xs font-body outline-none focus:border-[#1B4332]" />
+                className="w-full bg-[#FEFDF8] border border-[#E8E2D6] rounded-xl px-3 py-2.5 text-xs font-body outline-none focus:border-[#15803D]" />
             </div>
 
             <div className="grid grid-cols-2 gap-3">
@@ -234,7 +234,7 @@ export default function Sell() {
                 className="w-full bg-[#FEFDF8] border border-[#E8E2D6] rounded-xl px-3 py-2 text-xs font-body outline-none resize-none" />
             </div>
 
-            <button onClick={handlePublish} className="w-full bg-[#1B4332] text-white font-bold font-heading py-3 rounded-xl text-sm active:scale-[0.98] transition-transform">
+            <button onClick={handlePublish} className="w-full bg-[#15803D] text-white font-bold font-heading py-3 rounded-xl text-sm active:scale-[0.98] transition-transform">
               Publish to Mana Market
             </button>
           </div>
@@ -251,7 +251,7 @@ export default function Sell() {
                   <p className="text-[10px] text-[#6B7280] font-body">₹{item.price}/{item.unit} · Stock: <strong>{item.stock}</strong></p>
                   <div className="flex items-center gap-1.5 mt-1.5">
                     <button onClick={() => updateStock(item.id, -10)} className="text-[10px] bg-[#F7F4ED] px-2 py-0.5 rounded font-bold">−10</button>
-                    <button onClick={() => updateStock(item.id, 10)} className="text-[10px] bg-[#E9F2EC] text-[#1B4332] px-2 py-0.5 rounded font-bold">+10</button>
+                    <button onClick={() => updateStock(item.id, 10)} className="text-[10px] bg-[#E9F2EC] text-[#15803D] px-2 py-0.5 rounded font-bold">+10</button>
                     <button onClick={() => deleteListing(item.id)} className="text-[10px] text-red-600 ml-auto font-semibold">Delete</button>
                   </div>
                 </div>
@@ -273,13 +273,13 @@ export default function Sell() {
                 <div key={o.id} className="bg-white border border-[#E8E2D6] rounded-2xl p-3.5 space-y-2">
                   <div className="flex items-center justify-between">
                     <span className="text-xs font-extrabold text-[#1A1A1A] font-heading">{o.id}</span>
-                    <span className="text-[10px] font-bold bg-[#E9F2EC] text-[#1B4332] px-2 py-0.5 rounded-md">{o.status}</span>
+                    <span className="text-[10px] font-bold bg-[#E9F2EC] text-[#15803D] px-2 py-0.5 rounded-md">{o.status}</span>
                   </div>
                   <p className="text-xs text-[#374151] font-body">
                     Buyer: <strong>{o.address?.name || "Customer"}</strong> · Total: <strong>₹{o.total}</strong> ({o.payment?.toUpperCase()})
                   </p>
                   {(o.statusIndex || 0) < ORDER_STEPS.length - 1 && !o.returnRequested && (
-                    <button onClick={() => advanceOrder(o.id)} className="w-full bg-[#1B4332] text-white text-xs font-bold font-heading py-2 rounded-xl">
+                    <button onClick={() => advanceOrder(o.id)} className="w-full bg-[#15803D] text-white text-xs font-bold font-heading py-2 rounded-xl">
                       Move to: {ORDER_STEPS[(o.statusIndex || 0) + 1]} →
                     </button>
                   )}

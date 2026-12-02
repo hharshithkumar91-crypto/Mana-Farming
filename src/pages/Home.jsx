@@ -11,7 +11,7 @@ function ProductCard({ item, qty, onAdd, onDelta, onOpen }) {
   const discount = item.mrp > item.price ? Math.round(((item.mrp - item.price) / item.mrp) * 100) : 0;
 
   return (
-    <LiftCard className="bg-white dark:bg-[#212422] border border-[#E3DEC9] dark:border-[#2F3531] rounded-2xl overflow-hidden flex flex-col shadow-card">
+    <LiftCard className="bg-white dark:bg-[#212422] border border-[#DCE6DE] dark:border-[#2F3531] rounded-2xl overflow-hidden flex flex-col shadow-card">
       <div className="relative cursor-pointer" onClick={() => onOpen(item)}>
         <img src={item.img} alt={item.title} className="w-full h-32 md:h-36 object-cover" loading="lazy" />
         {discount > 0 && (
@@ -20,14 +20,14 @@ function ProductCard({ item, qty, onAdd, onDelta, onOpen }) {
           </span>
         )}
         {item.verified && (
-          <span className="absolute bottom-2 left-2 bg-[#174C35]/90 text-white text-[9px] font-bold font-heading px-2 py-0.5 rounded-md">
+          <span className="absolute bottom-2 left-2 bg-[#15803D]/90 text-white text-[9px] font-bold font-heading px-2 py-0.5 rounded-md">
             ✓ Verified Seller
           </span>
         )}
       </div>
 
       <div className="p-3 flex flex-col flex-1">
-        <p className="text-[10px] text-[#347A48] dark:text-[#E9B94E] font-bold font-body uppercase tracking-wide">
+        <p className="text-[10px] text-[#16A34A] dark:text-[#E9B94E] font-bold font-body uppercase tracking-wide">
           {item.category}
         </p>
         <h3
@@ -44,7 +44,7 @@ function ProductCard({ item, qty, onAdd, onDelta, onOpen }) {
           <span className="text-xs text-[#E9B94E]">★</span>
           <span className="text-[11px] font-bold text-[#252B27] dark:text-white">{item.rating}</span>
           <span className="text-[10px] text-[#8C948E]">({item.reviewsCount})</span>
-          <span className="text-[10px] text-[#347A48] dark:text-[#E9B94E] ml-auto font-semibold">{item.stock} left</span>
+          <span className="text-[10px] text-[#16A34A] dark:text-[#E9B94E] ml-auto font-semibold">{item.stock} left</span>
         </div>
 
         <div className="flex items-center justify-between mt-auto pt-2.5">
@@ -57,15 +57,15 @@ function ProductCard({ item, qty, onAdd, onDelta, onOpen }) {
           </div>
 
           {qty > 0 ? (
-            <div className="flex items-center gap-1.5 bg-[#F7F5ED] dark:bg-[#181818] border border-[#E3DEC9] dark:border-[#2F3531] rounded-lg px-1.5 py-1">
-              <button onClick={() => onDelta(item.id, -1)} className="w-5 h-5 text-[#174C35] dark:text-white font-bold text-xs">−</button>
-              <span className="text-xs font-extrabold text-[#174C35] dark:text-white w-4 text-center">{qty}</span>
-              <button onClick={() => onDelta(item.id, 1)} className="w-5 h-5 bg-[#174C35] text-white rounded font-bold text-xs">+</button>
+            <div className="flex items-center gap-1.5 bg-[#F6FAF6] dark:bg-[#181818] border border-[#DCE6DE] dark:border-[#2F3531] rounded-lg px-1.5 py-1">
+              <button onClick={() => onDelta(item.id, -1)} className="w-5 h-5 text-[#15803D] dark:text-white font-bold text-xs">−</button>
+              <span className="text-xs font-extrabold text-[#15803D] dark:text-white w-4 text-center">{qty}</span>
+              <button onClick={() => onDelta(item.id, 1)} className="w-5 h-5 bg-[#15803D] text-white rounded font-bold text-xs">+</button>
             </div>
           ) : (
             <button
               onClick={() => onAdd(item.id)}
-              className="bg-[#174C35] hover:bg-[#347A48] text-white text-[11px] font-bold font-heading px-3 py-1.5 rounded-lg active:scale-95 transition-all"
+              className="bg-[#15803D] hover:bg-[#16A34A] text-white text-[11px] font-bold font-heading px-3 py-1.5 rounded-lg active:scale-95 transition-all"
             >
               + Add
             </button>
@@ -162,14 +162,14 @@ export default function Home({ dark, toggleTheme }) {
   const recentlyViewed = recentIds.map((id) => listings.find((l) => l.id === id)).filter(Boolean);
 
   return (
-    <PageWrap className="min-h-screen bg-[#F7F5ED] dark:bg-[#181818] pb-24 md:pb-12">
+    <PageWrap className="min-h-screen bg-[#F6FAF6] dark:bg-[#181818] pb-24 md:pb-12">
       {/* ==================== DESKTOP TOP NAV ==================== */}
-      <header className="hidden md:block sticky top-0 z-40 bg-white/95 dark:bg-[#212422]/95 backdrop-blur-md border-b border-[#E3DEC9] dark:border-[#2F3531]">
+      <header className="hidden md:block sticky top-0 z-40 bg-white/95 dark:bg-[#212422]/95 backdrop-blur-md border-b border-[#DCE6DE] dark:border-[#2F3531]">
         <div className="max-w-7xl mx-auto px-6 py-3 flex items-center gap-4">
           <button onClick={() => { setSelectedCat("All"); setSearch(""); }} className="flex items-center gap-2.5 flex-shrink-0 text-left">
             <img src={`${import.meta.env.BASE_URL}plant.svg`} alt="Mana Farming Logo" className="w-10 h-10 rounded-xl shadow-sm" />
             <div>
-              <span className="text-base font-extrabold text-[#174C35] dark:text-[#E9B94E] font-heading tracking-tight block leading-none">
+              <span className="text-base font-extrabold text-[#15803D] dark:text-[#E9B94E] font-heading tracking-tight block leading-none">
                 MANA FARMING
               </span>
               <span className="text-[10px] text-[#636B66] dark:text-[#9CA3AF] font-body uppercase tracking-wider">
@@ -181,7 +181,7 @@ export default function Home({ dark, toggleTheme }) {
           {/* Location button linking to full India hierarchy */}
           <button
             onClick={() => navigate("/weather")}
-            className="flex items-center gap-2 bg-[#F7F5ED] dark:bg-[#181818] border border-[#E3DEC9] dark:border-[#2F3531] rounded-xl px-3 py-2 text-left flex-shrink-0 hover:border-[#174C35]"
+            className="flex items-center gap-2 bg-[#F6FAF6] dark:bg-[#181818] border border-[#DCE6DE] dark:border-[#2F3531] rounded-xl px-3 py-2 text-left flex-shrink-0 hover:border-[#15803D]"
           >
             <span className="text-sm">📍</span>
             <div>
@@ -200,7 +200,7 @@ export default function Home({ dark, toggleTheme }) {
               placeholder={lang === "te" ? "కూరగాయలు, విత్తనాలు, ఎరువులు, పంట పరిశోధన వెతకండి..." : "Search products, crops, seeds, fertilizers, tools..."}
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              className="w-full bg-[#F7F5ED] dark:bg-[#181818] border border-[#E3DEC9] dark:border-[#2F3531] rounded-xl pl-10 pr-10 py-2.5 text-sm font-body outline-none focus:border-[#174C35]"
+              className="w-full bg-[#F6FAF6] dark:bg-[#181818] border border-[#DCE6DE] dark:border-[#2F3531] rounded-xl pl-10 pr-10 py-2.5 text-sm font-body outline-none focus:border-[#15803D]"
             />
             <button onClick={startVoiceSearch} title="Voice Search" className={`absolute right-3 top-1/2 -translate-y-1/2 text-sm ${listening ? "animate-pulse text-red-500" : "text-[#636B66]"}`}>
               🎤
@@ -209,26 +209,26 @@ export default function Home({ dark, toggleTheme }) {
 
           <button
             onClick={() => setLang(lang === "en" ? "te" : "en")}
-            className="px-3 py-2 rounded-xl border border-[#E3DEC9] dark:border-[#2F3531] text-xs font-bold font-heading"
+            className="px-3 py-2 rounded-xl border border-[#DCE6DE] dark:border-[#2F3531] text-xs font-bold font-heading"
           >
             {lang === "en" ? "తెలుగు" : "EN"}
           </button>
           <button
             onClick={toggleTheme}
             aria-label="Toggle theme"
-            className="w-9 h-9 rounded-xl border border-[#E3DEC9] dark:border-[#2F3531] flex items-center justify-center text-sm"
+            className="w-9 h-9 rounded-xl border border-[#DCE6DE] dark:border-[#2F3531] flex items-center justify-center text-sm"
           >
             {dark ? "☀️" : "🌙"}
           </button>
-          <button onClick={() => navigate("/profile")} className="text-xs font-bold font-heading hover:text-[#174C35]">
+          <button onClick={() => navigate("/profile")} className="text-xs font-bold font-heading hover:text-[#15803D]">
             Account
           </button>
-          <button onClick={() => navigate("/market")} className="text-xs font-bold font-heading hover:text-[#174C35]">
+          <button onClick={() => navigate("/market")} className="text-xs font-bold font-heading hover:text-[#15803D]">
             Orders ({ordersCount})
           </button>
           <button
             onClick={() => navigate("/market")}
-            className="bg-[#174C35] text-white px-4 py-2 rounded-xl text-xs font-bold font-heading flex items-center gap-2"
+            className="bg-[#15803D] text-white px-4 py-2 rounded-xl text-xs font-bold font-heading flex items-center gap-2"
           >
             <span>🛒 Cart</span>
             {cartCount > 0 && <span className="bg-[#E9B94E] text-[#252B27] px-1.5 py-0.5 rounded-full text-[10px] font-extrabold">{cartCount}</span>}
@@ -237,7 +237,7 @@ export default function Home({ dark, toggleTheme }) {
       </header>
 
       {/* ==================== MOBILE COMPACT TOP BAR ==================== */}
-      <header className="md:hidden sticky top-0 z-40 bg-[#174C35] text-white px-4 pt-3 pb-3 space-y-2.5 shadow-sm">
+      <header className="md:hidden sticky top-0 z-40 bg-[#15803D] text-white px-4 pt-3 pb-3 space-y-2.5 shadow-sm">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2">
             <img src={`${import.meta.env.BASE_URL}plant.svg`} alt="MF" className="w-8 h-8 rounded-lg" />
@@ -285,7 +285,7 @@ export default function Home({ dark, toggleTheme }) {
       </header>
 
       {toast && (
-        <div className="fixed top-20 left-1/2 -translate-x-1/2 z-50 bg-[#174C35] text-white text-xs font-bold font-heading px-4 py-2 rounded-full shadow-lg">
+        <div className="fixed top-20 left-1/2 -translate-x-1/2 z-50 bg-[#15803D] text-white text-xs font-bold font-heading px-4 py-2 rounded-full shadow-lg">
           {toast}
         </div>
       )}
@@ -294,7 +294,7 @@ export default function Home({ dark, toggleTheme }) {
       <div className="max-w-7xl mx-auto md:px-6 md:pt-5 flex gap-5">
         {/* Desktop Sidebar */}
         <aside className="hidden md:block w-56 flex-shrink-0 space-y-4">
-          <div className="bg-white dark:bg-[#212422] border border-[#E3DEC9] dark:border-[#2F3531] rounded-2xl p-3 space-y-1">
+          <div className="bg-white dark:bg-[#212422] border border-[#DCE6DE] dark:border-[#2F3531] rounded-2xl p-3 space-y-1">
             <p className="text-[10px] font-extrabold uppercase tracking-wider text-[#636B66] px-2 mb-1.5">Platform</p>
             {[
               { label: "Home Marketplace", path: "/", active: true },
@@ -312,7 +312,7 @@ export default function Home({ dark, toggleTheme }) {
                 key={item.path}
                 onClick={() => navigate(item.path)}
                 className={`w-full text-left px-3 py-2 rounded-xl text-xs font-bold font-heading transition-colors ${
-                  item.active ? "bg-[#174C35] text-white" : "hover:bg-[#F7F5ED] dark:hover:bg-[#181818]"
+                  item.active ? "bg-[#15803D] text-white" : "hover:bg-[#F6FAF6] dark:hover:bg-[#181818]"
                 }`}
               >
                 {item.label}
@@ -320,14 +320,14 @@ export default function Home({ dark, toggleTheme }) {
             ))}
           </div>
 
-          <div className="bg-white dark:bg-[#212422] border border-[#E3DEC9] dark:border-[#2F3531] rounded-2xl p-3 space-y-1">
+          <div className="bg-white dark:bg-[#212422] border border-[#DCE6DE] dark:border-[#2F3531] rounded-2xl p-3 space-y-1">
             <p className="text-[10px] font-extrabold uppercase tracking-wider text-[#636B66] px-2 mb-1.5">Categories</p>
             {CATEGORIES.map((c) => (
               <button
                 key={c.id}
                 onClick={() => setSelectedCat(c.id)}
                 className={`w-full flex items-center gap-2 px-2.5 py-1.5 rounded-xl text-xs font-semibold ${
-                  selectedCat === c.id ? "bg-[#347A48] text-white" : "hover:bg-[#F7F5ED] dark:hover:bg-[#181818]"
+                  selectedCat === c.id ? "bg-[#16A34A] text-white" : "hover:bg-[#F6FAF6] dark:hover:bg-[#181818]"
                 }`}
               >
                 <img src={c.img} alt={c.name} className="w-5 h-5 rounded object-cover" />
@@ -341,24 +341,24 @@ export default function Home({ dark, toggleTheme }) {
         <div className="flex-1 min-w-0 px-4 md:px-0 pt-4 md:pt-0 space-y-6">
           {/* Quick Intelligence Strip (Weather + Crop Research + Mandi + Mana AI) */}
           <div className="grid grid-cols-2 md:grid-cols-4 gap-2.5">
-            <button onClick={() => navigate("/weather")} className="bg-white dark:bg-[#212422] border border-[#E3DEC9] dark:border-[#2F3531] rounded-2xl p-3 text-left hover:border-[#174C35]">
-              <p className="text-[10px] font-bold uppercase text-[#347A48] dark:text-[#E9B94E]">Farm Weather</p>
+            <button onClick={() => navigate("/weather")} className="bg-white dark:bg-[#212422] border border-[#DCE6DE] dark:border-[#2F3531] rounded-2xl p-3 text-left hover:border-[#15803D]">
+              <p className="text-[10px] font-bold uppercase text-[#16A34A] dark:text-[#E9B94E]">Farm Weather</p>
               <p className="text-sm font-extrabold font-heading mt-0.5">
                 {weatherQuick ? `${weatherQuick.temperature_2m}°C · ${weatherQuick.wind_speed_10m} km/h` : `${activeLoc.district} Forecast`}
               </p>
               <p className="text-[10px] text-[#636B66] dark:text-[#9CA3AF]">Wind, rain alerts & advisories →</p>
             </button>
-            <button onClick={() => navigate("/research")} className="bg-white dark:bg-[#212422] border border-[#E3DEC9] dark:border-[#2F3531] rounded-2xl p-3 text-left hover:border-[#174C35]">
-              <p className="text-[10px] font-bold uppercase text-[#347A48] dark:text-[#E9B94E]">Crop Research</p>
+            <button onClick={() => navigate("/research")} className="bg-white dark:bg-[#212422] border border-[#DCE6DE] dark:border-[#2F3531] rounded-2xl p-3 text-left hover:border-[#15803D]">
+              <p className="text-[10px] font-bold uppercase text-[#16A34A] dark:text-[#E9B94E]">Crop Research</p>
               <p className="text-sm font-extrabold font-heading mt-0.5">ICAR / KVK Guides</p>
               <p className="text-[10px] text-[#636B66] dark:text-[#9CA3AF]">Calendars, varieties & compare →</p>
             </button>
-            <button onClick={() => navigate("/mandi")} className="bg-white dark:bg-[#212422] border border-[#E3DEC9] dark:border-[#2F3531] rounded-2xl p-3 text-left hover:border-[#174C35]">
-              <p className="text-[10px] font-bold uppercase text-[#347A48] dark:text-[#E9B94E]">Mandi Prices</p>
+            <button onClick={() => navigate("/mandi")} className="bg-white dark:bg-[#212422] border border-[#DCE6DE] dark:border-[#2F3531] rounded-2xl p-3 text-left hover:border-[#15803D]">
+              <p className="text-[10px] font-bold uppercase text-[#16A34A] dark:text-[#E9B94E]">Mandi Prices</p>
               <p className="text-sm font-extrabold font-heading mt-0.5">AP & TS Markets</p>
               <p className="text-[10px] text-[#636B66] dark:text-[#9CA3AF]">Rates & 7-day price trends →</p>
             </button>
-            <button onClick={() => navigate("/ai")} className="bg-[#174C35] text-white rounded-2xl p-3 text-left">
+            <button onClick={() => navigate("/ai")} className="bg-[#15803D] text-white rounded-2xl p-3 text-left">
               <p className="text-[10px] font-bold uppercase text-[#E9B94E]">Mana AI</p>
               <p className="text-sm font-extrabold font-heading mt-0.5">Telugu & English</p>
               <p className="text-[10px] text-[#D1E7D8]">Ask by voice, text or photo →</p>
@@ -368,7 +368,7 @@ export default function Home({ dark, toggleTheme }) {
           {/* Campaign Hero Banner */}
           <div className="relative rounded-2xl overflow-hidden shadow-card" style={{ minHeight: 190 }}>
             <img src={HERO_IMG} alt="Fresh agricultural harvest" className="absolute inset-0 w-full h-full object-cover" />
-            <div className="absolute inset-0 bg-gradient-to-r from-[#174C35]/90 via-[#174C35]/65 to-transparent" />
+            <div className="absolute inset-0 bg-gradient-to-r from-[#15803D]/90 via-[#15803D]/65 to-transparent" />
             <div className="relative p-6 md:p-8 max-w-lg text-white">
               <span className="inline-block bg-[#E9B94E] text-[#252B27] text-[10px] font-extrabold font-heading uppercase tracking-wider px-2.5 py-1 rounded-md mb-2">
                 Plan · Prepare · Grow · Trade Smarter
@@ -380,10 +380,10 @@ export default function Home({ dark, toggleTheme }) {
                 Shop verified seeds, fertilizers, vegetables, pulses & tools — backed by district crop research & weather alerts.
               </p>
               <div className="flex flex-wrap gap-2.5 mt-4">
-                <button onClick={() => navigate("/market")} className="bg-white text-[#174C35] text-xs font-extrabold font-heading px-4 py-2.5 rounded-xl">
+                <button onClick={() => navigate("/market")} className="bg-white text-[#15803D] text-xs font-extrabold font-heading px-4 py-2.5 rounded-xl">
                   Explore Marketplace →
                 </button>
-                <button onClick={() => navigate("/research")} className="bg-[#347A48] text-white border border-white/25 text-xs font-bold font-heading px-4 py-2.5 rounded-xl">
+                <button onClick={() => navigate("/research")} className="bg-[#16A34A] text-white border border-white/25 text-xs font-bold font-heading px-4 py-2.5 rounded-xl">
                   Crop Research Library
                 </button>
               </div>
@@ -395,7 +395,7 @@ export default function Home({ dark, toggleTheme }) {
             <div className="flex items-center justify-between mb-3">
               <h2 className="text-base md:text-lg font-extrabold font-heading">Shop by Category</h2>
               {selectedCat !== "All" && (
-                <button onClick={() => setSelectedCat("All")} className="text-xs font-bold text-[#174C35] dark:text-[#E9B94E]">
+                <button onClick={() => setSelectedCat("All")} className="text-xs font-bold text-[#15803D] dark:text-[#E9B94E]">
                   Show All
                 </button>
               )}
@@ -406,10 +406,10 @@ export default function Home({ dark, toggleTheme }) {
                   key={cat.id}
                   onClick={() => setSelectedCat(selectedCat === cat.id ? "All" : cat.id)}
                   className={`flex-shrink-0 flex flex-col items-center gap-1.5 w-20 p-1.5 rounded-2xl border transition-all ${
-                    selectedCat === cat.id ? "border-[#174C35] bg-white dark:bg-[#212422]" : "border-transparent"
+                    selectedCat === cat.id ? "border-[#15803D] bg-white dark:bg-[#212422]" : "border-transparent"
                   }`}
                 >
-                  <img src={cat.img} alt={cat.name} className="w-16 h-16 rounded-2xl object-cover border border-[#E3DEC9] dark:border-[#2F3531]" loading="lazy" />
+                  <img src={cat.img} alt={cat.name} className="w-16 h-16 rounded-2xl object-cover border border-[#DCE6DE] dark:border-[#2F3531]" loading="lazy" />
                   <span className="text-[11px] font-semibold font-body text-center leading-tight line-clamp-2">{cat.name}</span>
                 </button>
               ))}
@@ -433,7 +433,7 @@ export default function Home({ dark, toggleTheme }) {
               <section>
                 <div className="flex items-center justify-between mb-3">
                   <h2 className="text-base md:text-lg font-extrabold font-heading">Today's Offers</h2>
-                  <button onClick={() => navigate("/market")} className="text-xs font-bold text-[#347A48] dark:text-[#E9B94E]">See all →</button>
+                  <button onClick={() => navigate("/market")} className="text-xs font-bold text-[#16A34A] dark:text-[#E9B94E]">See all →</button>
                 </div>
                 <div className="grid grid-cols-2 md:grid-cols-4 gap-3 md:gap-4">
                   {offers.map((item) => (
@@ -445,7 +445,7 @@ export default function Home({ dark, toggleTheme }) {
               <section>
                 <div className="flex items-center justify-between mb-3">
                   <h2 className="text-base md:text-lg font-extrabold font-heading">Popular Products</h2>
-                  <button onClick={() => navigate("/market")} className="text-xs font-bold text-[#347A48] dark:text-[#E9B94E]">See all →</button>
+                  <button onClick={() => navigate("/market")} className="text-xs font-bold text-[#16A34A] dark:text-[#E9B94E]">See all →</button>
                 </div>
                 <div className="grid grid-cols-2 md:grid-cols-4 gap-3 md:gap-4">
                   {popular.map((item) => (
@@ -455,24 +455,24 @@ export default function Home({ dark, toggleTheme }) {
               </section>
 
               {/* Crop Research Preview Strip with "Research this crop" CTA */}
-              <section className="bg-white dark:bg-[#212422] border border-[#E3DEC9] dark:border-[#2F3531] rounded-2xl p-4">
+              <section className="bg-white dark:bg-[#212422] border border-[#DCE6DE] dark:border-[#2F3531] rounded-2xl p-4">
                 <div className="flex items-center justify-between mb-3">
                   <div>
                     <h2 className="text-base font-extrabold font-heading">Crop Research Library</h2>
                     <p className="text-[11px] text-[#636B66] dark:text-[#9CA3AF]">ICAR/KVK varieties, district calendars & IPM guides</p>
                   </div>
-                  <button onClick={() => navigate("/research")} className="text-xs font-bold text-[#174C35] dark:text-[#E9B94E]">All Crops →</button>
+                  <button onClick={() => navigate("/research")} className="text-xs font-bold text-[#15803D] dark:text-[#E9B94E]">All Crops →</button>
                 </div>
                 <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
                   {CROP_LIBRARY.slice(0, 4).map((crop) => (
-                    <div key={crop.id} className="bg-[#F7F5ED] dark:bg-[#181818] border border-[#E3DEC9] dark:border-[#2F3531] rounded-xl overflow-hidden flex flex-col">
+                    <div key={crop.id} className="bg-[#F6FAF6] dark:bg-[#181818] border border-[#DCE6DE] dark:border-[#2F3531] rounded-xl overflow-hidden flex flex-col">
                       <img src={crop.img} alt={crop.name} className="w-full h-24 object-cover" loading="lazy" />
                       <div className="p-2.5 flex flex-col flex-1">
                         <p className="text-xs font-extrabold font-heading">{crop.name}</p>
                         <p className="text-[10px] text-[#636B66] dark:text-[#9CA3AF] mt-0.5">{crop.duration}</p>
                         <button
                           onClick={() => navigate(`/research?crop=${crop.id}`)}
-                          className="mt-2 bg-[#174C35] text-white text-[10px] font-bold py-1.5 rounded-lg"
+                          className="mt-2 bg-[#15803D] text-white text-[10px] font-bold py-1.5 rounded-lg"
                         >
                           Research this crop
                         </button>
@@ -485,7 +485,7 @@ export default function Home({ dark, toggleTheme }) {
               <section>
                 <div className="flex items-center justify-between mb-3">
                   <h2 className="text-base md:text-lg font-extrabold font-heading">Wholesale & Farm Equipment</h2>
-                  <button onClick={() => navigate("/market")} className="text-xs font-bold text-[#347A48] dark:text-[#E9B94E]">View deals →</button>
+                  <button onClick={() => navigate("/market")} className="text-xs font-bold text-[#16A34A] dark:text-[#E9B94E]">View deals →</button>
                 </div>
                 <div className="grid grid-cols-2 md:grid-cols-4 gap-3 md:gap-4">
                   {wholesale.map((item) => (

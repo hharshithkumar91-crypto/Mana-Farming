@@ -39,7 +39,7 @@ function Sparkline({ prices }) {
   const up = prices[prices.length - 1] >= prices[0];
   return (
     <svg width={W} height={H} viewBox={`0 0 ${W} ${H}`} aria-hidden="true">
-      <polyline points={pts} fill="none" stroke={up ? "#166534" : "#DC2626"} strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+      <polyline points={pts} fill="none" stroke={up ? "#15803D" : "#DC2626"} strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
     </svg>
   );
 }
@@ -81,20 +81,20 @@ export default function Mandi() {
             </div>
             {lastUpdated && (
               <div className="flex items-center gap-1.5 bg-[#F0FDF4] border border-[#BBF7D0] rounded-xl px-2.5 py-1">
-                <span className="w-1.5 h-1.5 rounded-full bg-[#166534] animate-pulse" />
-                <span className="text-[10px] font-semibold text-[#166534] font-['Manrope']">{lastUpdated}</span>
+                <span className="w-1.5 h-1.5 rounded-full bg-[#15803D] animate-pulse" />
+                <span className="text-[10px] font-semibold text-[#15803D] font-['Manrope']">{lastUpdated}</span>
               </div>
             )}
           </div>
           <div className="relative mb-2">
             <svg className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-[#9CA3AF]" fill="none" viewBox="0 0 24 24" stroke="currentColor"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg>
             <input type="text" placeholder="Search crop or market..." value={search} onChange={(e) => setSearch(e.target.value)}
-              className="w-full bg-[#F9F5EE] border border-[#E6DFD1] rounded-xl pl-9 pr-4 py-2.5 text-sm text-[#1C241B] font-['Manrope'] outline-none focus:ring-2 focus:ring-[#166534]/30" />
+              className="w-full bg-[#F9F5EE] border border-[#E6DFD1] rounded-xl pl-9 pr-4 py-2.5 text-sm text-[#1C241B] font-['Manrope'] outline-none focus:ring-2 focus:ring-[#15803D]/30" />
           </div>
           <div className="flex gap-2 overflow-x-auto no-scrollbar">
             {["All", "AP", "TS"].map((s) => (
               <button key={s} onClick={() => setStateFilter(s)}
-                className={`flex-shrink-0 px-3 py-1.5 rounded-xl text-xs font-semibold font-['Manrope'] border transition-all ${stateFilter === s ? "bg-[#166534] text-white border-[#166534]" : "bg-white text-[#5C665A] border-[#E6DFD1]"}`}>
+                className={`flex-shrink-0 px-3 py-1.5 rounded-xl text-xs font-semibold font-['Manrope'] border transition-all ${stateFilter === s ? "bg-[#15803D] text-white border-[#15803D]" : "bg-white text-[#5C665A] border-[#E6DFD1]"}`}>
                 {s === "All" ? "All States" : s === "AP" ? "Andhra Pradesh" : "Telangana"}
               </button>
             ))}
@@ -124,7 +124,7 @@ export default function Mandi() {
               </div>
               <div className="text-right">
                 <div className="font-bold text-[#1C241B] text-base font-['Manrope']">₹{row.current?.toLocaleString("en-IN")}</div>
-                <div className={`text-xs font-semibold font-['Manrope'] mt-0.5 ${row.pct >= 0 ? "text-[#166534]" : "text-[#DC2626]"}`}>
+                <div className={`text-xs font-semibold font-['Manrope'] mt-0.5 ${row.pct >= 0 ? "text-[#15803D]" : "text-[#DC2626]"}`}>
                   {row.pct >= 0 ? "▲" : "▼"} {Math.abs(row.pct)}%
                 </div>
               </div>

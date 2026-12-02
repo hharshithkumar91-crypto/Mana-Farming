@@ -218,11 +218,11 @@ export default function Market({ dark, toggleTheme }) {
         <div className="max-w-7xl mx-auto px-4 md:px-6 pt-4 pb-2.5">
           <div className="flex items-center justify-between mb-3">
             <div className="flex items-center gap-3">
-              <button onClick={() => navigate("/")} className="text-xs font-bold text-[#1B4332] dark:text-[#74C69D] bg-[#E9F2EC] dark:bg-[#1E3529] px-2.5 py-1.5 rounded-lg">
+              <button onClick={() => navigate("/")} className="text-xs font-bold text-[#15803D] dark:text-[#74C69D] bg-[#E9F2EC] dark:bg-[#1E3529] px-2.5 py-1.5 rounded-lg">
                 ← Home
               </button>
               <div>
-                <h1 className="text-lg font-extrabold text-[#1B4332] dark:text-[#74C69D] font-heading">Mana Market</h1>
+                <h1 className="text-lg font-extrabold text-[#15803D] dark:text-[#74C69D] font-heading">Mana Market</h1>
                 <p className="text-[11px] text-[#6B7280] dark:text-[#9CA3AF] font-body">Verified agricultural marketplace</p>
               </div>
             </div>
@@ -234,7 +234,7 @@ export default function Market({ dark, toggleTheme }) {
               )}
               <button
                 onClick={() => setCartOpen(true)}
-                className="relative bg-[#1B4332] text-white px-3.5 py-2 rounded-xl flex items-center gap-2 text-xs font-bold font-heading active:scale-95 transition-transform"
+                className="relative bg-[#15803D] text-white px-3.5 py-2 rounded-xl flex items-center gap-2 text-xs font-bold font-heading active:scale-95 transition-transform"
               >
               <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z" />
@@ -260,7 +260,7 @@ export default function Market({ dark, toggleTheme }) {
                 key={t.id}
                 onClick={() => setTab(t.id)}
                 className={`flex-1 py-2 rounded-lg text-xs font-bold font-heading transition-all ${
-                  tab === t.id ? "bg-white text-[#1B4332] shadow-sm" : "text-[#6B7280]"
+                  tab === t.id ? "bg-white text-[#15803D] shadow-sm" : "text-[#6B7280]"
                 }`}
               >
                 {t.label}
@@ -271,7 +271,7 @@ export default function Market({ dark, toggleTheme }) {
       </header>
 
       {toast && (
-        <div className="fixed top-20 left-1/2 -translate-x-1/2 z-50 bg-[#1B4332] text-white text-xs font-semibold font-heading px-4 py-2 rounded-full shadow-lg">
+        <div className="fixed top-20 left-1/2 -translate-x-1/2 z-50 bg-[#15803D] text-white text-xs font-semibold font-heading px-4 py-2 rounded-full shadow-lg">
           {toast}
         </div>
       )}
@@ -290,7 +290,7 @@ export default function Market({ dark, toggleTheme }) {
                   placeholder="Search seeds, rice, tomatoes, sellers..."
                   value={search}
                   onChange={(e) => setSearch(e.target.value)}
-                  className="w-full bg-white border border-[#E8E2D6] rounded-xl pl-9 pr-3 py-2.5 text-xs text-[#1A1A1A] font-body outline-none focus:border-[#1B4332]"
+                  className="w-full bg-white border border-[#E8E2D6] rounded-xl pl-9 pr-3 py-2.5 text-xs text-[#1A1A1A] font-body outline-none focus:border-[#15803D]"
                 />
               </div>
               <select
@@ -313,7 +313,7 @@ export default function Market({ dark, toggleTheme }) {
                   key={c}
                   onClick={() => setCategory(c)}
                   className={`flex-shrink-0 px-3 py-1.5 rounded-xl text-xs font-semibold font-heading border transition-all ${
-                    category === c ? "bg-[#1B4332] text-white border-[#1B4332]" : "bg-white text-[#374151] border-[#E8E2D6]"
+                    category === c ? "bg-[#15803D] text-white border-[#15803D]" : "bg-white text-[#374151] border-[#E8E2D6]"
                   }`}
                 >
                   {c}
@@ -336,7 +336,7 @@ export default function Market({ dark, toggleTheme }) {
                       <div className="relative cursor-pointer" onClick={() => { setSelectedProduct(item); setDetailQty(item.minOrder || 1); }}>
                         <img src={item.img} alt={item.title} className="w-full h-32 object-cover" loading="lazy" />
                         {item.verified && (
-                          <span className="absolute top-2 left-2 bg-[#1B4332]/90 text-white text-[9px] font-bold font-heading px-2 py-0.5 rounded-md">
+                          <span className="absolute top-2 left-2 bg-[#15803D]/90 text-white text-[9px] font-bold font-heading px-2 py-0.5 rounded-md">
                             ✓ Verified
                           </span>
                         )}
@@ -364,7 +364,7 @@ export default function Market({ dark, toggleTheme }) {
                         <div className="mt-1">
                           <Stars rating={item.rating} count={item.reviewsCount} />
                         </div>
-                        <p className="text-[10px] text-[#2D6A4F] font-medium font-body mt-1">
+                        <p className="text-[10px] text-[#16A34A] font-medium font-body mt-1">
                           {item.stock > 0 ? `${item.stock} ${item.unit} in stock` : "Out of stock"}
                         </p>
 
@@ -379,7 +379,7 @@ export default function Market({ dark, toggleTheme }) {
                           <PressButton
                             onClick={() => addToCart(item.id, item.minOrder || 1)}
                             disabled={item.stock <= 0}
-                            className="bg-[#1B4332] text-white text-[10px] font-bold font-heading px-2.5 py-1.5 rounded-lg disabled:opacity-40"
+                            className="bg-[#15803D] text-white text-[10px] font-bold font-heading px-2.5 py-1.5 rounded-lg disabled:opacity-40"
                           >
                             + Add
                           </PressButton>
@@ -400,7 +400,7 @@ export default function Market({ dark, toggleTheme }) {
               <div className="text-center py-14 bg-white border border-[#E8E2D6] rounded-2xl">
                 <p className="text-sm font-bold text-[#1A1A1A] font-heading">No orders yet</p>
                 <p className="text-xs text-[#6B7280] font-body mt-1">Products you order will appear here with live tracking</p>
-                <button onClick={() => setTab("shop")} className="mt-4 bg-[#1B4332] text-white text-xs font-bold font-heading px-5 py-2.5 rounded-xl">
+                <button onClick={() => setTab("shop")} className="mt-4 bg-[#15803D] text-white text-xs font-bold font-heading px-5 py-2.5 rounded-xl">
                   Browse Market
                 </button>
               </div>
@@ -412,7 +412,7 @@ export default function Market({ dark, toggleTheme }) {
                       <span className="text-xs font-extrabold text-[#1A1A1A] font-heading">{order.id}</span>
                       <span className="text-[10px] text-[#6B7280] font-body ml-2">{order.date}</span>
                     </div>
-                    <span className="bg-[#E9F2EC] text-[#1B4332] text-[10px] font-bold font-heading px-2.5 py-1 rounded-lg">
+                    <span className="bg-[#E9F2EC] text-[#15803D] text-[10px] font-bold font-heading px-2.5 py-1 rounded-lg">
                       {order.status}
                     </span>
                   </div>
@@ -422,14 +422,14 @@ export default function Market({ dark, toggleTheme }) {
                     <div className="pt-1">
                       <div className="flex items-center justify-between text-[9px] font-semibold font-body text-[#6B7280] mb-1">
                         {ORDER_STEPS.map((st, idx) => (
-                          <span key={st} className={idx <= (order.statusIndex || 0) ? "text-[#1B4332] font-bold" : ""}>
+                          <span key={st} className={idx <= (order.statusIndex || 0) ? "text-[#15803D] font-bold" : ""}>
                             {st.split(" ")[0]}
                           </span>
                         ))}
                       </div>
                       <div className="h-1.5 bg-[#F7F4ED] rounded-full overflow-hidden">
                         <div
-                          className="h-full bg-[#1B4332] rounded-full transition-all duration-300"
+                          className="h-full bg-[#15803D] rounded-full transition-all duration-300"
                           style={{ width: `${(((order.statusIndex || 0) + 1) / ORDER_STEPS.length) * 100}%` }}
                         />
                       </div>
@@ -464,7 +464,7 @@ export default function Market({ dark, toggleTheme }) {
 
                   {/* Footer Actions */}
                   <div className="flex items-center justify-between pt-2 border-t border-[#F7F4ED]">
-                    <span className="text-xs font-extrabold text-[#1B4332] font-heading">
+                    <span className="text-xs font-extrabold text-[#15803D] font-heading">
                       Total: ₹{order.total} ({order.payment?.toUpperCase()})
                     </span>
                     <div className="flex gap-2">
@@ -477,7 +477,7 @@ export default function Market({ dark, toggleTheme }) {
                       {(order.statusIndex || 0) < ORDER_STEPS.length - 1 && !order.returnRequested && (
                         <button
                           onClick={() => advanceOrderStatus(order.id)}
-                          className="text-[10px] font-bold text-white bg-[#2D6A4F] px-2.5 py-1.5 rounded-lg"
+                          className="text-[10px] font-bold text-white bg-[#16A34A] px-2.5 py-1.5 rounded-lg"
                         >
                           Update Status
                         </button>
@@ -516,7 +516,7 @@ export default function Market({ dark, toggleTheme }) {
             <div className="p-5 space-y-4">
               <div>
                 <div className="flex items-center justify-between">
-                  <span className="text-[10px] font-bold uppercase tracking-wider text-[#2D6A4F] bg-[#E9F2EC] px-2 py-0.5 rounded-md">
+                  <span className="text-[10px] font-bold uppercase tracking-wider text-[#16A34A] bg-[#E9F2EC] px-2 py-0.5 rounded-md">
                     {selectedProduct.category}
                   </span>
                   <Stars rating={selectedProduct.rating} count={selectedProduct.reviewsCount} />
@@ -529,7 +529,7 @@ export default function Market({ dark, toggleTheme }) {
               </div>
 
               <div className="flex items-baseline gap-2">
-                <span className="text-2xl font-extrabold text-[#1B4332] font-heading">₹{selectedProduct.price}</span>
+                <span className="text-2xl font-extrabold text-[#15803D] font-heading">₹{selectedProduct.price}</span>
                 <span className="text-xs text-[#6B7280] font-body">/ {selectedProduct.unit}</span>
                 {selectedProduct.mrp > selectedProduct.price && (
                   <span className="text-xs text-[#9CA3AF] line-through">₹{selectedProduct.mrp}</span>
@@ -540,7 +540,7 @@ export default function Market({ dark, toggleTheme }) {
 
               <div className="bg-[#FEFDF8] border border-[#E8E2D6] rounded-xl p-3 flex items-center justify-between text-xs font-body">
                 <span>🚚 {selectedProduct.delivery || "Delivery in 2 days"}</span>
-                <span className="font-bold text-[#2D6A4F]">{selectedProduct.stock} {selectedProduct.unit} left</span>
+                <span className="font-bold text-[#16A34A]">{selectedProduct.stock} {selectedProduct.unit} left</span>
               </div>
 
               {/* Interactive Quantity & Price Calculator */}
@@ -554,14 +554,14 @@ export default function Market({ dark, toggleTheme }) {
                 <div className="flex items-center gap-2.5">
                   <button
                     onClick={() => setDetailQty((q) => Math.max(selectedProduct.minOrder || 1, q - 1))}
-                    className="w-8 h-8 bg-white border border-[#E8E2D6] rounded-xl font-bold text-[#1B4332]"
+                    className="w-8 h-8 bg-white border border-[#E8E2D6] rounded-xl font-bold text-[#15803D]"
                   >
                     −
                   </button>
                   <span className="text-sm font-extrabold text-[#1A1A1A] w-8 text-center">{detailQty}</span>
                   <button
                     onClick={() => setDetailQty((q) => Math.min(selectedProduct.stock, q + 1))}
-                    className="w-8 h-8 bg-[#1B4332] text-white rounded-xl font-bold"
+                    className="w-8 h-8 bg-[#15803D] text-white rounded-xl font-bold"
                   >
                     +
                   </button>
@@ -571,13 +571,13 @@ export default function Market({ dark, toggleTheme }) {
               <div className="flex gap-2.5">
                 <button
                   onClick={() => { addToCart(selectedProduct.id, detailQty); setSelectedProduct(null); }}
-                  className="flex-1 bg-[#E9F2EC] text-[#1B4332] font-bold font-heading py-3 rounded-xl text-xs"
+                  className="flex-1 bg-[#E9F2EC] text-[#15803D] font-bold font-heading py-3 rounded-xl text-xs"
                 >
                   Add to Cart
                 </button>
                 <button
                   onClick={() => { addToCart(selectedProduct.id, detailQty); setSelectedProduct(null); setCartOpen(true); }}
-                  className="flex-1 bg-[#1B4332] text-white font-bold font-heading py-3 rounded-xl text-xs"
+                  className="flex-1 bg-[#15803D] text-white font-bold font-heading py-3 rounded-xl text-xs"
                 >
                   Buy Now · ₹{(detailQty * selectedProduct.price).toLocaleString("en-IN")}
                 </button>
@@ -632,9 +632,9 @@ export default function Market({ dark, toggleTheme }) {
                         </div>
                       </div>
                       <div className="flex items-center gap-1.5 flex-shrink-0">
-                        <button onClick={() => updateCartQty(item.id, -1)} className="w-6 h-6 bg-[#F7F4ED] rounded-lg text-[#1B4332] font-bold">−</button>
+                        <button onClick={() => updateCartQty(item.id, -1)} className="w-6 h-6 bg-[#F7F4ED] rounded-lg text-[#15803D] font-bold">−</button>
                         <span className="text-xs font-bold w-6 text-center">{qty}</span>
-                        <button onClick={() => updateCartQty(item.id, 1)} className="w-6 h-6 bg-[#1B4332] text-white rounded-lg font-bold">+</button>
+                        <button onClick={() => updateCartQty(item.id, 1)} className="w-6 h-6 bg-[#15803D] text-white rounded-lg font-bold">+</button>
                       </div>
                     </div>
                   ))}
@@ -649,7 +649,7 @@ export default function Market({ dark, toggleTheme }) {
                     onChange={(e) => setCoupon(e.target.value)}
                     className="flex-1 bg-[#FEFDF8] border border-[#E8E2D6] rounded-xl px-3 py-2 text-xs font-body outline-none"
                   />
-                  <button onClick={applyCoupon} className="bg-[#2D6A4F] text-white text-xs font-bold font-heading px-3.5 rounded-xl">
+                  <button onClick={applyCoupon} className="bg-[#16A34A] text-white text-xs font-bold font-heading px-3.5 rounded-xl">
                     Apply
                   </button>
                 </div>
@@ -682,7 +682,7 @@ export default function Market({ dark, toggleTheme }) {
                         key={p.id}
                         onClick={() => setPayment(p.id)}
                         className={`py-2 rounded-xl text-[11px] font-bold font-heading border ${
-                          payment === p.id ? "bg-[#1B4332] text-white border-[#1B4332]" : "bg-[#FEFDF8] text-[#374151] border-[#E8E2D6]"
+                          payment === p.id ? "bg-[#15803D] text-white border-[#15803D]" : "bg-[#FEFDF8] text-[#374151] border-[#E8E2D6]"
                         }`}
                       >
                         {p.label}
@@ -694,7 +694,7 @@ export default function Market({ dark, toggleTheme }) {
                 {/* Bill Breakdown */}
                 <div className="border-t border-[#E8E2D6] pt-3 space-y-1 text-xs font-body">
                   <div className="flex justify-between text-[#6B7280]"><span>Subtotal</span><span>₹{subtotal}</span></div>
-                  {discount > 0 && <div className="flex justify-between text-[#2D6A4F] font-semibold"><span>Discount (FARM10)</span><span>−₹{discount}</span></div>}
+                  {discount > 0 && <div className="flex justify-between text-[#16A34A] font-semibold"><span>Discount (FARM10)</span><span>−₹{discount}</span></div>}
                   <div className="flex justify-between text-[#6B7280]"><span>Delivery</span><span>{shipping === 0 ? "FREE" : `₹${shipping}`}</span></div>
                   <div className="flex justify-between text-sm font-extrabold text-[#1A1A1A] font-heading pt-1"><span>Grand Total</span><span>₹{grandTotal}</span></div>
                 </div>
@@ -714,7 +714,7 @@ export default function Market({ dark, toggleTheme }) {
           <div className="absolute inset-0 bg-black/50" onClick={() => setInvoiceOrder(null)} />
           <div className="relative bg-white rounded-2xl p-5 max-w-sm w-full space-y-3">
             <div className="flex items-center justify-between border-b border-[#E8E2D6] pb-2">
-              <h3 className="font-extrabold text-[#1B4332] font-heading">Tax Invoice · {invoiceOrder.id}</h3>
+              <h3 className="font-extrabold text-[#15803D] font-heading">Tax Invoice · {invoiceOrder.id}</h3>
               <button onClick={() => setInvoiceOrder(null)} className="text-[#9CA3AF]">✕</button>
             </div>
             <p className="text-xs text-[#6B7280] font-body">Date: {invoiceOrder.date} · Payment: {invoiceOrder.payment?.toUpperCase()}</p>
@@ -735,7 +735,7 @@ export default function Market({ dark, toggleTheme }) {
               <span>Total Paid</span>
               <span>₹{invoiceOrder.total}</span>
             </div>
-            <button onClick={() => window.print()} className="w-full bg-[#1B4332] text-white text-xs font-bold font-heading py-2.5 rounded-xl">
+            <button onClick={() => window.print()} className="w-full bg-[#15803D] text-white text-xs font-bold font-heading py-2.5 rounded-xl">
               Print / Save Invoice
             </button>
           </div>
@@ -768,7 +768,7 @@ export default function Market({ dark, toggleTheme }) {
             />
             <div className="flex gap-2">
               <button onClick={() => setReviewTarget(null)} className="flex-1 bg-[#F7F4ED] text-[#374151] text-xs font-bold py-2.5 rounded-xl">Cancel</button>
-              <button onClick={submitReview} className="flex-1 bg-[#1B4332] text-white text-xs font-bold py-2.5 rounded-xl">Submit Review</button>
+              <button onClick={submitReview} className="flex-1 bg-[#15803D] text-white text-xs font-bold py-2.5 rounded-xl">Submit Review</button>
             </div>
           </div>
         </div>

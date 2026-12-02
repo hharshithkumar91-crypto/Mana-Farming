@@ -1,7 +1,7 @@
 {
   "hosting": {
-    "site": "smart-crop-advisor-ai",
-    "public": "build",
+    "site": "mana-farming",
+    "public": "dist",
     "ignore": [
       "firebase.json",
       "**/.*",

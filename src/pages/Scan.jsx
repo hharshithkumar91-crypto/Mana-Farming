@@ -30,7 +30,7 @@ const DISEASES = [
   },
 ];
 
-const SEV_COLOR = { low: "#166534", medium: "#D97706", high: "#DC2626" };
+const SEV_COLOR = { low: "#15803D", medium: "#D97706", high: "#DC2626" };
 const SEV_BG = { low: "#F0FDF4", medium: "#FFFBEB", high: "#FEF2F2" };
 const SEV_BORDER = { low: "#BBF7D0", medium: "#FDE68A", high: "#FECACA" };
 
@@ -78,14 +78,14 @@ export default function Scan() {
         {phase === "idle" && (
           <div
             onClick={() => fileRef.current?.click()}
-            className="bg-white border-2 border-dashed border-[#D1FAE5] rounded-2xl p-10 flex flex-col items-center gap-3 cursor-pointer hover:border-[#166534] transition-colors active:scale-[0.98]"
+            className="bg-white border-2 border-dashed border-[#D1FAE5] rounded-2xl p-10 flex flex-col items-center gap-3 cursor-pointer hover:border-[#15803D] transition-colors active:scale-[0.98]"
           >
             <div className="w-16 h-16 bg-[#F0FDF4] rounded-2xl flex items-center justify-center text-3xl">🌿</div>
             <div className="text-center">
               <p className="font-bold text-[#1C241B] text-sm font-['Manrope']">Upload Leaf Photo</p>
               <p className="text-xs text-[#5C665A] font-['Manrope'] mt-1">Take a clear photo of the affected leaf</p>
             </div>
-            <div className="bg-[#166534] text-white text-sm font-semibold font-['Manrope'] px-6 py-2.5 rounded-xl">
+            <div className="bg-[#15803D] text-white text-sm font-semibold font-['Manrope'] px-6 py-2.5 rounded-xl">
               Choose Photo
             </div>
             <input ref={fileRef} type="file" accept="image/*" capture="environment" className="hidden" onChange={handleFile} />
@@ -96,7 +96,7 @@ export default function Scan() {
           <div className="bg-white border border-[#E6DFD1] rounded-2xl p-6 flex flex-col items-center gap-4">
             {image && <img src={image} alt="Leaf" className="w-full max-h-48 object-cover rounded-xl" />}
             <div className="flex flex-col items-center gap-2">
-              <div className="w-10 h-10 border-4 border-[#166534] border-t-transparent rounded-full animate-spin" />
+              <div className="w-10 h-10 border-4 border-[#15803D] border-t-transparent rounded-full animate-spin" />
               <p className="text-sm font-semibold text-[#1C241B] font-['Manrope']">Analysing leaf...</p>
               <p className="text-xs text-[#5C665A] font-['Manrope']">Checking for 50+ common diseases</p>
             </div>
@@ -113,7 +113,7 @@ export default function Scan() {
                 Please consult your Krishi Vigyan Kendra (KVK) or call the Kisan helpline: <strong>1800-180-1551</strong>.
               </p>
             </div>
-            <button onClick={reset} className="w-full bg-[#166534] text-white font-semibold font-['Manrope'] py-3 rounded-xl text-sm active:scale-[0.98] transition-transform">
+            <button onClick={reset} className="w-full bg-[#15803D] text-white font-semibold font-['Manrope'] py-3 rounded-xl text-sm active:scale-[0.98] transition-transform">
               Scan Another Photo
             </button>
           </div>
@@ -167,7 +167,7 @@ export default function Scan() {
               <ul className="space-y-1.5">
                 {result.treatment.map((t, i) => (
                   <li key={i} className="flex items-start gap-2 text-xs text-[#5C665A] font-['Manrope']">
-                    <span className="mt-0.5 text-[#166534]">✓</span>
+                    <span className="mt-0.5 text-[#15803D]">✓</span>
                     {t}
                   </li>
                 ))}
@@ -188,12 +188,12 @@ export default function Scan() {
             </div>
 
             <div className="bg-[#F0FDF4] border border-[#BBF7D0] rounded-2xl p-3">
-              <p className="text-[11px] text-[#166534] font-['Manrope']">
+              <p className="text-[11px] text-[#15803D] font-['Manrope']">
                 📞 <strong>Need expert help?</strong> Call Kisan Call Centre: <strong>1800-180-1551</strong> (free, 6am–10pm)
               </p>
             </div>
 
-            <button onClick={reset} className="w-full bg-[#166534] text-white font-semibold font-['Manrope'] py-3 rounded-xl text-sm active:scale-[0.98] transition-transform">
+            <button onClick={reset} className="w-full bg-[#15803D] text-white font-semibold font-['Manrope'] py-3 rounded-xl text-sm active:scale-[0.98] transition-transform">
               Scan Another Photo
             </button>
           </div>

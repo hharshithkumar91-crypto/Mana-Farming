@@ -40,7 +40,7 @@ function Message({ msg }) {
       <div
         className={`max-w-[80%] rounded-2xl px-3.5 py-2.5 text-sm font-['Manrope'] leading-relaxed ${
           isUser
-            ? "bg-[#166534] text-white rounded-tr-sm"
+            ? "bg-[#15803D] text-white rounded-tr-sm"
             : "bg-white border border-[#E6DFD1] text-[#1C241B] rounded-tl-sm"
         }`}
       >
@@ -105,7 +105,7 @@ export default function ManaAI() {
             <div className="flex gap-1 bg-[#F3EDE0] p-1 rounded-xl">
               {["te", "en"].map((l) => (
                 <button key={l} onClick={() => setLangState(l)}
-                  className={`px-3 py-1 rounded-lg text-xs font-bold font-['Manrope'] transition-all ${lang === l ? "bg-white text-[#166534] shadow-sm" : "text-[#5C665A]"}`}>
+                  className={`px-3 py-1 rounded-lg text-xs font-bold font-['Manrope'] transition-all ${lang === l ? "bg-white text-[#15803D] shadow-sm" : "text-[#5C665A]"}`}>
                   {l === "te" ? "తెలుగు" : "EN"}
                 </button>
               ))}
@@ -119,7 +119,7 @@ export default function ManaAI() {
         <div className="max-w-md mx-auto px-4 py-2 flex gap-2 overflow-x-auto no-scrollbar">
           {QUICK_PROMPTS.map((p) => (
             <button key={p.label} onClick={() => send(p.q)}
-              className="flex-shrink-0 bg-[#F9F5EE] border border-[#E6DFD1] text-[#5C665A] text-[10px] font-semibold font-['Manrope'] px-3 py-1.5 rounded-xl whitespace-nowrap hover:border-[#166534]/40 transition-colors">
+              className="flex-shrink-0 bg-[#F9F5EE] border border-[#E6DFD1] text-[#5C665A] text-[10px] font-semibold font-['Manrope'] px-3 py-1.5 rounded-xl whitespace-nowrap hover:border-[#15803D]/40 transition-colors">
               {p.label}
             </button>
           ))}
@@ -143,7 +143,7 @@ export default function ManaAI() {
                 value={input}
                 onChange={(e) => setInput(e.target.value)}
                 onKeyDown={(e) => e.key === "Enter" && send(input)}
-                className="w-full bg-[#F9F5EE] border border-[#E6DFD1] rounded-xl px-4 py-2.5 pr-10 text-sm text-[#1C241B] font-['Manrope'] outline-none focus:ring-2 focus:ring-[#166534]/30"
+                className="w-full bg-[#F9F5EE] border border-[#E6DFD1] rounded-xl px-4 py-2.5 pr-10 text-sm text-[#1C241B] font-['Manrope'] outline-none focus:ring-2 focus:ring-[#15803D]/30"
               />
             </div>
             <button onClick={startVoice}
@@ -155,7 +155,7 @@ export default function ManaAI() {
             </button>
             <button onClick={() => send(input)}
               disabled={!input.trim()}
-              className="w-10 h-10 bg-[#166534] rounded-xl flex items-center justify-center flex-shrink-0 disabled:opacity-40 active:scale-95 transition-transform">
+              className="w-10 h-10 bg-[#15803D] rounded-xl flex items-center justify-center flex-shrink-0 disabled:opacity-40 active:scale-95 transition-transform">
               <svg className="w-4 h-4 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8" />
               </svg>

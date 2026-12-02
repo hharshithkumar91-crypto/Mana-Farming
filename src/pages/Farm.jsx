@@ -112,7 +112,7 @@ export default function Farm() {
             <p className="text-xs text-[#5C665A] font-['Manrope']">{plots.length} plot{plots.length !== 1 ? "s" : ""} managed</p>
           </div>
           <button onClick={() => setAdding(true)}
-            className="bg-[#166534] text-white text-xs font-bold font-['Manrope'] px-3 py-2 rounded-xl active:scale-95 transition-transform">
+            className="bg-[#15803D] text-white text-xs font-bold font-['Manrope'] px-3 py-2 rounded-xl active:scale-95 transition-transform">
             + Add Plot
           </button>
         </div>
@@ -134,7 +134,7 @@ export default function Farm() {
                 <label className="text-xs font-semibold text-[#5C665A] font-['Manrope'] block mb-1">{f.label}</label>
                 <input type={f.type} placeholder={f.placeholder} value={newPlot[f.key]}
                   onChange={(e) => setNewPlot((n) => ({ ...n, [f.key]: e.target.value }))}
-                  className="w-full bg-[#F9F5EE] border border-[#E6DFD1] rounded-xl px-3 py-2.5 text-sm text-[#1C241B] font-['Manrope'] outline-none focus:ring-2 focus:ring-[#166534]/30" />
+                  className="w-full bg-[#F9F5EE] border border-[#E6DFD1] rounded-xl px-3 py-2.5 text-sm text-[#1C241B] font-['Manrope'] outline-none focus:ring-2 focus:ring-[#15803D]/30" />
               </div>
             ))}
             <div>
@@ -142,7 +142,7 @@ export default function Farm() {
               <div className="grid grid-cols-3 gap-2">
                 {CROPS.map((c) => (
                   <button key={c} onClick={() => setNewPlot((n) => ({ ...n, crop: c }))}
-                    className={`py-2 rounded-xl text-xs font-bold font-['Manrope'] border transition-all ${newPlot.crop === c ? "bg-[#166534] text-white border-[#166534]" : "bg-[#F9F5EE] text-[#5C665A] border-[#E6DFD1]"}`}>
+                    className={`py-2 rounded-xl text-xs font-bold font-['Manrope'] border transition-all ${newPlot.crop === c ? "bg-[#15803D] text-white border-[#15803D]" : "bg-[#F9F5EE] text-[#5C665A] border-[#E6DFD1]"}`}>
                     {c}
                   </button>
                 ))}
@@ -155,7 +155,7 @@ export default function Farm() {
                 className="w-full bg-[#F9F5EE] border border-[#E6DFD1] rounded-xl px-3 py-2.5 text-sm text-[#1C241B] font-['Manrope'] outline-none" />
             </div>
             <button onClick={addPlot}
-              className="w-full bg-[#166534] text-white font-bold font-['Manrope'] py-3 rounded-xl text-sm active:scale-[0.98] transition-transform">
+              className="w-full bg-[#15803D] text-white font-bold font-['Manrope'] py-3 rounded-xl text-sm active:scale-[0.98] transition-transform">
               Create Plot & Generate Calendar
             </button>
           </div>
@@ -168,7 +168,7 @@ export default function Farm() {
             <p className="font-bold text-[#1C241B] font-['Manrope'] text-sm">No plots yet</p>
             <p className="text-xs text-[#5C665A] font-['Manrope'] mt-1">Add your first plot to generate a crop calendar</p>
             <button onClick={() => setAdding(true)}
-              className="mt-4 bg-[#166534] text-white text-sm font-bold font-['Manrope'] px-6 py-2.5 rounded-xl">
+              className="mt-4 bg-[#15803D] text-white text-sm font-bold font-['Manrope'] px-6 py-2.5 rounded-xl">
               Add Plot
             </button>
           </div>
@@ -182,16 +182,16 @@ export default function Farm() {
               const pctDone = p.tasks.length ? Math.round((done / p.tasks.length) * 100) : 0;
               return (
                 <button key={p.id} onClick={() => setSelected(selected === p.id ? null : p.id)}
-                  className={`w-full bg-white border rounded-2xl p-4 text-left transition-all ${selected === p.id ? "border-[#166534]" : "border-[#E6DFD1]"}`}>
+                  className={`w-full bg-white border rounded-2xl p-4 text-left transition-all ${selected === p.id ? "border-[#15803D]" : "border-[#E6DFD1]"}`}>
                   <div className="flex items-center justify-between mb-2">
                     <div className="flex items-center gap-2">
                       <span className="font-bold text-[#1C241B] text-sm font-['Manrope']">{p.name}</span>
                       <span className="text-[10px] bg-[#F3EDE0] text-[#5C665A] font-semibold font-['Manrope'] px-2 py-0.5 rounded-lg">{p.crop}</span>
                     </div>
-                    <span className="text-xs font-bold text-[#166534] font-['Manrope']">{pctDone}%</span>
+                    <span className="text-xs font-bold text-[#15803D] font-['Manrope']">{pctDone}%</span>
                   </div>
                   <div className="h-1.5 bg-[#F3EDE0] rounded-full overflow-hidden">
-                    <div className="h-full bg-[#166534] rounded-full transition-all" style={{ width: `${pctDone}%` }} />
+                    <div className="h-full bg-[#15803D] rounded-full transition-all" style={{ width: `${pctDone}%` }} />
                   </div>
                   <div className="flex items-center justify-between mt-1.5">
                     <span className="text-[10px] text-[#9CA3AF] font-['Manrope']">{p.area ? `${p.area} acres` : ""} · Sown {new Date(p.sowDate).toLocaleDateString("en-IN")}</span>
@@ -211,7 +211,7 @@ export default function Farm() {
                 <h2 className="font-bold text-[#1C241B] text-sm font-['Manrope']">{selectedPlot.name} · Activity Calendar</h2>
                 <div className="flex items-center gap-2 mt-0.5">
                   <div className="h-1 w-16 bg-[#F3EDE0] rounded-full overflow-hidden">
-                    <div className="h-full bg-[#166534] rounded-full" style={{ width: `${pct}%` }} />
+                    <div className="h-full bg-[#15803D] rounded-full" style={{ width: `${pct}%` }} />
                   </div>
                   <span className="text-[10px] text-[#9CA3AF] font-['Manrope']">{doneTasks}/{totalTasks} done</span>
                 </div>
@@ -225,7 +225,7 @@ export default function Farm() {
               {selectedPlot.tasks.map((task) => (
                 <button key={task.id} onClick={() => toggleTask(selectedPlot.id, task.id)}
                   className="w-full px-4 py-3 flex items-center gap-3 text-left hover:bg-[#F9F5EE] transition-colors">
-                  <div className={`w-5 h-5 rounded-lg border-2 flex-shrink-0 flex items-center justify-center transition-all ${task.done ? "bg-[#166534] border-[#166534]" : "border-[#D1D5DB]"}`}>
+                  <div className={`w-5 h-5 rounded-lg border-2 flex-shrink-0 flex items-center justify-center transition-all ${task.done ? "bg-[#15803D] border-[#15803D]" : "border-[#D1D5DB]"}`}>
                     {task.done && <svg className="w-3 h-3 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={3} d="M5 13l4 4L19 7"/></svg>}
                   </div>
                   <div className="flex-1 min-w-0">

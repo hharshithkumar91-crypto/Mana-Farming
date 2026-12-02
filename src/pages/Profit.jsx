@@ -52,7 +52,7 @@ const CROP_DATA = {
 };
 
 const COST_LABELS = { seeds: "Seeds", fertilizer: "Fertilizer", pesticide: "Pesticide", labour: "Labour", irrigation: "Irrigation", other: "Other" };
-const COST_COLORS = { seeds: "#166534", fertilizer: "#D97706", pesticide: "#DC2626", labour: "#1D4ED8", irrigation: "#0891B2", other: "#7C3AED" };
+const COST_COLORS = { seeds: "#15803D", fertilizer: "#D97706", pesticide: "#DC2626", labour: "#1D4ED8", irrigation: "#0891B2", other: "#7C3AED" };
 
 function fmt(n) { return n?.toLocaleString("en-IN") || "0"; }
 
@@ -88,7 +88,7 @@ export default function Profit() {
             <div className="grid grid-cols-3 gap-2">
               {Object.entries(CROP_DATA).map(([name, d]) => (
                 <button key={name} onClick={() => { setCrop(name); setPriceOverride(""); }}
-                  className={`flex flex-col items-center py-2.5 px-1 rounded-xl border text-center transition-all ${crop === name ? "bg-[#166534] border-[#166534] text-white" : "bg-[#F9F5EE] border-[#E6DFD1] text-[#5C665A]"}`}>
+                  className={`flex flex-col items-center py-2.5 px-1 rounded-xl border text-center transition-all ${crop === name ? "bg-[#15803D] border-[#15803D] text-white" : "bg-[#F9F5EE] border-[#E6DFD1] text-[#5C665A]"}`}>
                   <span className="text-xl mb-0.5">{d.emoji}</span>
                   <span className="text-[10px] font-bold font-['Manrope']">{name}</span>
                 </button>
@@ -99,12 +99,12 @@ export default function Profit() {
             <label className="text-xs font-semibold text-[#5C665A] font-['Manrope'] block mb-1">Area (acres)</label>
             <div className="flex items-center gap-3">
               <button onClick={() => setAcres((a) => Math.max(0.5, a - 0.5))}
-                className="w-10 h-10 bg-[#F3EDE0] rounded-xl flex items-center justify-center text-[#166534] font-bold text-lg">−</button>
+                className="w-10 h-10 bg-[#F3EDE0] rounded-xl flex items-center justify-center text-[#15803D] font-bold text-lg">−</button>
               <input type="number" value={acres} min={0.5} max={100} step={0.5}
                 onChange={(e) => setAcres(parseFloat(e.target.value) || 1)}
                 className="flex-1 bg-[#F9F5EE] border border-[#E6DFD1] rounded-xl py-2.5 text-center text-sm font-bold text-[#1C241B] font-['Manrope'] outline-none" />
               <button onClick={() => setAcres((a) => Math.min(100, a + 0.5))}
-                className="w-10 h-10 bg-[#166534] rounded-xl flex items-center justify-center text-white font-bold text-lg">+</button>
+                className="w-10 h-10 bg-[#15803D] rounded-xl flex items-center justify-center text-white font-bold text-lg">+</button>
             </div>
           </div>
           <div>
@@ -113,7 +113,7 @@ export default function Profit() {
             </label>
             <input type="number" placeholder={`Default: ₹${data.pricePerQuintal}`} value={priceOverride}
               onChange={(e) => setPriceOverride(e.target.value)}
-              className="w-full bg-[#F9F5EE] border border-[#E6DFD1] rounded-xl px-3 py-2.5 text-sm text-[#1C241B] font-['Manrope'] outline-none focus:ring-2 focus:ring-[#166534]/30" />
+              className="w-full bg-[#F9F5EE] border border-[#E6DFD1] rounded-xl px-3 py-2.5 text-sm text-[#1C241B] font-['Manrope'] outline-none focus:ring-2 focus:ring-[#15803D]/30" />
           </div>
         </div>
 
@@ -126,25 +126,25 @@ export default function Profit() {
           </div>
           <div className="bg-white border border-[#E6DFD1] rounded-2xl p-4">
             <div className="text-[10px] text-[#9CA3AF] font-['Manrope'] uppercase tracking-wide mb-1">Expected Revenue</div>
-            <div className="text-xl font-bold text-[#166534] font-['Manrope']">₹{fmt(revenue)}</div>
+            <div className="text-xl font-bold text-[#15803D] font-['Manrope']">₹{fmt(revenue)}</div>
             <div className="text-[10px] text-[#9CA3AF] font-['Manrope'] mt-0.5">{data.yieldPerAcre * acres} qtls × ₹{fmt(marketPrice)}</div>
           </div>
           <div className={`col-span-2 rounded-2xl p-4 border ${profit >= 0 ? "bg-[#F0FDF4] border-[#BBF7D0]" : "bg-[#FEF2F2] border-[#FECACA]"}`}>
             <div className="flex items-center justify-between">
               <div>
-                <div className="text-[10px] font-['Manrope'] uppercase tracking-wide mb-1" style={{ color: profit >= 0 ? "#166534" : "#DC2626" }}>
+                <div className="text-[10px] font-['Manrope'] uppercase tracking-wide mb-1" style={{ color: profit >= 0 ? "#15803D" : "#DC2626" }}>
                   {profit >= 0 ? "Net Profit" : "Net Loss"}
                 </div>
-                <div className="text-2xl font-bold font-['Manrope']" style={{ color: profit >= 0 ? "#166534" : "#DC2626" }}>
+                <div className="text-2xl font-bold font-['Manrope']" style={{ color: profit >= 0 ? "#15803D" : "#DC2626" }}>
                   {profit >= 0 ? "+" : ""}₹{fmt(Math.abs(profit))}
                 </div>
-                <div className="text-[10px] font-['Manrope'] mt-0.5" style={{ color: profit >= 0 ? "#166534" : "#DC2626" }}>
+                <div className="text-[10px] font-['Manrope'] mt-0.5" style={{ color: profit >= 0 ? "#15803D" : "#DC2626" }}>
                   ₹{fmt(Math.abs(profitPerAcre))}/acre
                 </div>
               </div>
               <div className="text-right">
                 <div className="text-[10px] text-[#9CA3AF] font-['Manrope'] mb-1">ROI</div>
-                <div className="text-3xl font-bold font-['Manrope']" style={{ color: profit >= 0 ? "#166534" : "#DC2626" }}>
+                <div className="text-3xl font-bold font-['Manrope']" style={{ color: profit >= 0 ? "#15803D" : "#DC2626" }}>
                   {roi}%
                 </div>
               </div>
@@ -187,7 +187,7 @@ export default function Profit() {
                     <span>{d.emoji}</span>
                     <span className="text-xs font-semibold text-[#1C241B] font-['Manrope']">{name}</span>
                   </div>
-                  <span className={`text-xs font-bold font-['Manrope'] ${p >= 0 ? "text-[#166534]" : "text-[#DC2626]"}`}>
+                  <span className={`text-xs font-bold font-['Manrope'] ${p >= 0 ? "text-[#15803D]" : "text-[#DC2626]"}`}>
                     {p >= 0 ? "+" : ""}₹{fmt(p)}
                   </span>
                 </div>
