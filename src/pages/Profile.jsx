@@ -270,6 +270,8 @@ export default function Profile({ dark, toggleTheme }) {
           <h3 className="text-sm font-bold font-heading mb-3">Farming Tools & Shortcuts</h3>
           <div className="grid grid-cols-2 md:grid-cols-3 gap-2.5">
             {[
+              { label: "Crop Research Library", path: "/research" },
+              { label: "Weather & Wind", path: "/weather" },
               { label: "Mandi Prices", path: "/mandi" },
               { label: "Plant Doctor", path: "/scan" },
               { label: "Crop Advisor", path: "/advisor" },

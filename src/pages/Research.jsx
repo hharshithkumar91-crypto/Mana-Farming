@@ -1,0 +1,244 @@
+import React, { useEffect, useState } from "react";
+import { useNavigate, useSearchParams } from "react-router-dom";
+import { CROP_LIBRARY, RESEARCH_CATEGORIES } from "../data/crops.js";
+import { INDIA_LOCATIONS, getSavedLocation } from "../data/locations.js";
+
+export default function Research() {
+  const navigate = useNavigate();
+  const [searchParams, setSearchParams] = useSearchParams();
+  const [category, setCategory] = useState("All");
+  const [search, setSearch] = useState("");
+  const [selectedCrop, setSelectedCrop] = useState(null);
+  const [compareIds, setCompareIds] = useState(["groundnut", "maize"]);
+  const [compareOpen, setCompareOpen] = useState(false);
+
+  const savedLoc = getSavedLocation();
+  const zone = INDIA_LOCATIONS[savedLoc.state]?.[savedLoc.district]?.zone || "Default";
+
+  useEffect(() => {
+    const id = searchParams.get("crop");
+    if (id) {
+      const found = CROP_LIBRARY.find((c) => c.id === id);
+      if (found) setSelectedCrop(found);
+    }
+  }, [searchParams]);
+
+  const openCrop = (crop) => {
+    setSelectedCrop(crop);
+    setSearchParams({ crop: crop.id });
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  };
+
+  const closeCrop = () => {
+    setSelectedCrop(null);
+    setSearchParams({});
+  };
+
+  const filtered = CROP_LIBRARY.filter((c) => {
+    const q = search.toLowerCase();
+    const matchQ = !q || c.name.toLowerCase().includes(q) || c.botanical.toLowerCase().includes(q) || c.overview.toLowerCase().includes(q);
+    const matchC = category === "All" || c.category === category;
+    return matchQ && matchC;
+  });
+
+  const c1 = CROP_LIBRARY.find((c) => c.id === compareIds[0]) || CROP_LIBRARY[0];
+  const c2 = CROP_LIBRARY.find((c) => c.id === compareIds[1]) || CROP_LIBRARY[1];
+
+  return (
+    <div className="min-h-screen bg-[#F7F5ED] dark:bg-[#181818] pb-24">
+      <header className="sticky top-0 z-30 bg-white/95 dark:bg-[#212422]/95 backdrop-blur-md border-b border-[#E3DEC9] dark:border-[#2F3531]">
+        <div className="max-w-7xl mx-auto px-4 md:px-6 py-3.5 flex items-center justify-between gap-3">
+          <div className="flex items-center gap-3">
+            <button onClick={() => (selectedCrop ? closeCrop() : navigate("/"))} className="text-xs font-bold text-[#174C35] dark:text-[#E9B94E] bg-[#F7F5ED] dark:bg-[#181818] border border-[#E3DEC9] dark:border-[#2F3531] px-3 py-1.5 rounded-xl">
+              ← {selectedCrop ? "All Crops" : "Home"}
+            </button>
+            <div>
+              <h1 className="text-base md:text-lg font-extrabold text-[#174C35] dark:text-white font-heading">
+                Crop Research Library
+              </h1>
+              <p className="text-[11px] text-[#636B66] dark:text-[#9CA3AF]">
+                Location: <strong>{savedLoc.district}, {savedLoc.state}</strong> ({zone})
+              </p>
+            </div>
+          </div>
+
+          <button
+            onClick={() => setCompareOpen((v) => !v)}
+            className="bg-[#174C35] text-white text-xs font-bold font-heading px-3.5 py-2 rounded-xl"
+          >
+            {compareOpen ? "Close Compare" : "Compare Crops"}
+          </button>
+        </div>
+      </header>
+
+      <div className="max-w-7xl mx-auto px-4 md:px-6 pt-5 space-y-5">
+        {/* Source Trust Banner */}
+        <div className="bg-white dark:bg-[#212422] border border-[#E3DEC9] dark:border-[#2F3531] rounded-2xl p-3.5 flex flex-wrap items-center justify-between gap-2">
+          <p className="text-xs text-[#3F4742] dark:text-[#D1D5DB]">
+            📚 Guides synthesize <strong>ICAR, State Agricultural Universities (ANGRAU/PJTSAU) & KVK</strong> recommendations. District calendars should always be cross-checked with your local KVK before chemical application.
+          </p>
+          <button onClick={() => navigate("/weather")} className="text-xs font-bold text-[#174C35] dark:text-[#E9B94E] underline">
+            Check Farm Weather →
+          </button>
+        </div>
+
+        {/* Crop Comparison Tool */}
+        {compareOpen && (
+          <section className="bg-white dark:bg-[#212422] border border-[#E3DEC9] dark:border-[#2F3531] rounded-2xl p-4 md:p-5 space-y-4">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <h2 className="text-sm font-extrabold font-heading">Compare Crops Side-by-Side</h2>
+              <div className="flex items-center gap-2">
+                <select value={compareIds[0]} onChange={(e) => setCompareIds([e.target.value, compareIds[1]])} className="bg-[#F7F5ED] dark:bg-[#181818] border border-[#E3DEC9] dark:border-[#2F3531] rounded-xl px-3 py-1.5 text-xs font-bold">
+                  {CROP_LIBRARY.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
+                </select>
+                <span className="text-xs font-bold text-[#636B66]">vs</span>
+                <select value={compareIds[1]} onChange={(e) => setCompareIds([compareIds[0], e.target.value])} className="bg-[#F7F5ED] dark:bg-[#181818] border border-[#E3DEC9] dark:border-[#2F3531] rounded-xl px-3 py-1.5 text-xs font-bold">
+                  {CROP_LIBRARY.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
+                </select>
+              </div>
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              {[c1, c2].map((crop) => (
+                <div key={crop.id} className="bg-[#F7F5ED] dark:bg-[#181818] border border-[#E3DEC9] dark:border-[#2F3531] rounded-xl p-4 space-y-2 text-xs">
+                  <div className="flex items-center gap-3">
+                    <img src={crop.img} alt={crop.name} className="w-12 h-12 rounded-xl object-cover" />
+                    <div>
+                      <h3 className="font-extrabold text-sm">{crop.name}</h3>
+                      <p className="text-[11px] text-[#636B66] dark:text-[#9CA3AF]">{crop.category} · {crop.duration}</p>
+                    </div>
+                  </div>
+                  <p><strong>Water Need:</strong> {crop.waterNeed}</p>
+                  <p><strong>Soil:</strong> {crop.soil}</p>
+                  <p><strong>Zone Calendar ({zone}):</strong> {crop.calendars[zone] || crop.calendars.Default}</p>
+                  <p><strong>Expected Yield (conditional):</strong> {crop.yieldRange}</p>
+                  <p className="text-[11px] text-[#636B66] dark:text-[#9CA3AF]"><strong>Source:</strong> {crop.source}</p>
+                </div>
+              ))}
+            </div>
+          </section>
+        )}
+
+        {/* DETAIL VIEW */}
+        {selectedCrop ? (
+          <article className="space-y-4">
+            <div className="bg-white dark:bg-[#212422] border border-[#E3DEC9] dark:border-[#2F3531] rounded-2xl overflow-hidden">
+              <div className="grid grid-cols-1 md:grid-cols-3">
+                <img src={selectedCrop.img} alt={selectedCrop.name} className="w-full h-56 md:h-full object-cover" />
+                <div className="md:col-span-2 p-5 space-y-3">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <span className="bg-[#174C35] text-white text-[10px] font-bold px-2.5 py-1 rounded-lg uppercase">{selectedCrop.category}</span>
+                    <span className="bg-[#FDF4DC] text-[#B7791F] text-[10px] font-bold px-2.5 py-1 rounded-lg">Duration: {selectedCrop.duration}</span>
+                    <span className="text-[11px] text-[#636B66] dark:text-[#9CA3AF] ml-auto">Reviewed: {selectedCrop.lastReviewed}</span>
+                  </div>
+                  <h2 className="text-2xl font-extrabold font-heading">{selectedCrop.name} <span className="text-sm font-normal italic text-[#636B66]">({selectedCrop.botanical})</span></h2>
+                  <p className="text-sm text-[#3F4742] dark:text-[#D1D5DB] leading-relaxed">{selectedCrop.overview}</p>
+                  <div className="bg-[#F7F5ED] dark:bg-[#181818] border border-[#E3DEC9] dark:border-[#2F3531] rounded-xl p-3 text-xs">
+                    <strong className="text-[#174C35] dark:text-[#E9B94E]">Sowing Window for {savedLoc.district} ({zone}):</strong>{" "}
+                    {selectedCrop.calendars[zone] || selectedCrop.calendars.Default}
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              {[
+                { title: "Climate & Soil Requirements", body: `Climate: ${selectedCrop.climate}\n\nSoil: ${selectedCrop.soil}` },
+                { title: "Recommended Varieties", body: selectedCrop.varieties.join(" · ") },
+                { title: "Seed Treatment, Spacing & Planting", body: selectedCrop.seedAndSpacing },
+                { title: "Irrigation & Water Management", body: `${selectedCrop.waterNeed}\n\n${selectedCrop.irrigation}` },
+                { title: "Nutrient Management (SHC-Based)", body: selectedCrop.nutrients },
+                { title: "Integrated Pest & Disease Management", body: selectedCrop.ipm },
+                { title: "Harvesting & Post-Harvest Storage", body: selectedCrop.harvestAndStorage },
+                { title: "Yield Range & Market Notes", body: `Yield: ${selectedCrop.yieldRange}\n\nMarket: ${selectedCrop.marketNotes}` },
+              ].map((sec) => (
+                <div key={sec.title} className="bg-white dark:bg-[#212422] border border-[#E3DEC9] dark:border-[#2F3531] rounded-2xl p-4 space-y-1.5">
+                  <h3 className="text-sm font-extrabold text-[#174C35] dark:text-[#E9B94E] font-heading">{sec.title}</h3>
+                  <p className="text-xs text-[#3F4742] dark:text-[#D1D5DB] whitespace-pre-line leading-relaxed">{sec.body}</p>
+                </div>
+              ))}
+            </div>
+
+            {/* Growth Stages Timeline */}
+            <div className="bg-white dark:bg-[#212422] border border-[#E3DEC9] dark:border-[#2F3531] rounded-2xl p-4">
+              <h3 className="text-sm font-extrabold font-heading mb-3">Crop Growth Stages</h3>
+              <div className="flex flex-wrap gap-2">
+                {selectedCrop.stages.map((st, idx) => (
+                  <span key={st} className="bg-[#F7F5ED] dark:bg-[#181818] border border-[#E3DEC9] dark:border-[#2F3531] text-xs font-semibold px-3 py-1.5 rounded-xl">
+                    {idx + 1}. {st}
+                  </span>
+                ))}
+              </div>
+            </div>
+
+            {/* References & Escalation */}
+            <div className="bg-[#FDF4DC] dark:bg-[#2B2416] border border-[#E9B94E] rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3">
+              <div className="text-xs text-[#5C4108] dark:text-[#FDE68A]">
+                <p><strong>Verified Reference:</strong> {selectedCrop.source} (Last reviewed: {selectedCrop.lastReviewed})</p>
+                <p className="mt-0.5">Never guess pesticide dosages. For farm-specific diagnosis, call Kisan Call Centre: <strong>1800-180-1551</strong> or consult your local KVK.</p>
+              </div>
+              <button onClick={() => navigate("/ai")} className="bg-[#174C35] text-white text-xs font-bold px-4 py-2 rounded-xl">
+                Ask Mana AI →
+              </button>
+            </div>
+          </article>
+        ) : (
+          /* LIBRARY LIST VIEW */
+          <>
+            <div className="flex flex-col md:flex-row gap-3">
+              <input
+                type="text"
+                placeholder="Search crops (Rice, Maize, Red Gram, Groundnut, Cotton, Chilli...)"
+                value={search}
+                onChange={(e) => setSearch(e.target.value)}
+                className="flex-1 bg-white dark:bg-[#212422] border border-[#E3DEC9] dark:border-[#2F3531] rounded-xl px-4 py-2.5 text-xs outline-none focus:border-[#174C35]"
+              />
+              <div className="flex gap-2 overflow-x-auto no-scrollbar">
+                {RESEARCH_CATEGORIES.map((cat) => (
+                  <button
+                    key={cat.id}
+                    onClick={() => setCategory(cat.id)}
+                    className={`flex-shrink-0 px-3 py-2 rounded-xl text-xs font-bold font-heading border ${
+                      category === cat.id
+                        ? "bg-[#174C35] text-white border-[#174C35]"
+                        : "bg-white dark:bg-[#212422] border-[#E3DEC9] dark:border-[#2F3531]"
+                    }`}
+                  >
+                    {cat.name}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+              {filtered.map((crop) => (
+                <div key={crop.id} className="bg-white dark:bg-[#212422] border border-[#E3DEC9] dark:border-[#2F3531] rounded-2xl overflow-hidden flex flex-col shadow-card">
+                  <img src={crop.img} alt={crop.name} className="w-full h-40 object-cover" loading="lazy" />
+                  <div className="p-4 flex flex-col flex-1 space-y-2">
+                    <div className="flex items-center justify-between">
+                      <span className="text-[10px] font-bold uppercase text-[#347A48] bg-[#F7F5ED] dark:bg-[#181818] px-2 py-0.5 rounded-md">
+                        {crop.category}
+                      </span>
+                      <span className="text-[10px] text-[#636B66] dark:text-[#9CA3AF]">{crop.duration}</span>
+                    </div>
+                    <h2 className="text-base font-extrabold font-heading">{crop.name}</h2>
+                    <p className="text-xs text-[#636B66] dark:text-[#9CA3AF] line-clamp-2">{crop.overview}</p>
+                    <p className="text-[11px] text-[#252B27] dark:text-[#D1D5DB] pt-1">
+                      <strong>{savedLoc.district}:</strong> {crop.calendars[zone] || crop.calendars.Default}
+                    </p>
+                    <button
+                      onClick={() => openCrop(crop)}
+                      className="mt-auto w-full bg-[#174C35] hover:bg-[#347A48] text-white text-xs font-bold font-heading py-2.5 rounded-xl transition-colors"
+                    >
+                      Research this crop →
+                    </button>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </>
+        )}
+      </div>
+    </div>
+  );
+}
