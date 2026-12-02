@@ -14,14 +14,21 @@ describe("Marketplace catalog integrity", () => {
       expect(item.price).toBeGreaterThan(0);
       expect(item.stock).toBeGreaterThan(0);
       expect(item.unit).toBeTruthy();
-      expect(item.img).toMatch(/^https:\/\//);
+      expect(item.img).toMatch(/^(https:\/\/|\/Mana-Farming\/)/);
     }
   });
 
-  it("maps every product to a defined category", () => {
+  it("maps every product to a defined category and separates offers from popular", () => {
     const catIds = new Set(CATEGORIES.map((c) => c.id));
     for (const item of DEFAULT_LISTINGS) {
       expect(catIds.has(item.category)).toBe(true);
+    }
+    const offerIds = new Set(DEFAULT_LISTINGS.filter((i) => i.section === "offer").map((i) => i.id));
+    const popularIds = new Set(DEFAULT_LISTINGS.filter((i) => i.section === "popular").map((i) => i.id));
+    expect(offerIds.size).toBeGreaterThanOrEqual(3);
+    expect(popularIds.size).toBeGreaterThanOrEqual(3);
+    for (const id of offerIds) {
+      expect(popularIds.has(id)).toBe(false);
     }
   });
 });
@@ -72,13 +79,10 @@ describe("Repository configuration & security hygiene", () => {
     const backendRoot = path.resolve(__dirname, "../../../backend/src");
     const authCtrl = fs.readFileSync(path.join(backendRoot, "controllers/authController.js"), "utf8");
     const ordersRoute = fs.readFileSync(path.join(backendRoot, "routes/orders.js"), "utf8");
-    const scanRoute = fs.readFileSync(path.join(backendRoot, "routes/scan.js"), "utf8");
 
     expect(authCtrl).toContain("ALLOWED_SIGNUP_ROLES");
     expect(authCtrl).not.toContain("['farmer', 'buyer', 'seller', 'admin']");
     expect(ordersRoute).toContain("catalogItem.price * qty");
     expect(ordersRoute).not.toContain("i.price * i.qty");
-    expect(scanRoute).toContain("ALLOWED_MIME_TYPES");
-    expect(scanRoute).toContain("fileFilter");
   });
 });

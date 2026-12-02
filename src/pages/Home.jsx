@@ -81,7 +81,12 @@ export default function Home({ dark, toggleTheme }) {
   const [listings] = useState(() => {
     try {
       const saved = JSON.parse(localStorage.getItem("mf_listings"));
-      return saved && saved.length > 0 ? saved : DEFAULT_LISTINGS;
+      if (saved && saved.length > 0) {
+        // Sync updated catalog images & sections for built-in items while preserving seller stock & custom listings
+        const map = new Map(DEFAULT_LISTINGS.map((d) => [d.id, d]));
+        return saved.map((item) => (map.has(item.id) ? { ...map.get(item.id), stock: item.stock, reviews: item.reviews || map.get(item.id).reviews } : item));
+      }
+      return DEFAULT_LISTINGS;
     } catch { return DEFAULT_LISTINGS; }
   });
   const [cart, setCart] = useState(() => {
@@ -156,10 +161,16 @@ export default function Home({ dark, toggleTheme }) {
     return matchQ && matchC;
   });
 
-  const offers = listings.filter((l) => l.section === "offer" || l.mrp > l.price).slice(0, 4);
-  const popular = listings.filter((l) => l.rating >= 4.6).slice(0, 4);
-  const wholesale = listings.filter((l) => l.section === "wholesale" || l.minOrder >= 3).slice(0, 4);
+  const offers = listings.filter((l) => l.section === "offer").slice(0, 4);
+  const offerIds = new Set(offers.map((o) => o.id));
+  const popular = listings.filter((l) => l.section === "popular" && !offerIds.has(l.id)).slice(0, 4);
+  const popularIds = new Set(popular.map((p) => p.id));
+  const wholesale = listings.filter((l) => l.section === "wholesale" && !offerIds.has(l.id) && !popularIds.has(l.id)).slice(0, 4);
   const recentlyViewed = recentIds.map((id) => listings.find((l) => l.id === id)).filter(Boolean);
+
+  const profileName = (() => { try { return JSON.parse(localStorage.getItem("mf_profile"))?.name || "Farmer"; } catch { return "Farmer"; } })();
+  const farmPlots = (() => { try { return JSON.parse(localStorage.getItem("mf_plots")) || []; } catch { return []; } })();
+  const pendingTasks = farmPlots.reduce((sum, p) => sum + (p.tasks || []).filter((t) => !t.done).length, 0);
 
   return (
     <PageWrap className="min-h-screen bg-[#F6FAF6] dark:bg-[#181818] pb-24 md:pb-12">
@@ -339,13 +350,33 @@ export default function Home({ dark, toggleTheme }) {
 
         {/* Main Content */}
         <div className="flex-1 min-w-0 px-4 md:px-0 pt-4 md:pt-0 space-y-6">
-          {/* Quick Intelligence Strip (Weather + Plant Doctor + Crop Research + Mandi + Mana AI) */}
-          <div className="grid grid-cols-2 md:grid-cols-5 gap-2.5">
-            <button onClick={() => navigate("/scan")} className="bg-white dark:bg-[#212422] border border-[#DCE6DE] dark:border-[#2F3531] rounded-2xl p-3 text-left hover:border-[#15803D]">
-              <p className="text-[10px] font-bold uppercase text-[#16A34A] dark:text-[#E9B94E]">Plant Doctor</p>
-              <p className="text-sm font-extrabold font-heading mt-0.5">Scan Leaf</p>
-              <p className="text-[10px] text-[#636B66] dark:text-[#9CA3AF]">Step-by-step disease solver →</p>
-            </button>
+          {/* Farmer Daily Greeting & Farm Overview */}
+          <div className="bg-white dark:bg-[#212422] border border-[#DCE6DE] dark:border-[#2F3531] rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <p className="text-[11px] font-bold uppercase tracking-wider text-[#16A34A] dark:text-[#E9B94E]">
+                Good day, {profileName} · {activeLoc.district}
+              </p>
+              <h2 className="text-base md:text-lg font-extrabold font-heading mt-0.5">
+                What are you growing today?
+              </h2>
+              <p className="text-xs text-[#636B66] dark:text-[#9CA3AF]">
+                {farmPlots.length > 0
+                  ? `${farmPlots.length} saved plot(s) · ${pendingTasks} pending farm task(s)`
+                  : "Plan crops, check local weather & shop verified farm inputs"}
+              </p>
+            </div>
+            <div className="flex flex-wrap gap-2">
+              <button onClick={() => navigate("/farm")} className="bg-[#F6FAF6] dark:bg-[#181818] border border-[#DCE6DE] dark:border-[#2F3531] text-xs font-bold px-3 py-2 rounded-xl">
+                🗓️ My Farm ({farmPlots.length})
+              </button>
+              <button onClick={() => navigate("/scan")} className="bg-[#15803D] text-white text-xs font-bold px-3 py-2 rounded-xl">
+                🔬 Scan Crop
+              </button>
+            </div>
+          </div>
+
+          {/* Quick Intelligence Strip (Weather + Crop Research + Mandi + Mana AI) */}
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-2.5">
             <button onClick={() => navigate("/weather")} className="bg-white dark:bg-[#212422] border border-[#DCE6DE] dark:border-[#2F3531] rounded-2xl p-3 text-left hover:border-[#15803D]">
               <p className="text-[10px] font-bold uppercase text-[#16A34A] dark:text-[#E9B94E]">Farm Weather</p>
               <p className="text-sm font-extrabold font-heading mt-0.5">
@@ -363,7 +394,7 @@ export default function Home({ dark, toggleTheme }) {
               <p className="text-sm font-extrabold font-heading mt-0.5">AP & TS Markets</p>
               <p className="text-[10px] text-[#636B66] dark:text-[#9CA3AF]">Rates & 7-day price trends →</p>
             </button>
-            <button onClick={() => navigate("/ai")} className="col-span-2 md:col-span-1 bg-[#15803D] text-white rounded-2xl p-3 text-left">
+            <button onClick={() => navigate("/ai")} className="bg-[#15803D] text-white rounded-2xl p-3 text-left">
               <p className="text-[10px] font-bold uppercase text-[#E9B94E]">Mana AI</p>
               <p className="text-sm font-extrabold font-heading mt-0.5">Telugu & English</p>
               <p className="text-[10px] text-[#D1E7D8]">Ask by voice, text or photo →</p>

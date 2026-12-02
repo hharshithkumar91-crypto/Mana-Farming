@@ -24,18 +24,55 @@ export default function Profile({ dark, toggleTheme }) {
   const [authMethod, setAuthMethod] = useState("otp"); // otp | email | google
   const [authInput, setAuthInput] = useState({ phone: "", otp: "", email: "", password: "", name: "" });
   const [otpSent, setOtpSent] = useState(false);
+  const [authError, setAuthError] = useState("");
   const [saved, setSaved] = useState(false);
+  const apiUrl = import.meta.env.VITE_API_URL;
 
   const isSignedIn = Boolean(profile.signedIn || profile.name || profile.phone);
 
-  const handleSignIn = (method) => {
+  const sendOtpRequest = async () => {
+    setAuthError("");
+    if (authInput.phone.length !== 10) return setAuthError("Enter a valid 10-digit Indian mobile number");
+    if (apiUrl) {
+      try {
+        const res = await fetch(`${apiUrl}/v1/auth/otp/send`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ phone: authInput.phone }),
+        });
+        const data = await res.json();
+        if (!res.ok) return setAuthError(data.error || "Failed to send OTP");
+      } catch {
+        return setAuthError("Unable to reach authentication server");
+      }
+    }
+    setOtpSent(true);
+  };
+
+  const handleSignIn = async (method) => {
+    setAuthError("");
     let next = { ...profile, signedIn: true, authMethod: method };
     if (method === "otp") {
-      if (!authInput.phone || authInput.phone.length < 10) return;
+      if (!authInput.phone || authInput.phone.length < 10) return setAuthError("Valid 10-digit phone required");
+      if (apiUrl) {
+        try {
+          const res = await fetch(`${apiUrl}/v1/auth/otp/verify`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ phone: authInput.phone, otp: authInput.otp, name: authInput.name }),
+          });
+          const data = await res.json();
+          if (!res.ok) return setAuthError(data.error || "Invalid OTP");
+          if (data.token) localStorage.setItem("mf_token", data.token);
+          next = { ...next, ...(data.user || {}) };
+        } catch {
+          return setAuthError("OTP verification server unreachable");
+        }
+      }
       next.phone = `+91 ${authInput.phone.slice(-10)}`;
       next.name = authInput.name || profile.name || "Mana Farmer";
     } else if (method === "email") {
-      if (!authInput.email || !authInput.password) return;
+      if (!authInput.email || !authInput.password) return setAuthError("Email and password required");
       next.email = authInput.email;
       next.name = authInput.name || authInput.email.split("@")[0];
       // Security: never store password in localStorage
@@ -142,7 +179,7 @@ export default function Profile({ dark, toggleTheme }) {
                 </div>
                 {!otpSent ? (
                   <button
-                    onClick={() => authInput.phone.length === 10 && setOtpSent(true)}
+                    onClick={sendOtpRequest}
                     className="w-full bg-[#15803D] text-white font-bold font-heading py-3 rounded-xl text-xs"
                   >
                     Send OTP
@@ -202,8 +239,13 @@ export default function Profile({ dark, toggleTheme }) {
               </button>
             )}
 
-            <p className="text-[10px] text-[#6B7280] dark:text-[#9CA3AF] font-body">
-              ⚠️ Static demo mode on GitHub Pages — passwords and OTPs are never stored in localStorage.
+            {authError && (
+              <p className="text-xs font-semibold text-red-600">{authError}</p>
+            )}
+            <p className="text-[11px] text-[#6B7280] dark:text-[#9CA3AF] font-body">
+              {apiUrl
+                ? "🔒 Connected to Mana Farming authentication API."
+                : "Account preview mode on static hosting — connect VITE_API_URL in production for server-verified SMS OTP & Google OAuth."}
             </p>
           </div>
         ) : (

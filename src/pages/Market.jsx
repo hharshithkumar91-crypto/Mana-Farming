@@ -25,7 +25,11 @@ export default function Market({ dark, toggleTheme }) {
   const [listings, setListings] = useState(() => {
     try {
       const saved = JSON.parse(localStorage.getItem("mf_listings"));
-      return saved && saved.length > 0 ? saved : DEFAULT_LISTINGS;
+      if (saved && saved.length > 0) {
+        const map = new Map(DEFAULT_LISTINGS.map((d) => [d.id, d]));
+        return saved.map((item) => (map.has(item.id) ? { ...map.get(item.id), stock: item.stock, reviews: item.reviews || map.get(item.id).reviews } : item));
+      }
+      return DEFAULT_LISTINGS;
     } catch { return DEFAULT_LISTINGS; }
   });
   const [cart, setCart] = useState(() => {
@@ -537,6 +541,15 @@ export default function Market({ dark, toggleTheme }) {
               </div>
 
               <p className="text-xs text-[#374151] font-body leading-relaxed">{selectedProduct.description}</p>
+
+              {/* Specifications Grid */}
+              <div className="grid grid-cols-2 gap-2 text-[11px] bg-[#F6FAF6] border border-[#DCE6DE] rounded-xl p-3">
+                <div><span className="text-[#6B7280]">Brand:</span> <strong>{selectedProduct.brand || selectedProduct.seller}</strong></div>
+                <div><span className="text-[#6B7280]">Origin:</span> <strong>{selectedProduct.origin || selectedProduct.location}</strong></div>
+                {selectedProduct.packaging && <div><span className="text-[#6B7280]">Pack:</span> <strong>{selectedProduct.packaging}</strong></div>}
+                {selectedProduct.grade && <div><span className="text-[#6B7280]">Grade:</span> <strong>{selectedProduct.grade}</strong></div>}
+                {selectedProduct.bulkNote && <div className="col-span-2 text-[#15803D] font-bold">Wholesale: {selectedProduct.bulkNote}</div>}
+              </div>
 
               <div className="bg-[#FEFDF8] border border-[#E8E2D6] rounded-xl p-3 flex items-center justify-between text-xs font-body">
                 <span>🚚 {selectedProduct.delivery || "Delivery in 2 days"}</span>
