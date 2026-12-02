@@ -339,8 +339,13 @@ export default function Home({ dark, toggleTheme }) {
 
         {/* Main Content */}
         <div className="flex-1 min-w-0 px-4 md:px-0 pt-4 md:pt-0 space-y-6">
-          {/* Quick Intelligence Strip (Weather + Crop Research + Mandi + Mana AI) */}
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-2.5">
+          {/* Quick Intelligence Strip (Weather + Plant Doctor + Crop Research + Mandi + Mana AI) */}
+          <div className="grid grid-cols-2 md:grid-cols-5 gap-2.5">
+            <button onClick={() => navigate("/scan")} className="bg-white dark:bg-[#212422] border border-[#DCE6DE] dark:border-[#2F3531] rounded-2xl p-3 text-left hover:border-[#15803D]">
+              <p className="text-[10px] font-bold uppercase text-[#16A34A] dark:text-[#E9B94E]">Plant Doctor</p>
+              <p className="text-sm font-extrabold font-heading mt-0.5">Scan Leaf</p>
+              <p className="text-[10px] text-[#636B66] dark:text-[#9CA3AF]">Step-by-step disease solver →</p>
+            </button>
             <button onClick={() => navigate("/weather")} className="bg-white dark:bg-[#212422] border border-[#DCE6DE] dark:border-[#2F3531] rounded-2xl p-3 text-left hover:border-[#15803D]">
               <p className="text-[10px] font-bold uppercase text-[#16A34A] dark:text-[#E9B94E]">Farm Weather</p>
               <p className="text-sm font-extrabold font-heading mt-0.5">
@@ -358,7 +363,7 @@ export default function Home({ dark, toggleTheme }) {
               <p className="text-sm font-extrabold font-heading mt-0.5">AP & TS Markets</p>
               <p className="text-[10px] text-[#636B66] dark:text-[#9CA3AF]">Rates & 7-day price trends →</p>
             </button>
-            <button onClick={() => navigate("/ai")} className="bg-[#15803D] text-white rounded-2xl p-3 text-left">
+            <button onClick={() => navigate("/ai")} className="col-span-2 md:col-span-1 bg-[#15803D] text-white rounded-2xl p-3 text-left">
               <p className="text-[10px] font-bold uppercase text-[#E9B94E]">Mana AI</p>
               <p className="text-sm font-extrabold font-heading mt-0.5">Telugu & English</p>
               <p className="text-[10px] text-[#D1E7D8]">Ask by voice, text or photo →</p>

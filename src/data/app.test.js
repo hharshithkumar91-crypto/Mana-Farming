@@ -72,10 +72,13 @@ describe("Repository configuration & security hygiene", () => {
     const backendRoot = path.resolve(__dirname, "../../../backend/src");
     const authCtrl = fs.readFileSync(path.join(backendRoot, "controllers/authController.js"), "utf8");
     const ordersRoute = fs.readFileSync(path.join(backendRoot, "routes/orders.js"), "utf8");
+    const scanRoute = fs.readFileSync(path.join(backendRoot, "routes/scan.js"), "utf8");
 
     expect(authCtrl).toContain("ALLOWED_SIGNUP_ROLES");
     expect(authCtrl).not.toContain("['farmer', 'buyer', 'seller', 'admin']");
     expect(ordersRoute).toContain("catalogItem.price * qty");
     expect(ordersRoute).not.toContain("i.price * i.qty");
+    expect(scanRoute).toContain("ALLOWED_MIME_TYPES");
+    expect(scanRoute).toContain("fileFilter");
   });
 });
