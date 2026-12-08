@@ -174,17 +174,17 @@ export default function Home({ dark, toggleTheme }) {
   const pendingTasks = farmPlots.reduce((sum, p) => sum + (p.tasks || []).filter((t) => !t.done).length, 0);
 
   return (
-    <PageWrap className="min-h-screen bg-[#F6FAF6] dark:bg-[#181818] pb-24 md:pb-12">
+    <PageWrap className="min-h-screen overflow-x-hidden bg-[#F6FAF6] dark:bg-[#181818] pb-24 md:pb-12">
       {/* ==================== DESKTOP TOP NAV ==================== */}
       <header className="hidden md:block sticky top-0 z-40 bg-white/95 dark:bg-[#212422]/95 backdrop-blur-md border-b border-[#DCE6DE] dark:border-[#2F3531]">
-        <div className="max-w-7xl mx-auto px-6 py-3 flex items-center gap-4">
-          <button onClick={() => { setSelectedCat("All"); setSearch(""); }} className="flex items-center gap-2.5 flex-shrink-0 text-left">
-            <img src={`${import.meta.env.BASE_URL}plant.svg`} alt="Mana Farming Logo" className="w-10 h-10 rounded-xl shadow-sm" />
+        <div className="max-w-7xl mx-auto px-4 lg:px-6 py-3 flex items-center gap-2.5 lg:gap-3.5">
+          <button onClick={() => { setSelectedCat("All"); setSearch(""); }} className="flex items-center gap-2 flex-shrink-0 text-left">
+            <img src={`${import.meta.env.BASE_URL}plant.svg`} alt="Mana Farming Logo" className="w-9 h-9 rounded-xl shadow-sm" />
             <div>
-              <span className="text-base font-extrabold text-[#15803D] dark:text-[#E9B94E] font-heading tracking-tight block leading-none">
+              <span className="text-sm lg:text-base font-extrabold text-[#15803D] dark:text-[#E9B94E] font-heading tracking-tight block leading-none whitespace-nowrap">
                 MANA FARMING
               </span>
-              <span className="text-[10px] text-[#636B66] dark:text-[#9CA3AF] font-body uppercase tracking-wider">
+              <span className="hidden lg:block text-[10px] text-[#636B66] dark:text-[#9CA3AF] font-body uppercase tracking-wider whitespace-nowrap">
                 Grow Better · Trade Smarter
               </span>
             </div>
@@ -193,54 +193,54 @@ export default function Home({ dark, toggleTheme }) {
           {/* Location button linking to full India hierarchy */}
           <button
             onClick={() => navigate("/weather")}
-            className="flex items-center gap-2 bg-[#F6FAF6] dark:bg-[#181818] border border-[#DCE6DE] dark:border-[#2F3531] rounded-xl px-3 py-2 text-left flex-shrink-0 hover:border-[#15803D]"
+            className="flex items-center gap-1.5 bg-[#F6FAF6] dark:bg-[#181818] border border-[#DCE6DE] dark:border-[#2F3531] rounded-xl px-2.5 py-1.5 text-left flex-shrink-0 hover:border-[#15803D] whitespace-nowrap"
           >
             <span className="text-sm">📍</span>
             <div>
-              <p className="text-[9px] text-[#636B66] uppercase font-bold leading-none">Farm Location</p>
-              <p className="text-xs font-bold text-[#252B27] dark:text-white leading-tight">{activeLoc.district}, {activeLoc.state}</p>
+              <p className="text-[9px] text-[#636B66] uppercase font-bold leading-none">Location</p>
+              <p className="text-xs font-bold text-[#252B27] dark:text-white leading-tight">{activeLoc.district}</p>
             </div>
           </button>
 
           {/* Large Search Bar */}
-          <div className="flex-1 relative">
-            <svg className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-[#8C948E]" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <div className="flex-1 min-w-[160px] relative">
+            <svg className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-[#8C948E]" fill="none" viewBox="0 0 24 24" stroke="currentColor">
               <circle cx="11" cy="11" r="8" /><path d="M21 21l-4.35-4.35" />
             </svg>
             <input
               type="text"
-              placeholder={lang === "te" ? "కూరగాయలు, విత్తనాలు, ఎరువులు, పంట పరిశోధన వెతకండి..." : "Search products, crops, seeds, fertilizers, tools..."}
+              placeholder={lang === "te" ? "కూరగాయలు, విత్తనాలు వెతకండి..." : "Search products, crops, seeds..."}
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              className="w-full bg-[#F6FAF6] dark:bg-[#181818] border border-[#DCE6DE] dark:border-[#2F3531] rounded-xl pl-10 pr-10 py-2.5 text-sm font-body outline-none focus:border-[#15803D]"
+              className="w-full bg-[#F6FAF6] dark:bg-[#181818] border border-[#DCE6DE] dark:border-[#2F3531] rounded-xl pl-9 pr-9 py-2 text-xs lg:text-sm font-body outline-none focus:border-[#15803D]"
             />
-            <button onClick={startVoiceSearch} title="Voice Search" className={`absolute right-3 top-1/2 -translate-y-1/2 text-sm ${listening ? "animate-pulse text-red-500" : "text-[#636B66]"}`}>
+            <button onClick={startVoiceSearch} title="Voice Search" className={`absolute right-2.5 top-1/2 -translate-y-1/2 text-sm ${listening ? "animate-pulse text-red-500" : "text-[#636B66]"}`}>
               🎤
             </button>
           </div>
 
           <button
             onClick={() => setLang(lang === "en" ? "te" : "en")}
-            className="px-3 py-2 rounded-xl border border-[#DCE6DE] dark:border-[#2F3531] text-xs font-bold font-heading"
+            className="px-2.5 py-2 rounded-xl border border-[#DCE6DE] dark:border-[#2F3531] text-xs font-bold font-heading flex-shrink-0 whitespace-nowrap"
           >
             {lang === "en" ? "తెలుగు" : "EN"}
           </button>
           <button
             onClick={toggleTheme}
             aria-label="Toggle theme"
-            className="w-9 h-9 rounded-xl border border-[#DCE6DE] dark:border-[#2F3531] flex items-center justify-center text-sm"
+            className="w-9 h-9 rounded-xl border border-[#DCE6DE] dark:border-[#2F3531] flex items-center justify-center text-sm flex-shrink-0"
           >
             {dark ? "☀️" : "🌙"}
           </button>
-          <button onClick={() => navigate("/profile")} className="text-xs font-bold font-heading hover:text-[#15803D]">
+          <button onClick={() => navigate("/profile")} className="text-xs font-bold font-heading hover:text-[#15803D] flex-shrink-0 whitespace-nowrap">
             Account
           </button>
-          <button onClick={() => navigate("/market")} className="text-xs font-bold font-heading hover:text-[#15803D]">
+          <button onClick={() => navigate("/market")} className="text-xs font-bold font-heading hover:text-[#15803D] flex-shrink-0 whitespace-nowrap">
             Orders ({ordersCount})
           </button>
           <button
             onClick={() => navigate("/market")}
-            className="bg-[#15803D] text-white px-4 py-2 rounded-xl text-xs font-bold font-heading flex items-center gap-2"
+            className="bg-[#15803D] text-white px-3 lg:px-4 py-2 rounded-xl text-xs font-bold font-heading flex items-center gap-1.5 flex-shrink-0 whitespace-nowrap"
           >
             <span>🛒 Cart</span>
             {cartCount > 0 && <span className="bg-[#E9B94E] text-[#252B27] px-1.5 py-0.5 rounded-full text-[10px] font-extrabold">{cartCount}</span>}
