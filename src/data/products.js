@@ -293,7 +293,7 @@ export const DEFAULT_LISTINGS = [
     rating: 4.5,
     reviewsCount: 89,
     delivery: "In 2 days",
-    img: "https://images.unsplash.com/photo-1474979266404-7eaacdc50f35?w=500&h=400&fit=crop&q=80",
+    img: "https://images.unsplash.com/photo-1620706857370-e1b9770e8bb1?w=500&h=400&fit=crop&q=80",
     description: "Wood-pressed unrefined groundnut oil made from Anantapur groundnuts.",
     reviews: [],
   },
