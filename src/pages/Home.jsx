@@ -167,6 +167,8 @@ export default function Home({ dark, toggleTheme }) {
   const popular = listings.filter((l) => l.section === "popular" && !offerIds.has(l.id)).slice(0, 4);
   const popularIds = new Set(popular.map((p) => p.id));
   const wholesale = listings.filter((l) => l.section === "wholesale" && !offerIds.has(l.id) && !popularIds.has(l.id)).slice(0, 4);
+  const wholesaleIds = new Set(wholesale.map((w) => w.id));
+  const recommended = listings.filter((l) => l.section === "recommended" && !offerIds.has(l.id) && !popularIds.has(l.id) && !wholesaleIds.has(l.id)).slice(0, 4);
   const recentlyViewed = recentIds.map((id) => listings.find((l) => l.id === id)).filter(Boolean);
 
   const profileName = (() => { try { return JSON.parse(localStorage.getItem("mf_profile"))?.name || "Farmer"; } catch { return "Farmer"; } })();
@@ -528,6 +530,18 @@ export default function Home({ dark, toggleTheme }) {
                 </div>
                 <div className="grid grid-cols-2 md:grid-cols-4 gap-3 md:gap-4">
                   {wholesale.map((item) => (
+                    <ProductCard key={item.id} item={item} qty={cart[item.id] || 0} onAdd={addToCart} onDelta={deltaCart} onOpen={openProduct} />
+                  ))}
+                </div>
+              </section>
+
+              <section>
+                <div className="flex items-center justify-between mb-3">
+                  <h2 className="text-base md:text-lg font-extrabold font-heading">Recommended Farm Produce & Inputs</h2>
+                  <button onClick={() => navigate("/market")} className="text-xs font-bold text-[#16A34A] dark:text-[#E9B94E]">Browse all ({listings.length}) →</button>
+                </div>
+                <div className="grid grid-cols-2 md:grid-cols-4 gap-3 md:gap-4">
+                  {recommended.map((item) => (
                     <ProductCard key={item.id} item={item} qty={cart[item.id] || 0} onAdd={addToCart} onDelta={deltaCart} onOpen={openProduct} />
                   ))}
                 </div>

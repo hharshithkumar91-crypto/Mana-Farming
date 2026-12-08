@@ -6,7 +6,7 @@ import { CROP_LIBRARY, RESEARCH_CATEGORIES } from "./crops.js";
 import { INDIA_LOCATIONS } from "./locations.js";
 
 describe("Marketplace catalog integrity", () => {
-  it("contains unique product IDs and positive stock/price", () => {
+  it("contains unique product IDs, positive stock/price, and covers all categories", () => {
     const ids = new Set();
     for (const item of DEFAULT_LISTINGS) {
       expect(ids.has(item.id)).toBe(false);
@@ -16,6 +16,7 @@ describe("Marketplace catalog integrity", () => {
       expect(item.unit).toBeTruthy();
       expect(item.img).toMatch(/^(https:\/\/|\/Mana-Farming\/)/);
     }
+    expect(DEFAULT_LISTINGS.length).toBeGreaterThanOrEqual(25);
   });
 
   it("maps every product to a defined category and separates offers from popular", () => {

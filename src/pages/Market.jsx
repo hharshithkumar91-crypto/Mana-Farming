@@ -74,9 +74,12 @@ export default function Market({ dark, toggleTheme }) {
 
   const [search, setSearch] = useState("");
   const [category, setCategory] = useState("All");
+  const [quickFilter, setQuickFilter] = useState("all"); // all | under200 | bulk | top
   const [sortBy, setSortBy] = useState("popular"); // popular | price_asc | price_desc | rating
   const [selectedProduct, setSelectedProduct] = useState(null);
   const [detailQty, setDetailQty] = useState(1);
+  const [compareIds, setCompareIds] = useState([]);
+  const [compareOpen, setCompareOpen] = useState(false);
 
   useEffect(() => {
     if (locationState?.productId) {
@@ -230,13 +233,26 @@ export default function Market({ dark, toggleTheme }) {
     notify("Thank you! Your review has been published.");
   };
 
+  const toggleCompare = (id) => {
+    setCompareIds((prev) => {
+      if (prev.includes(id)) return prev.filter((x) => x !== id);
+      if (prev.length >= 2) return [prev[1], id];
+      return [...prev, id];
+    });
+  };
+
   const filtered = listings
     .filter((l) => {
       const q = search.toLowerCase();
-      const matchQ = !q || l.title.toLowerCase().includes(q) || l.seller.toLowerCase().includes(q) || (l.location || "").toLowerCase().includes(q);
+      const matchQ = !q || l.title.toLowerCase().includes(q) || l.seller.toLowerCase().includes(q) || (l.location || "").toLowerCase().includes(q) || l.category.toLowerCase().includes(q);
       const matchC = category === "All" || l.category === category;
       const matchW = tab === "wishlist" ? wishlist.includes(l.id) : true;
-      return matchQ && matchC && matchW;
+      const matchQF =
+        quickFilter === "under200" ? l.price <= 200 :
+        quickFilter === "bulk" ? Boolean(l.bulkNote || (l.minOrder && l.minOrder >= 2)) :
+        quickFilter === "top" ? (l.rating || 0) >= 4.7 :
+        true;
+      return matchQ && matchC && matchW && matchQF;
     })
     .sort((a, b) => {
       if (sortBy === "price_asc") return a.price - b.price;
@@ -355,6 +371,34 @@ export default function Market({ dark, toggleTheme }) {
               ))}
             </div>
 
+            {/* Quick Filter Chips */}
+            <div className="flex flex-wrap items-center gap-2">
+              {[
+                { id: "all", label: `All (${listings.length})` },
+                { id: "under200", label: "Under ₹200" },
+                { id: "bulk", label: "Bulk & Wholesale" },
+                { id: "top", label: "Top Rated 4.7+" },
+              ].map((qf) => (
+                <button
+                  key={qf.id}
+                  onClick={() => setQuickFilter(qf.id)}
+                  className={`px-3 py-1 rounded-full text-[11px] font-bold font-heading border transition-colors ${
+                    quickFilter === qf.id ? "bg-[#E9B94E] text-[#1A1A1A] border-[#E9B94E]" : "bg-white dark:bg-[#212422] text-[#374151] dark:text-[#D1D5DB] border-[#E8E2D6] dark:border-[#2F3531]"
+                  }`}
+                >
+                  {qf.label}
+                </button>
+              ))}
+              {compareIds.length > 0 && (
+                <button
+                  onClick={() => setCompareOpen(true)}
+                  className="ml-auto bg-[#15803D] text-white px-3 py-1 rounded-full text-[11px] font-bold font-heading"
+                >
+                  Compare ({compareIds.length}/2) →
+                </button>
+              )}
+            </div>
+
             {/* Product Grid */}
             {filtered.length === 0 ? (
               <div className="text-center py-14 bg-white border border-[#E8E2D6] rounded-2xl">
@@ -402,7 +446,7 @@ export default function Market({ dark, toggleTheme }) {
                           {item.stock > 0 ? `${item.stock} ${item.unit} in stock` : "Out of stock"}
                         </p>
 
-                        <div className="flex items-center justify-between mt-auto pt-2">
+                        <div className="flex items-center justify-between gap-1 mt-auto pt-2">
                           <div>
                             <span className="text-sm font-extrabold text-[#1A1A1A] font-heading">₹{item.price}</span>
                             <span className="text-[10px] text-[#6B7280] font-body">/{item.unit}</span>
@@ -410,13 +454,26 @@ export default function Market({ dark, toggleTheme }) {
                               <span className="text-[10px] text-[#9CA3AF] line-through ml-1">₹{item.mrp}</span>
                             )}
                           </div>
-                          <PressButton
-                            onClick={() => addToCart(item.id, item.minOrder || 1)}
-                            disabled={item.stock <= 0}
-                            className="bg-[#15803D] text-white text-[10px] font-bold font-heading px-2.5 py-1.5 rounded-lg disabled:opacity-40"
-                          >
-                            + Add
-                          </PressButton>
+                          <div className="flex items-center gap-1">
+                            <button
+                              onClick={() => toggleCompare(item.id)}
+                              title="Compare product"
+                              className={`text-[10px] font-bold px-2 py-1.5 rounded-lg border ${
+                                compareIds.includes(item.id)
+                                  ? "bg-[#E9B94E] text-[#1A1A1A] border-[#E9B94E]"
+                                  : "bg-[#F6FAF6] text-[#374151] border-[#DCE6DE]"
+                              }`}
+                            >
+                              ⚖️
+                            </button>
+                            <PressButton
+                              onClick={() => addToCart(item.id, item.minOrder || 1)}
+                              disabled={item.stock <= 0}
+                              className="bg-[#15803D] text-white text-[10px] font-bold font-heading px-2.5 py-1.5 rounded-lg disabled:opacity-40"
+                            >
+                              + Add
+                            </PressButton>
+                          </div>
                         </div>
                       </div>
                     </LiftCard>
@@ -802,6 +859,43 @@ export default function Market({ dark, toggleTheme }) {
             <button onClick={() => window.print()} className="w-full bg-[#15803D] text-white text-xs font-bold font-heading py-2.5 rounded-xl">
               Print / Save Invoice
             </button>
+          </div>
+        </div>
+      )}
+
+      {/* Side-by-Side Product Comparison Modal */}
+      {compareOpen && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
+          <div className="absolute inset-0 bg-black/50" onClick={() => setCompareOpen(false)} />
+          <div className="relative bg-white dark:bg-[#212422] rounded-2xl p-5 max-w-2xl w-full max-h-[85vh] overflow-y-auto space-y-4">
+            <div className="flex items-center justify-between border-b border-[#E8E2D6] pb-3">
+              <h3 className="font-extrabold text-base font-heading">Product Comparison</h3>
+              <div className="flex items-center gap-2">
+                <button onClick={() => { setCompareIds([]); setCompareOpen(false); }} className="text-xs text-red-600 font-semibold">Clear</button>
+                <button onClick={() => setCompareOpen(false)} className="text-[#9CA3AF] text-lg">✕</button>
+              </div>
+            </div>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              {compareIds.map((cid) => {
+                const p = listings.find((l) => l.id === cid);
+                if (!p) return null;
+                return (
+                  <div key={p.id} className="bg-[#F6FAF6] dark:bg-[#181818] border border-[#DCE6DE] dark:border-[#2F3531] rounded-xl p-3.5 space-y-2 text-xs">
+                    <img src={p.img} alt={p.title} className="w-full h-32 object-cover rounded-lg" />
+                    <h4 className="font-extrabold text-sm font-heading">{p.title}</h4>
+                    <p><strong>Price:</strong> ₹{p.price}/{p.unit} {p.mrp > p.price ? `(MRP ₹${p.mrp})` : ""}</p>
+                    <p><strong>Seller:</strong> {p.seller} ({p.location})</p>
+                    <p><strong>Origin:</strong> {p.origin || p.location}</p>
+                    <p><strong>Grade / Pack:</strong> {p.grade || p.category} · {p.packaging || p.unit}</p>
+                    <p><strong>Bulk Deal:</strong> {p.bulkNote || `Min order ${p.minOrder || 1} ${p.unit}`}</p>
+                    <p><strong>Rating & Stock:</strong> ⭐ {p.rating} ({p.reviewsCount}) · {p.stock} {p.unit} left</p>
+                    <button onClick={() => { addToCart(p.id, p.minOrder || 1); setCompareOpen(false); }} className="w-full bg-[#15803D] text-white font-bold py-2 rounded-lg">
+                      + Add to Cart
+                    </button>
+                  </div>
+                );
+              })}
+            </div>
           </div>
         </div>
       )}
