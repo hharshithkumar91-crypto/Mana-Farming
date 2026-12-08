@@ -78,7 +78,7 @@ export function TaglineReveal({ text }) {
           <span
             key={idx}
             className={`inline-block mr-2 transition-opacity duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] ${
-              idx < revealedCount ? "opacity-100 text-[#1C241B]" : "opacity-25 text-[#1C241B]"
+              idx < revealedCount ? "opacity-100 text-[#252B27] dark:text-white" : "opacity-25 text-[#252B27] dark:text-white"
             }`}
           >
             {word}

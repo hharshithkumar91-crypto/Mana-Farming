@@ -77,7 +77,7 @@ export default function Mandi() {
           <div className="flex items-center justify-between mb-3">
             <div>
               <h1 className="text-lg font-bold text-[#1C241B] font-['Manrope']">Mandi Prices</h1>
-              <p className="text-xs text-[#5C665A] font-['Manrope']">Live rates · AP & Telangana mandis</p>
+              <p className="text-xs text-[#5C665A] font-['Manrope']">Indicative reference rates · <a href="https://agmarknet.gov.in/" target="_blank" rel="noreferrer" className="text-[#15803D] underline font-semibold">Official Agmarknet</a></p>
             </div>
             {lastUpdated && (
               <div className="flex items-center gap-1.5 bg-[#F0FDF4] border border-[#BBF7D0] rounded-xl px-2.5 py-1">

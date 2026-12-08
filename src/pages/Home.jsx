@@ -4,6 +4,7 @@ import { CATEGORIES, DEFAULT_LISTINGS } from "../data/products.js";
 import { CROP_LIBRARY } from "../data/crops.js";
 import { getSavedLocation } from "../data/locations.js";
 import { PageWrap, LiftCard } from "../components/Motion.jsx";
+import { TaglineReveal } from "../components/Reveal.jsx";
 
 const HERO_IMG = "https://images.unsplash.com/photo-1500382017468-9049fed747ef?w=1200&h=450&fit=crop&q=80";
 
@@ -310,6 +311,8 @@ export default function Home({ dark, toggleTheme }) {
             {[
               { label: "Home Marketplace", path: "/", active: true },
               { label: "All Market Products", path: "/market" },
+              { label: "Farmer Messages", path: "/messages" },
+              { label: "Transport & Storage", path: "/transport" },
               { label: "Crop Research Library", path: "/research" },
               { label: "Weather & Wind", path: "/weather" },
               { label: "Mandi Prices", path: "/mandi" },
@@ -403,8 +406,8 @@ export default function Home({ dark, toggleTheme }) {
 
           {/* Campaign Hero Banner */}
           <div className="relative rounded-2xl overflow-hidden shadow-card" style={{ minHeight: 190 }}>
-            <img src={HERO_IMG} alt="Fresh agricultural harvest" className="absolute inset-0 w-full h-full object-cover" />
-            <div className="absolute inset-0 bg-gradient-to-r from-[#15803D]/90 via-[#15803D]/65 to-transparent" />
+            <img src={HERO_IMG} alt="Fresh agricultural harvest" decoding="async" className="absolute inset-0 w-full h-full object-cover" />
+            <div className="absolute inset-0 bg-[#15803D]/75" />
             <div className="relative p-6 md:p-8 max-w-lg text-white">
               <span className="inline-block bg-[#E9B94E] text-[#252B27] text-[10px] font-extrabold font-heading uppercase tracking-wider px-2.5 py-1 rounded-md mb-2">
                 Plan · Prepare · Grow · Trade Smarter
@@ -540,8 +543,34 @@ export default function Home({ dark, toggleTheme }) {
                   </div>
                 </section>
               )}
+
+              {/* Farmer Communication & Transport Quick Cards */}
+              <section className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                <button onClick={() => navigate("/messages")} className="bg-white dark:bg-[#212422] border border-[#DCE6DE] dark:border-[#2F3531] rounded-2xl p-4 text-left hover:border-[#15803D] transition-colors">
+                  <p className="caption-3 uppercase text-[#15803D] dark:text-[#E9B94E]">Farmer & Buyer Network</p>
+                  <h3 className="title-3 font-semibold mt-1">Direct Messages & Enquiries</h3>
+                  <p className="caption-5 text-[#636B66] dark:text-[#9CA3AF] mt-1">Message verified growers, request bulk quotes, and block spam.</p>
+                </button>
+                <button onClick={() => navigate("/transport")} className="bg-white dark:bg-[#212422] border border-[#DCE6DE] dark:border-[#2F3531] rounded-2xl p-4 text-left hover:border-[#15803D] transition-colors">
+                  <p className="caption-3 uppercase text-[#15803D] dark:text-[#E9B94E]">Supply & Logistics</p>
+                  <h3 className="title-3 font-semibold mt-1">Transport & Cold Storage</h3>
+                  <p className="caption-5 text-[#636B66] dark:text-[#9CA3AF] mt-1">Find pickup vehicles, refrigerated vans, and storage godowns.</p>
+                </button>
+              </section>
+
+              <TaglineReveal text="Built for Indian farmers to plan smarter, trade directly, and keep the full value of every harvest." />
             </>
           )}
+
+          {/* Brand Footer with Privacy & Terms */}
+          <footer className="border-t border-[#DCE6DE] dark:border-[#2F3531] pt-5 pb-4 flex flex-wrap items-center justify-between gap-3 caption-5 text-[#636B66] dark:text-[#9CA3AF]">
+            <span>Mana Farming · Grow Better, Trade Smarter</span>
+            <div className="flex gap-4">
+              <button onClick={() => notify("Your farm & profile data stays private on your device or authorized account.")} className="hover:underline">Privacy Policy</button>
+              <button onClick={() => notify("Mana Farming guides are for agricultural reference. Verify chemical labels with KVK.")} className="hover:underline">Terms of Use</button>
+              <button onClick={() => navigate("/messages")} className="hover:underline">Support</button>
+            </div>
+          </footer>
         </div>
       </div>
     </PageWrap>

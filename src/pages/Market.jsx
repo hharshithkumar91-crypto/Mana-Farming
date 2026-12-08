@@ -2,6 +2,7 @@ import React, { useEffect, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { PageWrap, LiftCard, PressButton } from "../components/Motion.jsx";
 import { CATEGORIES as ALL_CATS, DEFAULT_LISTINGS } from "../data/products.js";
+import { api } from "../api.js";
 
 const CATEGORIES = ALL_CATS.map((c) => c.id);
 const ORDER_STEPS = ["Confirmed", "Packed", "Shipped", "Out for Delivery", "Delivered"];
@@ -41,6 +42,35 @@ export default function Market({ dark, toggleTheme }) {
   const [orders, setOrders] = useState(() => {
     try { return JSON.parse(localStorage.getItem("mf_orders")) || []; } catch { return []; }
   });
+
+  useEffect(() => {
+    if (!api.isConfigured()) return;
+    let active = true;
+    api.getProducts({ page: 1, limit: 50 }).then(({ products = [] }) => {
+      if (!active || products.length === 0) return;
+      const mapped = products.map((p) => ({
+        id: p._id,
+        sellerId: p.seller?._id,
+        title: p.title,
+        seller: p.seller?.name || "Farmer",
+        location: p.location || p.seller?.district || "",
+        verified: Boolean(p.seller?.verified),
+        price: p.price,
+        unit: p.unit,
+        stock: p.stock,
+        category: p.category,
+        img: p.imageUrl || "/Mana-Farming/images/seeds.jpg",
+        minOrder: p.minOrder || 1,
+        description: p.description || "",
+        rating: 4.5,
+        reviewsCount: 0,
+        reviews: [],
+        delivery: "Contact seller for delivery details",
+      }));
+      setListings(mapped);
+    }).catch(() => {});
+    return () => { active = false; };
+  }, []);
 
   const [search, setSearch] = useState("");
   const [category, setCategory] = useState("All");
@@ -581,19 +611,40 @@ export default function Market({ dark, toggleTheme }) {
                 </div>
               </div>
 
-              <div className="flex gap-2.5">
+              <div className="space-y-2.5">
                 <button
-                  onClick={() => { addToCart(selectedProduct.id, detailQty); setSelectedProduct(null); }}
-                  className="flex-1 bg-[#E9F2EC] text-[#15803D] font-bold font-heading py-3 rounded-xl text-xs"
+                  onClick={async () => {
+                    if (selectedProduct.sellerId && api.isConfigured() && localStorage.getItem("mf_token")) {
+                      try {
+                        await api.startConversation(selectedProduct.sellerId, selectedProduct.id);
+                        setSelectedProduct(null);
+                        navigate("/messages");
+                        return;
+                      } catch (err) {
+                        notify(err.message || "Unable to start conversation");
+                      }
+                    }
+                    setSelectedProduct(null);
+                    navigate("/messages", { state: { farmerName: selectedProduct.seller, productTitle: selectedProduct.title } });
+                  }}
+                  className="w-full border border-[#15803D] text-[#15803D] font-bold font-heading py-2.5 rounded-xl text-xs"
                 >
-                  Add to Cart
+                  Contact Farmer / Enquiry
                 </button>
-                <button
-                  onClick={() => { addToCart(selectedProduct.id, detailQty); setSelectedProduct(null); setCartOpen(true); }}
-                  className="flex-1 bg-[#15803D] text-white font-bold font-heading py-3 rounded-xl text-xs"
-                >
-                  Buy Now · ₹{(detailQty * selectedProduct.price).toLocaleString("en-IN")}
-                </button>
+                <div className="flex gap-2.5">
+                  <button
+                    onClick={() => { addToCart(selectedProduct.id, detailQty); setSelectedProduct(null); }}
+                    className="flex-1 bg-[#E9F2EC] text-[#15803D] font-bold font-heading py-3 rounded-xl text-xs"
+                  >
+                    Add to Cart
+                  </button>
+                  <button
+                    onClick={() => { addToCart(selectedProduct.id, detailQty); setSelectedProduct(null); setCartOpen(true); }}
+                    className="flex-1 bg-[#15803D] text-white font-bold font-heading py-3 rounded-xl text-xs"
+                  >
+                    Buy Now · ₹{(detailQty * selectedProduct.price).toLocaleString("en-IN")}
+                  </button>
+                </div>
               </div>
 
               {/* Reviews */}

@@ -21,6 +21,15 @@ const NAV = [
     ),
   },
   {
+    label: "Chat",
+    path: "/messages",
+    icon: (a) => (
+      <svg className={`w-5 h-5 ${a ? "text-[#15803D] dark:text-[#E9B94E]" : "text-[#8C948E]"}`} fill={a ? "currentColor" : "none"} viewBox="0 0 24 24" stroke="currentColor">
+        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={a ? 0 : 1.7} d="M7.5 8.25h9m-9 3.75h5.25M21 12a8.25 8.25 0 01-8.25 8.25 8.2 8.2 0 01-3.75-.9L3 21l1.65-4.5A8.2 8.2 0 013.75 12 8.25 8.25 0 0112 3.75 8.25 8.25 0 0121 12z" />
+      </svg>
+    ),
+  },
+  {
     label: "Sell",
     path: "/sell",
     center: true,
@@ -53,7 +62,7 @@ const NAV = [
 export default function BottomNav() {
   return (
     <nav aria-label="Main navigation" className="md:hidden fixed bottom-0 left-0 right-0 z-50 bg-white/95 dark:bg-[#212422]/95 backdrop-blur-md border-t border-[#DCE6DE] dark:border-[#2F3531] shadow-nav">
-      <ul className="max-w-md mx-auto flex items-end justify-around px-2 h-16">
+      <ul className="max-w-md mx-auto flex items-end justify-around px-1 h-16">
         {NAV.map((item) => (
           <li key={item.path} className="flex-1 flex justify-center">
             {item.center ? (
@@ -62,7 +71,7 @@ export default function BottomNav() {
                 aria-label="Sell"
                 className="relative -top-2.5 flex flex-col items-center group"
               >
-                <span className="w-11 h-11 bg-[#15803D] rounded-2xl flex items-center justify-center shadow-lg group-active:scale-95 transition-transform ring-4 ring-[#F6FAF6] dark:ring-[#181818]">
+                <span className="w-11 h-11 bg-[#15803D] rounded-2xl flex items-center justify-center shadow-lg group-active:scale-95 transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ring-4 ring-[#F6FAF6] dark:ring-[#181818]">
                   {item.icon(false)}
                 </span>
                 <span className="text-[9px] font-bold text-[#15803D] dark:text-[#E9B94E] font-body mt-0.5">Sell</span>
@@ -72,7 +81,7 @@ export default function BottomNav() {
                 to={item.path}
                 end={item.path === "/"}
                 className={({ isActive }) =>
-                  `flex flex-col items-center justify-center min-h-[48px] transition-all ${isActive ? "text-[#15803D] dark:text-[#E9B94E]" : "text-[#8C948E]"}`
+                  `flex flex-col items-center justify-center min-h-[48px] transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${isActive ? "text-[#15803D] dark:text-[#E9B94E]" : "text-[#8C948E]"}`
                 }
               >
                 {({ isActive }) => (

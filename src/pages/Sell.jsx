@@ -1,7 +1,8 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { PageWrap } from "../components/Motion.jsx";
 import { DEFAULT_LISTINGS } from "../data/products.js";
+import { api } from "../api.js";
 
 const PRESET_PRODUCT_IMGS = [
   { label: "Tomatoes", url: "https://images.unsplash.com/photo-1592924357228-91a4daadcfea?w=500&h=400&fit=crop&q=80" },
@@ -25,6 +26,21 @@ export default function Sell() {
     try { return JSON.parse(localStorage.getItem("mf_orders")) || []; } catch { return []; }
   });
 
+  useEffect(() => {
+    if (!api.isConfigured() || !localStorage.getItem("mf_token")) return;
+    let active = true;
+    api.getMyProducts().then(({ products = [] }) => {
+      if (!active) return;
+      const mapped = products.map((p) => ({
+        id: p._id, title: p.title, seller: "My Farm", location: p.location,
+        price: p.price, unit: p.unit, stock: p.stock, category: p.category,
+        img: p.imageUrl, description: p.description, minOrder: p.minOrder,
+      }));
+      setListings(mapped);
+    }).catch(() => {});
+    return () => { active = false; };
+  }, []);
+
   const [form, setForm] = useState({
     title: "",
     price: "",
@@ -44,14 +60,43 @@ export default function Sell() {
 
   const totalRevenue = orders.reduce((s, o) => s + (o.total || 0), 0);
 
-  const handlePublish = () => {
+  const handlePublish = async () => {
     if (!form.title.trim() || !form.price) return notify("Enter product name and price");
+
+    if (api.isConfigured() && localStorage.getItem("mf_token")) {
+      try {
+        const { product } = await api.createProduct({
+          title: form.title.trim(),
+          description: form.description.trim(),
+          category: form.category,
+          price: Number(form.price),
+          unit: form.unit,
+          stock: Number(form.stock),
+          minOrder: Number(form.minOrder),
+          imageUrl: form.img,
+          location: form.location.trim(),
+        });
+        const newListing = {
+          id: product._id, title: product.title, seller: "My Farm", location: product.location,
+          price: product.price, unit: product.unit, stock: product.stock, category: product.category,
+          img: product.imageUrl, minOrder: product.minOrder, description: product.description, reviews: [], rating: 0, reviewsCount: 0,
+        };
+        const next = [newListing, ...listings];
+        setListings(next);
+        setForm({ ...form, title: "", price: "", mrp: "", description: "" });
+        setTab("inventory");
+        return notify("Product published to live Mana Market.");
+      } catch (err) {
+        return notify(err.message || "Unable to publish product");
+      }
+    }
+
     const newListing = {
       id: Date.now(),
       title: form.title.trim(),
       seller: form.seller.trim() || "My Farm Store",
       location: form.location.trim() || "AP/TS",
-      verified: true,
+      verified: false,
       price: parseFloat(form.price),
       mrp: parseFloat(form.mrp) || Math.round(parseFloat(form.price) * 1.2),
       unit: form.unit,
@@ -62,7 +107,7 @@ export default function Sell() {
       reviewsCount: 1,
       delivery: "In 1–2 days",
       img: form.img,
-      description: form.description.trim() || "Fresh farm produce directly from verified farmer.",
+      description: form.description.trim() || "Fresh farm produce listed in preview mode.",
       reviews: [],
     };
     const next = [newListing, ...listings];
@@ -70,16 +115,25 @@ export default function Sell() {
     localStorage.setItem("mf_listings", JSON.stringify(next));
     setForm({ ...form, title: "", price: "", mrp: "", description: "" });
     setTab("inventory");
-    notify("Product published to Mana Market!");
+    notify("Saved locally in preview mode.");
   };
 
-  const updateStock = (id, delta) => {
-    const next = listings.map((l) => (l.id === id ? { ...l, stock: Math.max(0, (l.stock || 0) + delta) } : l));
+  const updateStock = async (id, delta) => {
+    const item = listings.find((l) => l.id === id);
+    if (!item) return;
+    const stock = Math.max(0, (item.stock || 0) + delta);
+    if (typeof id === "string" && api.isConfigured()) {
+      try { await api.updateProduct(id, { stock }); } catch (err) { return notify(err.message); }
+    }
+    const next = listings.map((l) => (l.id === id ? { ...l, stock } : l));
     setListings(next);
     localStorage.setItem("mf_listings", JSON.stringify(next));
   };
 
-  const deleteListing = (id) => {
+  const deleteListing = async (id) => {
+    if (typeof id === "string" && api.isConfigured()) {
+      try { await api.deleteProduct(id); } catch (err) { return notify(err.message); }
+    }
     const next = listings.filter((l) => l.id !== id);
     setListings(next);
     localStorage.setItem("mf_listings", JSON.stringify(next));

@@ -1,54 +1,46 @@
-// Mana Farming — API client
-// All backend calls go through this file.
-// Set VITE_API_URL in your .env to point to your deployed backend.
-
-const BASE_URL = import.meta.env.VITE_API_URL || '';
+// Mana Farming API client. Production requests fail clearly if the backend URL is missing.
+const BASE_URL = (import.meta.env.VITE_API_URL || '').replace(/\/$/, '');
 
 async function request(path, options = {}) {
+  if (!BASE_URL) {
+    throw new Error('Mana Farming backend is not configured. Set VITE_API_URL to your deployed API URL.');
+  }
   const token = localStorage.getItem('mf_token');
   const headers = {
-    'Content-Type': 'application/json',
+    ...(options.body instanceof FormData ? {} : { 'Content-Type': 'application/json' }),
     ...(token ? { Authorization: `Bearer ${token}` } : {}),
     ...(options.headers || {}),
   };
-  const res = await fetch(`${BASE_URL}${path}`, { ...options, headers });
-  const data = await res.json();
-  if (!res.ok) throw new Error(data.error || 'Request failed');
+  const response = await fetch(`${BASE_URL}${path}`, { ...options, headers });
+  const contentType = response.headers.get('content-type') || '';
+  const data = contentType.includes('application/json') ? await response.json() : { error: await response.text() };
+  if (!response.ok) throw new Error(data.error || `Request failed (${response.status})`);
   return data;
 }
 
 export const api = {
-  // Auth
+  isConfigured: () => Boolean(BASE_URL),
   register: (body) => request('/v1/auth/register', { method: 'POST', body: JSON.stringify(body) }),
-  login:    (body) => request('/v1/auth/login',    { method: 'POST', body: JSON.stringify(body) }),
-  me:       ()     => request('/v1/auth/me'),
-
-  // Prices
+  login: (body) => request('/v1/auth/login', { method: 'POST', body: JSON.stringify(body) }),
+  me: () => request('/v1/auth/me'),
   getPrices: () => request('/v1/prices'),
-
-  // Advisor
-  getAdvice: (soil, season, district) =>
-    request(`/v1/advisor?soil=${encodeURIComponent(soil)}&season=${encodeURIComponent(season)}&district=${encodeURIComponent(district)}`),
-
-  // Scan (multipart)
+  getAdvice: (soil, season, district) => request(`/v1/advisor?soil=${encodeURIComponent(soil)}&season=${encodeURIComponent(season)}&district=${encodeURIComponent(district)}`),
   scanLeaf: (file) => {
     const form = new FormData();
     form.append('leaf', file);
-    const token = localStorage.getItem('mf_token');
-    return fetch(`${BASE_URL}/v1/scan`, {
-      method: 'POST',
-      headers: token ? { Authorization: `Bearer ${token}` } : {},
-      body: form,
-    }).then((r) => r.json());
+    return request('/v1/scan', { method: 'POST', body: form });
   },
-
-  // Schemes
   getSchemes: () => request('/v1/schemes'),
-
-  // Marketplace
-  getProducts: () => request('/v1/products'),
-
-  // Orders
+  getProducts: (params = {}) => request(`/v1/products?${new URLSearchParams(params)}`),
+  getMyProducts: () => request('/v1/products/mine'),
+  createProduct: (body) => request('/v1/products', { method: 'POST', body: JSON.stringify(body) }),
+  updateProduct: (id, body) => request(`/v1/products/${encodeURIComponent(id)}`, { method: 'PATCH', body: JSON.stringify(body) }),
+  deleteProduct: (id) => request(`/v1/products/${encodeURIComponent(id)}`, { method: 'DELETE' }),
   placeOrder: (body) => request('/v1/orders', { method: 'POST', body: JSON.stringify(body) }),
-  getOrders:  ()     => request('/v1/orders'),
+  getOrders: () => request('/v1/orders'),
+  getConversations: () => request('/v1/messages/conversations'),
+  startConversation: (recipientId, productId) => request('/v1/messages/conversations', { method: 'POST', body: JSON.stringify({ recipientId, productId }) }),
+  getMessages: (conversationId) => request(`/v1/messages/conversations/${encodeURIComponent(conversationId)}/messages`),
+  sendMessage: (conversationId, body) => request(`/v1/messages/conversations/${encodeURIComponent(conversationId)}/messages`, { method: 'POST', body: JSON.stringify({ body }) }),
+  blockConversation: (conversationId) => request(`/v1/messages/conversations/${encodeURIComponent(conversationId)}/block`, { method: 'POST', body: '{}' }),
 };

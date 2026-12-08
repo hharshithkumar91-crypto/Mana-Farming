@@ -82,7 +82,18 @@ describe("Repository configuration & security hygiene", () => {
 
     expect(authCtrl).toContain("ALLOWED_SIGNUP_ROLES");
     expect(authCtrl).not.toContain("['farmer', 'buyer', 'seller', 'admin']");
-    expect(ordersRoute).toContain("catalogItem.price * qty");
-    expect(ordersRoute).not.toContain("i.price * i.qty");
+    expect(ordersRoute).toContain("Product.findOneAndUpdate");
+    expect(ordersRoute).toContain("product.price * qty");
+  });
+
+  it("includes Messages and Transport pages wired in App.jsx and API client", () => {
+    const srcRoot = path.resolve(__dirname, "..");
+    const appJsx = fs.readFileSync(path.join(srcRoot, "App.jsx"), "utf8");
+    const apiJs = fs.readFileSync(path.join(srcRoot, "api.js"), "utf8");
+    expect(appJsx).toContain("/messages");
+    expect(appJsx).toContain("/transport");
+    expect(apiJs).toContain("getConversations");
+    expect(apiJs).toContain("sendMessage");
+    expect(apiJs).toContain("createProduct");
   });
 });
