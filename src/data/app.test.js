@@ -1,7 +1,7 @@
 import { describe, it, expect } from "vitest";
 import fs from "fs";
 import path from "path";
-import { CATEGORIES, DEFAULT_LISTINGS } from "./products.js";
+import { CATEGORIES, DEFAULT_LISTINGS, mergeCatalogListings } from "./products.js";
 import { CROP_LIBRARY, RESEARCH_CATEGORIES } from "./crops.js";
 import { INDIA_LOCATIONS } from "./locations.js";
 
@@ -16,7 +16,19 @@ describe("Marketplace catalog integrity", () => {
       expect(item.unit).toBeTruthy();
       expect(item.img).toMatch(/^(https:\/\/|\/Mana-Farming\/)/);
     }
-    expect(DEFAULT_LISTINGS.length).toBeGreaterThanOrEqual(25);
+    expect(DEFAULT_LISTINGS.length).toBeGreaterThanOrEqual(100);
+  });
+
+  it("merges cached listings cleanly with expanded catalog and preserves custom seller items", () => {
+    const oldSaved = [
+      { id: 1, stock: 42 },
+      { id: 9999, title: "Custom Farm Honey", seller: "Local Apiaries", price: 320, unit: "kg", stock: 12, category: "Organic", img: "/Mana-Farming/images/seeds.jpg" },
+    ];
+    const merged = mergeCatalogListings(oldSaved);
+    expect(merged.length).toBe(DEFAULT_LISTINGS.length + 1);
+    expect(merged.find((i) => i.id === 1)?.stock).toBe(42);
+    expect(merged.some((i) => i.id === 105)).toBe(true);
+    expect(merged.some((i) => i.id === 9999)).toBe(true);
   });
 
   it("maps every product to a defined category and separates offers from popular", () => {

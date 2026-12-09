@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { PageWrap, LiftCard, PressButton } from "../components/Motion.jsx";
-import { CATEGORIES as ALL_CATS, DEFAULT_LISTINGS } from "../data/products.js";
+import { CATEGORIES as ALL_CATS, DEFAULT_LISTINGS, mergeCatalogListings } from "../data/products.js";
 import { api } from "../api.js";
 
 const CATEGORIES = ALL_CATS.map((c) => c.id);
@@ -26,11 +26,7 @@ export default function Market({ dark, toggleTheme }) {
   const [listings, setListings] = useState(() => {
     try {
       const saved = JSON.parse(localStorage.getItem("mf_listings"));
-      if (saved && saved.length > 0) {
-        const map = new Map(DEFAULT_LISTINGS.map((d) => [d.id, d]));
-        return saved.map((item) => (map.has(item.id) ? { ...map.get(item.id), stock: item.stock, reviews: item.reviews || map.get(item.id).reviews } : item));
-      }
-      return DEFAULT_LISTINGS;
+      return mergeCatalogListings(saved);
     } catch { return DEFAULT_LISTINGS; }
   });
   const [cart, setCart] = useState(() => {
@@ -46,7 +42,7 @@ export default function Market({ dark, toggleTheme }) {
   useEffect(() => {
     if (!api.isConfigured()) return;
     let active = true;
-    api.getProducts({ page: 1, limit: 50 }).then(({ products = [] }) => {
+    api.getProducts({ page: 1, limit: 120 }).then(({ products = [] }) => {
       if (!active || products.length === 0) return;
       const mapped = products.map((p) => ({
         id: p._id,
@@ -80,6 +76,11 @@ export default function Market({ dark, toggleTheme }) {
   const [detailQty, setDetailQty] = useState(1);
   const [compareIds, setCompareIds] = useState([]);
   const [compareOpen, setCompareOpen] = useState(false);
+  const [visibleCount, setVisibleCount] = useState(24);
+
+  useEffect(() => {
+    setVisibleCount(24);
+  }, [search, category, quickFilter, sortBy, tab]);
 
   useEffect(() => {
     if (locationState?.productId) {
@@ -406,8 +407,9 @@ export default function Market({ dark, toggleTheme }) {
                 <p className="text-xs text-[#6B7280] font-body mt-1">Try a different search or category</p>
               </div>
             ) : (
-              <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3 md:gap-4">
-                {filtered.map((item) => {
+              <>
+                <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3 md:gap-4">
+                  {filtered.slice(0, visibleCount).map((item) => {
                   const isWished = wishlist.includes(item.id);
                   return (
                     <LiftCard key={item.id} className="bg-white border border-[#E8E2D6] rounded-2xl overflow-hidden flex flex-col">
@@ -479,7 +481,30 @@ export default function Market({ dark, toggleTheme }) {
                     </LiftCard>
                   );
                 })}
-              </div>
+                </div>
+                <div className="flex flex-col sm:flex-row items-center justify-between gap-2 bg-white dark:bg-[#212422] border border-[#E8E2D6] dark:border-[#2F3531] rounded-2xl px-4 py-3 mt-3">
+                  <p className="text-xs text-[#6B7280] dark:text-[#9CA3AF] font-body">
+                    Showing <strong className="text-[#1A1A1A] dark:text-white">{Math.min(visibleCount, filtered.length)}</strong> of{" "}
+                    <strong className="text-[#1A1A1A] dark:text-white">{filtered.length}</strong> products
+                  </p>
+                  {visibleCount < filtered.length && (
+                    <div className="flex items-center gap-2">
+                      <button
+                        onClick={() => setVisibleCount((c) => Math.min(filtered.length, c + 24))}
+                        className="bg-[#15803D] text-white text-xs font-bold font-heading px-4 py-2 rounded-xl hover:bg-[#166534] transition-colors"
+                      >
+                        Load More (+{Math.min(24, filtered.length - visibleCount)})
+                      </button>
+                      <button
+                        onClick={() => setVisibleCount(filtered.length)}
+                        className="bg-[#F6FAF6] dark:bg-[#181818] text-[#15803D] dark:text-[#86EFAC] border border-[#DCE6DE] dark:border-[#2F3531] text-xs font-bold font-heading px-3 py-2 rounded-xl"
+                      >
+                        Show All ({filtered.length})
+                      </button>
+                    </div>
+                  )}
+                </div>
+              </>
             )}
           </div>
         )}

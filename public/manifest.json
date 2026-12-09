@@ -1,11 +1,12 @@
 {
-  "short_name": "Smart Crop AI",
-  "name": "Smart Crop Advisor AI — Farm Smarter, Earn Better",
+  "short_name": "Mana Farming",
+  "name": "Mana Farming — Grow Better. Trade Smarter.",
   "icons": [
     {
-      "src": "favicon.ico",
-      "sizes": "64x64 32x32 24x24 16x16",
-      "type": "image/x-icon"
+      "src": "plant.svg",
+      "type": "image/svg+xml",
+      "sizes": "any",
+      "purpose": "any maskable"
     },
     {
       "src": "logo192.png",
@@ -20,8 +21,6 @@
   ],
   "start_url": ".",
   "display": "standalone",
-  "theme_color": "#166534",
-  "background_color": "#F4F6FA",
-  "categories": ["agriculture", "shopping", "business"],
-  "description": "India's AI-powered agriculture platform. Live mandi prices, crop advisory, P2P farm marketplace, disease scanner, and government schemes — built for Indian farmers."
+  "theme_color": "#15803D",
+  "background_color": "#F6FAF6"
 }

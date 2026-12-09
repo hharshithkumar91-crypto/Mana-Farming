@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
-import { CATEGORIES, DEFAULT_LISTINGS } from "../data/products.js";
+import { CATEGORIES, DEFAULT_LISTINGS, mergeCatalogListings } from "../data/products.js";
 import { CROP_LIBRARY } from "../data/crops.js";
 import { getSavedLocation } from "../data/locations.js";
 import { PageWrap, LiftCard } from "../components/Motion.jsx";
@@ -82,12 +82,7 @@ export default function Home({ dark, toggleTheme }) {
   const [listings] = useState(() => {
     try {
       const saved = JSON.parse(localStorage.getItem("mf_listings"));
-      if (saved && saved.length > 0) {
-        // Sync updated catalog images & sections for built-in items while preserving seller stock & custom listings
-        const map = new Map(DEFAULT_LISTINGS.map((d) => [d.id, d]));
-        return saved.map((item) => (map.has(item.id) ? { ...map.get(item.id), stock: item.stock, reviews: item.reviews || map.get(item.id).reviews } : item));
-      }
-      return DEFAULT_LISTINGS;
+      return mergeCatalogListings(saved);
     } catch { return DEFAULT_LISTINGS; }
   });
   const [cart, setCart] = useState(() => {
