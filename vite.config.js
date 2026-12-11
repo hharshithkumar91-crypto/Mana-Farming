@@ -4,7 +4,7 @@ import tailwindcss from 'tailwindcss';
 import autoprefixer from 'autoprefixer';
 
 export default defineConfig({
-  base: '/Mana-Farming/',
+  base: process.env.VITE_BASE_PATH || '/Mana-Farming/',
   css: {
     postcss: {
       plugins: [tailwindcss(), autoprefixer()],
