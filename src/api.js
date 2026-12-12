@@ -23,6 +23,7 @@ export const api = {
   register: (body) => request('/v1/auth/register', { method: 'POST', body: JSON.stringify(body) }),
   login: (body) => request('/v1/auth/login', { method: 'POST', body: JSON.stringify(body) }),
   me: () => request('/v1/auth/me'),
+  updateMe: (body) => request('/v1/auth/me', { method: 'PATCH', body: JSON.stringify(body) }),
   getPrices: () => request('/v1/prices'),
   getAdvice: (soil, season, district) => request(`/v1/advisor?soil=${encodeURIComponent(soil)}&season=${encodeURIComponent(season)}&district=${encodeURIComponent(district)}`),
   scanLeaf: (file) => {
@@ -43,4 +44,18 @@ export const api = {
   getMessages: (conversationId) => request(`/v1/messages/conversations/${encodeURIComponent(conversationId)}/messages`),
   sendMessage: (conversationId, body) => request(`/v1/messages/conversations/${encodeURIComponent(conversationId)}/messages`, { method: 'POST', body: JSON.stringify({ body }) }),
   blockConversation: (conversationId) => request(`/v1/messages/conversations/${encodeURIComponent(conversationId)}/block`, { method: 'POST', body: '{}' }),
+
+  // Farms
+  getFarms: () => request('/v1/farms/my'),
+  createFarm: (body) => request('/v1/farms', { method: 'POST', body: JSON.stringify(body) }),
+  updateFarm: (id, body) => request(`/v1/farms/${encodeURIComponent(id)}`, { method: 'PATCH', body: JSON.stringify(body) }),
+  deleteFarm: (id) => request(`/v1/farms/${encodeURIComponent(id)}`, { method: 'DELETE' }),
+
+  // Harvest Planner
+  getHarvests: () => request('/v1/harvests/my'),
+  createHarvest: (body) => request('/v1/harvests', { method: 'POST', body: JSON.stringify(body) }),
+  updateHarvest: (id, body) => request(`/v1/harvests/${encodeURIComponent(id)}`, { method: 'PATCH', body: JSON.stringify(body) }),
+
+  // True Profit Finder
+  compareProfit: (body) => request('/v1/market/compare', { method: 'POST', body: JSON.stringify(body) }),
 };
