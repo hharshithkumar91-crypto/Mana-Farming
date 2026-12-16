@@ -3,18 +3,20 @@ import { useLocation, useNavigate } from "react-router-dom";
 import { PageWrap, LiftCard, PressButton } from "../components/Motion.jsx";
 import { CATEGORIES as ALL_CATS, DEFAULT_LISTINGS, mergeCatalogListings } from "../data/products.js";
 import { api } from "../api.js";
+import { getProductImageFallback } from "../utils/productImages.js";
 
 const CATEGORIES = ALL_CATS.map((c) => c.id);
 const ORDER_STEPS = ["Confirmed", "Packed", "Shipped", "Out for Delivery", "Delivered"];
 
 function Stars({ rating, count }) {
+  if (typeof rating !== "number" || !Number.isFinite(rating) || !count) {
+    return <span className="text-[10px] text-[#7A827D]">No reviews yet</span>;
+  }
   return (
     <div className="flex items-center gap-1">
-      <svg className="w-3.5 h-3.5 text-[#B7791F]" fill="currentColor" viewBox="0 0 20 20">
-        <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z" />
-      </svg>
-      <span className="text-[11px] font-bold text-[#1A1A1A] font-heading">{Number(rating || 4.5).toFixed(1)}</span>
-      {count !== undefined && <span className="text-[10px] text-[#6B7280] font-body">({count})</span>}
+      <span className="text-[#B7791F]" aria-hidden="true">★</span>
+      <span className="text-[11px] font-bold text-[#1A1A1A] font-heading">{rating.toFixed(1)}</span>
+      <span className="text-[10px] text-[#6B7280] font-body">({count} reviews)</span>
     </div>
   );
 }
@@ -58,8 +60,9 @@ export default function Market({ dark, toggleTheme }) {
         img: p.imageUrl || "/Mana-Farming/images/seeds.jpg",
         minOrder: p.minOrder || 1,
         description: p.description || "",
-        rating: 4.5,
-        reviewsCount: 0,
+        rating: typeof p.rating === "number" ? p.rating : null,
+        reviewsCount: Number(p.reviewsCount || 0),
+        sampleListing: false,
         reviews: [],
         delivery: "Contact seller for delivery details",
       }));
@@ -96,7 +99,7 @@ export default function Market({ dark, toggleTheme }) {
   const [coupon, setCoupon] = useState("");
   const [appliedCoupon, setAppliedCoupon] = useState(null);
   const [payment, setPayment] = useState("upi");
-  const [address, setAddress] = useState({ name: "Raju Reddy", phone: "9876543210", line: "Plot 12, Main Road", district: "Guntur, AP", pincode: "522001" });
+  const [address, setAddress] = useState({ name: "", phone: "", line: "", district: "", pincode: "" });
 
   const [invoiceOrder, setInvoiceOrder] = useState(null);
   const [reviewTarget, setReviewTarget] = useState(null); // { orderId, item }
@@ -138,7 +141,7 @@ export default function Market({ dark, toggleTheme }) {
   };
 
   const cartEntries = Object.entries(cart)
-    .map(([id, qty]) => ({ item: listings.find((l) => l.id === Number(id)), qty }))
+    .map(([id, qty]) => ({ item: listings.find((l) => String(l.id) === id), qty }))
     .filter((e) => e.item && e.qty > 0);
 
   const totalItems = cartEntries.reduce((s, e) => s + e.qty, 0);
@@ -158,8 +161,8 @@ export default function Market({ dark, toggleTheme }) {
 
   const handleCheckout = () => {
     if (!cartEntries.length) return;
-    if (!address.name.trim() || !address.pincode.trim()) {
-      return notify("Please enter delivery name and pincode");
+    if (!address.name.trim() || !/^\d{6}$/.test(address.pincode.trim())) {
+      return notify("Enter a name and valid 6-digit pincode for this preview.");
     }
     const orderItems = cartEntries.map(({ item, qty }) => ({
       id: item.id,
@@ -182,23 +185,19 @@ export default function Market({ dark, toggleTheme }) {
       address,
       date: new Date().toLocaleDateString("en-IN"),
       statusIndex: 0,
-      status: ORDER_STEPS[0],
+      status: "Preview only · not sent to seller",
+      demoOrder: true,
       returnRequested: false,
     };
 
-    // Reserve/deduct stock automatically
-    const updatedListings = listings.map((l) => {
-      const ordered = cart[l.id] || 0;
-      return ordered ? { ...l, stock: Math.max(0, l.stock - ordered) } : l;
-    });
-
-    saveListings(updatedListings);
+    // This is a local preview only. No backend confirms orders or payments.
+    // Do not reserve stock or imply that the seller received this request.
     saveOrders([newOrder, ...orders]);
     saveCart({});
     setAppliedCoupon(null);
     setCartOpen(false);
     setTab("orders");
-    notify(`Order ${newOrder.id} confirmed! Stock reserved.`);
+    notify("Demo order saved on this device only. No seller or payment provider was contacted.");
   };
 
   const advanceOrderStatus = (orderId) => {
@@ -219,6 +218,11 @@ export default function Market({ dark, toggleTheme }) {
   const submitReview = () => {
     if (!reviewTarget) return;
     const { item } = reviewTarget;
+    if (item.sampleListing || orders.find((order) => order.id === reviewTarget.orderId)?.demoOrder) {
+      notify("Reviews are available after a real, completed purchase.");
+      setReviewTarget(null);
+      return;
+    }
     const updatedListings = listings.map((l) => {
       if (l.id !== item.id) return l;
       const prevCount = l.reviewsCount || 0;
@@ -274,7 +278,7 @@ export default function Market({ dark, toggleTheme }) {
               </button>
               <div>
                 <h1 className="text-lg font-extrabold text-[#15803D] dark:text-[#74C69D] font-heading">Mana Market</h1>
-                <p className="text-[11px] text-[#6B7280] dark:text-[#9CA3AF] font-body">Verified agricultural marketplace</p>
+                <p className="text-[11px] text-[#6B7280] dark:text-[#9CA3AF] font-body">Farmer listings and sample catalogue</p>
               </div>
             </div>
             <div className="flex items-center gap-2">
@@ -330,6 +334,11 @@ export default function Market({ dark, toggleTheme }) {
       <div className="max-w-7xl mx-auto px-4 md:px-6 pt-4">
         {(tab === "shop" || tab === "wishlist") && (
           <div className="space-y-3">
+            {!api.isConfigured() && (
+              <div className="rounded-xl border border-[#F0D9A4] bg-[#FFF9E9] px-3 py-2.5 text-xs text-[#72551B]">
+                <strong>Catalogue preview:</strong> Example products, prices and quantities are for browsing only. They are not confirmed seller offers. Ask for a current product photo, harvest date, grade and final price before buying.
+              </div>
+            )}
             {/* Search & Sort */}
             <div className="flex gap-2">
               <div className="relative flex-1">
@@ -414,12 +423,12 @@ export default function Market({ dark, toggleTheme }) {
                   return (
                     <LiftCard key={item.id} className="bg-white border border-[#E8E2D6] rounded-2xl overflow-hidden flex flex-col">
                       <div className="relative cursor-pointer" onClick={() => { setSelectedProduct(item); setDetailQty(item.minOrder || 1); }}>
-                        <img src={item.img} alt={item.title} className="w-full h-32 object-cover" loading="lazy" />
-                        {item.verified && (
-                          <span className="absolute top-2 left-2 bg-[#15803D]/90 text-white text-[9px] font-bold font-heading px-2 py-0.5 rounded-md">
-                            ✓ Verified
-                          </span>
-                        )}
+                        <img src={item.img} alt={item.title} onError={(event) => { event.currentTarget.onerror = null; event.currentTarget.src = getProductImageFallback(item.category); }} className="w-full h-36 sm:h-40 object-cover" loading="lazy" />
+                        {item.verified ? (
+                          <span className="absolute top-2 left-2 bg-[#15803D]/90 text-white text-[9px] font-bold font-heading px-2 py-0.5 rounded-md">✓ Seller verified</span>
+                        ) : item.sampleListing ? (
+                          <span className="absolute top-2 left-2 bg-[#FFF9E9]/95 text-[#72551B] text-[9px] font-bold px-2 py-0.5 rounded-md">Example listing</span>
+                        ) : null}
                         <button
                           onClick={(e) => { e.stopPropagation(); toggleWishlist(item.id); }}
                           aria-label="Wishlist"
@@ -439,20 +448,20 @@ export default function Market({ dark, toggleTheme }) {
                           {item.title}
                         </h3>
                         <p className="text-[10px] text-[#6B7280] font-body mt-0.5 truncate">
-                          {item.seller} · {item.location || "AP/TS"}
+                          {item.sampleListing ? "Sample seller · Example location" : item.seller + " · " + (item.location || "Location not supplied")}
                         </p>
                         <div className="mt-1">
                           <Stars rating={item.rating} count={item.reviewsCount} />
                         </div>
                         <p className="text-[10px] text-[#16A34A] font-medium font-body mt-1">
-                          {item.stock > 0 ? `${item.stock} ${item.unit} in stock` : "Out of stock"}
+                          {item.sampleListing ? "Example quantity: " + item.stock + " " + item.unit : item.stock > 0 ? item.stock + " " + item.unit + " listed" : "Out of stock"}
                         </p>
 
                         <div className="flex items-center justify-between gap-1 mt-auto pt-2">
                           <div>
                             <span className="text-sm font-extrabold text-[#1A1A1A] font-heading">₹{item.price}</span>
                             <span className="text-[10px] text-[#6B7280] font-body">/{item.unit}</span>
-                            {item.mrp > item.price && (
+                            {!item.sampleListing && item.mrp > item.price && (
                               <span className="text-[10px] text-[#9CA3AF] line-through ml-1">₹{item.mrp}</span>
                             )}
                           </div>
@@ -533,8 +542,10 @@ export default function Market({ dark, toggleTheme }) {
                     </span>
                   </div>
 
-                  {/* 5-step Order Tracker */}
-                  {!order.returnRequested && (
+                  {/* Only server-confirmed orders should show fulfilment progress. */}
+                  {order.demoOrder ? (
+                    <p className="rounded-lg bg-[#FFF9E9] border border-[#F0D9A4] px-3 py-2 text-[11px] text-[#72551B]">Saved on this device as a preview. The seller has not received this order.</p>
+                  ) : !order.returnRequested && (
                     <div className="pt-1">
                       <div className="flex items-center justify-between text-[9px] font-semibold font-body text-[#6B7280] mb-1">
                         {ORDER_STEPS.map((st, idx) => (
@@ -557,7 +568,7 @@ export default function Market({ dark, toggleTheme }) {
                     {order.items.map((it, idx) => (
                       <div key={idx} className="flex items-center justify-between text-xs font-body">
                         <div className="flex items-center gap-2 min-w-0">
-                          {it.img && <img src={it.img} alt={it.title} className="w-9 h-9 rounded-lg object-cover" />}
+                          {it.img && <img src={it.img} alt={it.title} onError={(event) => { event.currentTarget.onerror = null; event.currentTarget.src = getProductImageFallback("Vegetables"); }} className="w-9 h-9 rounded-lg object-cover" />}
                           <div className="truncate">
                             <p className="font-semibold text-[#1A1A1A] truncate">{it.title}</p>
                             <p className="text-[10px] text-[#6B7280]">{it.qty} {it.unit} × ₹{it.price}</p>
@@ -590,7 +601,7 @@ export default function Market({ dark, toggleTheme }) {
                       >
                         Invoice
                       </button>
-                      {(order.statusIndex || 0) < ORDER_STEPS.length - 1 && !order.returnRequested && (
+                      {!order.demoOrder && (order.statusIndex || 0) < ORDER_STEPS.length - 1 && !order.returnRequested && (
                         <button
                           onClick={() => advanceOrderStatus(order.id)}
                           className="text-[10px] font-bold text-white bg-[#16A34A] px-2.5 py-1.5 rounded-lg"
@@ -598,7 +609,7 @@ export default function Market({ dark, toggleTheme }) {
                           Update Status
                         </button>
                       )}
-                      {order.status === "Delivered" && !order.returnRequested && (
+                      {!order.demoOrder && order.status === "Delivered" && !order.returnRequested && (
                         <button
                           onClick={() => requestReturn(order.id)}
                           className="text-[10px] font-semibold text-red-600 bg-red-50 px-2.5 py-1.5 rounded-lg"
@@ -621,7 +632,7 @@ export default function Market({ dark, toggleTheme }) {
           <div className="absolute inset-0 bg-black/50 backdrop-blur-sm" onClick={() => setSelectedProduct(null)} />
           <div className="relative bg-white rounded-t-3xl sm:rounded-3xl max-w-md w-full max-h-[88vh] overflow-y-auto">
             <div className="relative">
-              <img src={selectedProduct.img} alt={selectedProduct.title} className="w-full h-56 object-cover" />
+              <img src={selectedProduct.img} alt={selectedProduct.title} onError={(event) => { event.currentTarget.onerror = null; event.currentTarget.src = getProductImageFallback(selectedProduct.category); }} className="w-full h-56 object-cover" />
               <button
                 onClick={() => setSelectedProduct(null)}
                 className="absolute top-3 right-3 w-8 h-8 bg-white/90 rounded-full flex items-center justify-center text-[#1A1A1A] font-bold shadow"
@@ -639,7 +650,7 @@ export default function Market({ dark, toggleTheme }) {
                 </div>
                 <h2 className="text-lg font-extrabold text-[#1A1A1A] font-heading mt-2">{selectedProduct.title}</h2>
                 <p className="text-xs text-[#6B7280] font-body mt-0.5">
-                  Sold by <strong className="text-[#1A1A1A]">{selectedProduct.seller}</strong> ({selectedProduct.location || "AP/TS"})
+                  {selectedProduct.sampleListing ? "Example seller · " + (selectedProduct.location || "India") : <>Sold by <strong className="text-[#1A1A1A]">{selectedProduct.seller}</strong> ({selectedProduct.location || "Location not supplied"})</>}
                   {selectedProduct.verified && " · ✓ Verified Seller"}
                 </p>
               </div>
@@ -647,7 +658,7 @@ export default function Market({ dark, toggleTheme }) {
               <div className="flex items-baseline gap-2">
                 <span className="text-2xl font-extrabold text-[#15803D] font-heading">₹{selectedProduct.price}</span>
                 <span className="text-xs text-[#6B7280] font-body">/ {selectedProduct.unit}</span>
-                {selectedProduct.mrp > selectedProduct.price && (
+                {!selectedProduct.sampleListing && selectedProduct.mrp > selectedProduct.price && (
                   <span className="text-xs text-[#9CA3AF] line-through">₹{selectedProduct.mrp}</span>
                 )}
               </div>
@@ -771,7 +782,7 @@ export default function Market({ dark, toggleTheme }) {
                   {cartEntries.map(({ item, qty }) => (
                     <div key={item.id} className="flex items-center justify-between bg-[#FEFDF8] border border-[#E8E2D6] rounded-xl p-2.5">
                       <div className="flex items-center gap-2.5 min-w-0">
-                        <img src={item.img} alt={item.title} className="w-10 h-10 rounded-lg object-cover" />
+                        <img src={item.img} alt={item.title} onError={(event) => { event.currentTarget.onerror = null; event.currentTarget.src = getProductImageFallback(item.category); }} className="w-10 h-10 rounded-lg object-cover" />
                         <div className="min-w-0">
                           <p className="text-xs font-bold text-[#1A1A1A] truncate">{item.title}</p>
                           <p className="text-[10px] text-[#6B7280]">₹{item.price}/{item.unit} · Subtotal ₹{item.price * qty}</p>
@@ -817,7 +828,7 @@ export default function Market({ dark, toggleTheme }) {
 
                 {/* Payment */}
                 <div>
-                  <p className="text-xs font-bold text-[#1A1A1A] font-heading mb-1.5">Payment Method</p>
+                  <p className="text-xs font-bold text-[#1A1A1A] font-heading mb-1.5">Payment preference (preview only — no payment will be made)</p>
                   <div className="grid grid-cols-3 gap-2">
                     {[
                       { id: "upi", label: "UPI / GPay" },
@@ -845,8 +856,9 @@ export default function Market({ dark, toggleTheme }) {
                   <div className="flex justify-between text-sm font-extrabold text-[#1A1A1A] font-heading pt-1"><span>Grand Total</span><span>₹{grandTotal}</span></div>
                 </div>
 
+                <p className="text-[11px] text-[#72551B] bg-[#FFF9E9] border border-[#F0D9A4] rounded-lg p-2">Preview only. This saves an example order on this device. It does not contact a farmer, reserve stock, arrange delivery or collect payment.</p>
                 <button onClick={handleCheckout} className="w-full bg-[#B7791F] text-white font-bold font-heading py-3.5 rounded-xl text-sm active:scale-[0.98] transition-transform">
-                  Place Order · ₹{grandTotal}
+                  Save demo order · ₹{grandTotal}
                 </button>
               </>
             )}
@@ -863,7 +875,7 @@ export default function Market({ dark, toggleTheme }) {
               <h3 className="font-extrabold text-[#15803D] font-heading">Tax Invoice · {invoiceOrder.id}</h3>
               <button onClick={() => setInvoiceOrder(null)} className="text-[#9CA3AF]">✕</button>
             </div>
-            <p className="text-xs text-[#6B7280] font-body">Date: {invoiceOrder.date} · Payment: {invoiceOrder.payment?.toUpperCase()}</p>
+            <p className="text-xs text-[#6B7280] font-body">Date: {invoiceOrder.date} · {invoiceOrder.demoOrder ? "Demo preview only — no payment made" : "Payment: " + invoiceOrder.payment?.toUpperCase()}</p>
             {invoiceOrder.address && (
               <p className="text-xs text-[#374151] font-body">
                 Ship to: <strong>{invoiceOrder.address.name}</strong>, {invoiceOrder.address.line}, {invoiceOrder.address.district} - {invoiceOrder.address.pincode}
@@ -906,14 +918,14 @@ export default function Market({ dark, toggleTheme }) {
                 if (!p) return null;
                 return (
                   <div key={p.id} className="bg-[#F6FAF6] dark:bg-[#181818] border border-[#DCE6DE] dark:border-[#2F3531] rounded-xl p-3.5 space-y-2 text-xs">
-                    <img src={p.img} alt={p.title} className="w-full h-32 object-cover rounded-lg" />
+                    <img src={p.img} alt={p.title} onError={(event) => { event.currentTarget.onerror = null; event.currentTarget.src = getProductImageFallback(p.category); }} className="w-full h-32 object-cover rounded-lg" />
                     <h4 className="font-extrabold text-sm font-heading">{p.title}</h4>
                     <p><strong>Price:</strong> ₹{p.price}/{p.unit} {p.mrp > p.price ? `(MRP ₹${p.mrp})` : ""}</p>
                     <p><strong>Seller:</strong> {p.seller} ({p.location})</p>
                     <p><strong>Origin:</strong> {p.origin || p.location}</p>
                     <p><strong>Grade / Pack:</strong> {p.grade || p.category} · {p.packaging || p.unit}</p>
                     <p><strong>Bulk Deal:</strong> {p.bulkNote || `Min order ${p.minOrder || 1} ${p.unit}`}</p>
-                    <p><strong>Rating & Stock:</strong> ⭐ {p.rating} ({p.reviewsCount}) · {p.stock} {p.unit} left</p>
+                    <p><strong>Reviews & Stock:</strong> {typeof p.rating === "number" && p.reviewsCount > 0 ? "★ " + p.rating.toFixed(1) + " (" + p.reviewsCount + " reviews)" : "No reviews yet"} · {p.sampleListing ? "example quantity: " : ""}{p.stock} {p.unit}</p>
                     <button onClick={() => { addToCart(p.id, p.minOrder || 1); setCompareOpen(false); }} className="w-full bg-[#15803D] text-white font-bold py-2 rounded-lg">
                       + Add to Cart
                     </button>

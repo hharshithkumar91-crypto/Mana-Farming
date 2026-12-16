@@ -2,6 +2,7 @@ import React, { useEffect, useState } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { CROP_LIBRARY, RESEARCH_CATEGORIES } from "../data/crops.js";
 import { INDIA_LOCATIONS, getSavedLocation } from "../data/locations.js";
+import { getProductImageFallback } from "../utils/productImages.js";
 
 export default function Research() {
   const navigate = useNavigate();
@@ -11,6 +12,21 @@ export default function Research() {
   const [selectedCrop, setSelectedCrop] = useState(null);
   const [compareIds, setCompareIds] = useState(["groundnut", "maize"]);
   const [compareOpen, setCompareOpen] = useState(false);
+  const [savedOnly, setSavedOnly] = useState(false);
+  const [savedCropIds, setSavedCropIds] = useState(() => {
+    try {
+      const value = JSON.parse(localStorage.getItem("mf_saved_crops") || "[]");
+      return Array.isArray(value) ? value.filter((id) => typeof id === "string") : [];
+    } catch { return []; }
+  });
+
+  const toggleSavedCrop = (id) => {
+    setSavedCropIds((current) => {
+      const next = current.includes(id) ? current.filter((item) => item !== id) : [...current, id];
+      localStorage.setItem("mf_saved_crops", JSON.stringify(next));
+      return next;
+    });
+  };
 
   const savedLoc = getSavedLocation();
   const zone = INDIA_LOCATIONS[savedLoc.state]?.[savedLoc.district]?.zone || "Default";
@@ -38,7 +54,7 @@ export default function Research() {
     const q = search.toLowerCase();
     const matchQ = !q || c.name.toLowerCase().includes(q) || c.botanical.toLowerCase().includes(q) || c.overview.toLowerCase().includes(q);
     const matchC = category === "All" || c.category === category;
-    return matchQ && matchC;
+    return matchQ && matchC && (!savedOnly || savedCropIds.includes(c.id));
   });
 
   const c1 = CROP_LIBRARY.find((c) => c.id === compareIds[0]) || CROP_LIBRARY[0];
@@ -124,14 +140,14 @@ export default function Research() {
           <article className="space-y-4">
             <div className="bg-white dark:bg-[#212422] border border-[#DCE6DE] dark:border-[#2F3531] rounded-2xl overflow-hidden">
               <div className="grid grid-cols-1 md:grid-cols-3">
-                <img src={selectedCrop.img} alt={selectedCrop.name} className="w-full h-56 md:h-full object-cover" />
+                <img src={selectedCrop.img} alt={selectedCrop.name} onError={(event) => { event.currentTarget.onerror = null; event.currentTarget.src = getProductImageFallback(selectedCrop.category === "Cereals" ? "Grains" : selectedCrop.category); }} className="w-full h-56 md:h-full object-cover" />
                 <div className="md:col-span-2 p-5 space-y-3">
                   <div className="flex flex-wrap items-center gap-2">
                     <span className="bg-[#15803D] text-white text-[10px] font-bold px-2.5 py-1 rounded-lg uppercase">{selectedCrop.category}</span>
                     <span className="bg-[#FDF4DC] text-[#B7791F] text-[10px] font-bold px-2.5 py-1 rounded-lg">Duration: {selectedCrop.duration}</span>
                     <span className="text-[11px] text-[#636B66] dark:text-[#9CA3AF] ml-auto">Reviewed: {selectedCrop.lastReviewed}</span>
                   </div>
-                  <h2 className="text-2xl font-extrabold font-heading">{selectedCrop.name} <span className="text-sm font-normal italic text-[#636B66]">({selectedCrop.botanical})</span></h2>
+                  <div className="flex flex-wrap items-start justify-between gap-2"><h2 className="text-2xl font-extrabold font-heading">{selectedCrop.name} <span className="text-sm font-normal italic text-[#636B66]">({selectedCrop.botanical})</span></h2><button onClick={() => toggleSavedCrop(selectedCrop.id)} className="rounded-xl border border-[#DCE6DE] px-3 py-2 text-xs font-bold text-[#15803D]" aria-pressed={savedCropIds.includes(selectedCrop.id)}>{savedCropIds.includes(selectedCrop.id) ? "♥ Saved" : "♡ Save guide"}</button></div>
                   <p className="text-sm text-[#3F4742] dark:text-[#D1D5DB] leading-relaxed">{selectedCrop.overview}</p>
                   <div className="bg-[#F6FAF6] dark:bg-[#181818] border border-[#DCE6DE] dark:border-[#2F3531] rounded-xl p-3 text-xs">
                     <strong className="text-[#15803D] dark:text-[#E9B94E]">Sowing Window for {savedLoc.district} ({zone}):</strong>{" "}
@@ -174,7 +190,7 @@ export default function Research() {
             {/* References & Escalation */}
             <div className="bg-[#FDF4DC] dark:bg-[#2B2416] border border-[#E9B94E] rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3">
               <div className="text-xs text-[#5C4108] dark:text-[#FDE68A]">
-                <p><strong>Verified Reference:</strong> {selectedCrop.source} (Last reviewed: {selectedCrop.lastReviewed})</p>
+                <p><strong>Reference:</strong> {selectedCrop.source} (Last reviewed: {selectedCrop.lastReviewed})</p>{selectedCrop.sourceUrl && <p className="mt-1"><a href={selectedCrop.sourceUrl} target="_blank" rel="noreferrer" className="underline font-semibold">Open source material ↗</a></p>}
                 <p className="mt-0.5">Never guess pesticide dosages. For farm-specific diagnosis, call Kisan Call Centre: <strong>1800-180-1551</strong> or consult your local KVK.</p>
               </div>
               <button onClick={() => navigate("/ai")} className="bg-[#15803D] text-white text-xs font-bold px-4 py-2 rounded-xl">
@@ -207,13 +223,14 @@ export default function Research() {
                     {cat.name}
                   </button>
                 ))}
+                <button onClick={() => setSavedOnly((value) => !value)} aria-pressed={savedOnly} className={"flex-shrink-0 px-3 py-2 rounded-xl text-xs font-bold border " + (savedOnly ? "bg-[#B7791F] text-white border-[#B7791F]" : "bg-white dark:bg-[#212422] border-[#DCE6DE] dark:border-[#2F3531]")}>♥ Saved ({savedCropIds.length})</button>
               </div>
             </div>
-
+            {filtered.length === 0 && <div className="rounded-2xl border border-[#DCE6DE] bg-white dark:bg-[#212422] p-8 text-center"><p className="font-bold text-sm">No crop guides found</p><p className="text-xs text-[#636B66] mt-1">Try another crop name or clear the saved-only filter.</p></div>}
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
               {filtered.map((crop) => (
                 <div key={crop.id} className="bg-white dark:bg-[#212422] border border-[#DCE6DE] dark:border-[#2F3531] rounded-2xl overflow-hidden flex flex-col shadow-card">
-                  <img src={crop.img} alt={crop.name} className="w-full h-40 object-cover" loading="lazy" />
+                  <img src={crop.img} alt={crop.name} onError={(event) => { event.currentTarget.onerror = null; event.currentTarget.src = getProductImageFallback(crop.category === "Cereals" ? "Grains" : crop.category); }} className="w-full h-40 object-cover" loading="lazy" />
                   <div className="p-4 flex flex-col flex-1 space-y-2">
                     <div className="flex items-center justify-between">
                       <span className="text-[10px] font-bold uppercase text-[#16A34A] bg-[#F6FAF6] dark:bg-[#181818] px-2 py-0.5 rounded-md">
@@ -221,7 +238,7 @@ export default function Research() {
                       </span>
                       <span className="text-[10px] text-[#636B66] dark:text-[#9CA3AF]">{crop.duration}</span>
                     </div>
-                    <h2 className="text-base font-extrabold font-heading">{crop.name}</h2>
+                    <div className="flex items-center justify-between gap-2"><h2 className="text-base font-extrabold font-heading">{crop.name}</h2><button onClick={() => toggleSavedCrop(crop.id)} aria-label={savedCropIds.includes(crop.id) ? "Remove saved crop" : "Save crop"} className="text-lg text-[#15803D]">{savedCropIds.includes(crop.id) ? "♥" : "♡"}</button></div>
                     <p className="text-xs text-[#636B66] dark:text-[#9CA3AF] line-clamp-2">{crop.overview}</p>
                     <p className="text-[11px] text-[#252B27] dark:text-[#D1D5DB] pt-1">
                       <strong>{savedLoc.district}:</strong> {crop.calendars[zone] || crop.calendars.Default}

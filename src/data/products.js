@@ -2620,7 +2620,115 @@ export const DEFAULT_LISTINGS = [
     description: "Hygienic solar drying kit preserving vibrant colour in Guntur chilli, turmeric, and copra without dust.",
     reviews: [],
   },
+  {
+    id: 106,
+    title: "Fresh Green Cucumbers",
+    seller: "Sample farmer listing",
+    location: "Andhra Pradesh",
+    price: 28,
+    mrp: 0,
+    unit: "kg",
+    minOrder: 1,
+    stock: 220,
+    category: "Vegetables",
+    section: "recommended",
+    img: "https://images.unsplash.com/photo-1540420773420-3366772f4999?w=500&h=400&fit=crop&q=80",
+    description: "Fresh green cucumbers shown as an example produce listing. Confirm size, harvest date and availability with the seller.",
+    reviews: [],
+  },
+  {
+    id: 107,
+    title: "Fresh Purple Brinjal",
+    seller: "Sample farmer listing",
+    location: "Telangana",
+    price: 32,
+    mrp: 0,
+    unit: "kg",
+    minOrder: 1,
+    stock: 160,
+    category: "Vegetables",
+    section: "recommended",
+    img: "https://images.unsplash.com/photo-1540420773420-3366772f4999?w=500&h=400&fit=crop&q=80",
+    description: "Fresh brinjal shown as an example produce listing. Variety, size and availability must be confirmed with the seller.",
+    reviews: [],
+  },
+  {
+    id: 108,
+    title: "Tender Okra / Bhindi",
+    seller: "Sample farmer listing",
+    location: "Andhra Pradesh",
+    price: 38,
+    mrp: 0,
+    unit: "kg",
+    minOrder: 1,
+    stock: 95,
+    category: "Vegetables",
+    section: "popular",
+    img: "https://images.unsplash.com/photo-1540420773420-3366772f4999?w=500&h=400&fit=crop&q=80",
+    description: "Tender okra shown as an example produce listing. Ask the seller about picking date and grade.",
+    reviews: [],
+  },
+  {
+    id: 109,
+    title: "Ripe Farm Papaya",
+    seller: "Sample farmer listing",
+    location: "Andhra Pradesh",
+    price: 30,
+    mrp: 0,
+    unit: "kg",
+    minOrder: 2,
+    stock: 130,
+    category: "Fruits",
+    section: "popular",
+    img: "https://images.unsplash.com/photo-1619566636858-adf3ef46400b?w=500&h=400&fit=crop&q=80",
+    description: "Papaya example listing with a real market photograph for visual reference. Confirm the actual fruit photo before purchase.",
+    reviews: [],
+  },
+  {
+    id: 110,
+    title: "Fresh Drumstick Pods",
+    seller: "Sample farmer listing",
+    location: "Tamil Nadu",
+    price: 65,
+    mrp: 0,
+    unit: "kg",
+    minOrder: 1,
+    stock: 70,
+    category: "Vegetables",
+    section: "recommended",
+    img: "https://images.unsplash.com/photo-1540420773420-3366772f4999?w=500&h=400&fit=crop&q=80",
+    description: "Drumstick example listing. Replace this reference image with a seller's own harvest photo before publishing a live listing.",
+    reviews: [],
+  },
+  {
+    id: 111,
+    title: "Sweet Corn Cobs",
+    seller: "Sample farmer listing",
+    location: "Telangana",
+    price: 18,
+    mrp: 0,
+    unit: "piece",
+    minOrder: 5,
+    stock: 300,
+    category: "Vegetables",
+    section: "offer",
+    img: "https://images.unsplash.com/photo-1551754655-cd27e38d2076?w=500&h=400&fit=crop&q=80",
+    description: "Sweet corn example listing. Confirm cob size, quantity and harvest date with the seller.",
+    reviews: [],
+  },
 ];
+
+// Built-in catalogue entries are examples for the interface, not live seller offers.
+for (const listing of DEFAULT_LISTINGS) {
+  listing.sampleListing = true;
+  listing.verified = false;
+  listing.rating = null;
+  listing.reviewsCount = 0;
+  listing.reviews = [];
+  listing.mrp = 0;
+  listing.bulkNote = "";
+  listing.delivery = "Ask the seller to confirm availability and delivery.";
+}
 
 /** Merge saved localStorage listings with the latest catalog while preserving stock and custom seller listings. */
 export function mergeCatalogListings(saved) {
@@ -2631,7 +2739,16 @@ export function mergeCatalogListings(saved) {
     seen.add(item.id);
     if (!catalogMap.has(item.id)) return item;
     const base = catalogMap.get(item.id);
-    return { ...base, stock: item.stock, reviews: item.reviews || base.reviews };
+    // Restore trusted catalogue fields and discard stale demo ratings/reviews from older browser caches.
+    return {
+      ...base,
+      stock: Number.isFinite(item.stock) && item.stock >= 0 ? item.stock : base.stock,
+      reviews: base.reviews,
+      rating: base.rating,
+      reviewsCount: base.reviewsCount,
+      verified: base.verified,
+      sampleListing: true,
+    };
   });
   for (const d of DEFAULT_LISTINGS) {
     if (!seen.has(d.id)) synced.push(d);

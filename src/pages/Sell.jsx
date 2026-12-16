@@ -1,7 +1,8 @@
 import React, { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { PageWrap } from "../components/Motion.jsx";
-import { DEFAULT_LISTINGS } from "../data/products.js";
+import { CATEGORIES, DEFAULT_LISTINGS } from "../data/products.js";
+import { getProductImageFallback } from "../utils/productImages.js";
 import { api } from "../api.js";
 
 const PRESET_PRODUCT_IMGS = [
@@ -55,6 +56,31 @@ export default function Sell() {
     img: PRESET_PRODUCT_IMGS[0].url,
   });
   const [toast, setToast] = useState("");
+  const [photoError, setPhotoError] = useState("");
+
+  const handlePhotoChange = (event) => {
+    const file = event.target.files?.[0];
+    if (!file) return;
+    setPhotoError("");
+    if (!["image/jpeg", "image/png", "image/webp"].includes(file.type)) {
+      setPhotoError("Choose a JPG, PNG or WebP photo.");
+      event.target.value = "";
+      return;
+    }
+    if (file.size > 350 * 1024) {
+      setPhotoError("Choose a photo smaller than 350 KB for a local draft.");
+      event.target.value = "";
+      return;
+    }
+    const reader = new FileReader();
+    reader.onload = () => {
+      if (typeof reader.result === "string") {
+        setForm((current) => ({ ...current, img: reader.result }));
+      }
+    };
+    reader.onerror = () => setPhotoError("We could not read that photo. Please try another one.");
+    reader.readAsDataURL(file);
+  };
 
   const notify = (msg) => { setToast(msg); setTimeout(() => setToast(""), 2500); };
 
@@ -64,6 +90,9 @@ export default function Sell() {
     if (!form.title.trim() || !form.price) return notify("Enter product name and price");
 
     if (api.isConfigured() && localStorage.getItem("mf_token")) {
+      if (form.img.startsWith("data:")) {
+        return notify("Photo uploads are not connected to the live server yet. Use a public photo URL or save a local draft.");
+      }
       try {
         const { product } = await api.createProduct({
           title: form.title.trim(),
@@ -85,7 +114,7 @@ export default function Sell() {
         setListings(next);
         setForm({ ...form, title: "", price: "", mrp: "", description: "" });
         setTab("inventory");
-        return notify("Product published to live Mana Market.");
+        return notify("Your listing was submitted to the connected server.");
       } catch (err) {
         return notify(err.message || "Unable to publish product");
       }
@@ -98,13 +127,14 @@ export default function Sell() {
       location: form.location.trim() || "AP/TS",
       verified: false,
       price: parseFloat(form.price),
-      mrp: parseFloat(form.mrp) || Math.round(parseFloat(form.price) * 1.2),
+      mrp: 0,
       unit: form.unit,
       minOrder: parseInt(form.minOrder) || 1,
       stock: parseInt(form.stock) || 100,
       category: form.category,
-      rating: 5.0,
-      reviewsCount: 1,
+      rating: null,
+      reviewsCount: 0,
+      sampleListing: true,
       delivery: "In 1–2 days",
       img: form.img,
       description: form.description.trim() || "Fresh farm produce listed in preview mode.",
@@ -115,7 +145,7 @@ export default function Sell() {
     localStorage.setItem("mf_listings", JSON.stringify(next));
     setForm({ ...form, title: "", price: "", mrp: "", description: "" });
     setTab("inventory");
-    notify("Saved locally in preview mode.");
+    notify("Saved on this device as a draft preview. It is not visible to other buyers.");
   };
 
   const updateStock = async (id, delta) => {
@@ -225,6 +255,16 @@ export default function Sell() {
                   </button>
                 ))}
               </div>
+              <label className="mt-3 block rounded-xl border border-dashed border-[#B8C8BA] bg-[#F6FAF6] p-3">
+                <span className="block text-xs font-bold text-[#374151]">Use a photo from your phone</span>
+                <span className="block text-[11px] text-[#6B7280] mt-1">A real harvest or product photo helps buyers understand the item. JPG, PNG or WebP · up to 350 KB for local drafts.</span>
+                <input type="file" accept="image/jpeg,image/png,image/webp" onChange={handlePhotoChange} className="mt-2 block w-full text-xs" />
+              </label>
+              {photoError && <p role="alert" className="text-[11px] text-red-600">{photoError}</p>}
+              {form.img.startsWith("data:") && <div className="flex items-center gap-3 rounded-xl bg-[#F6FAF6] p-2"><img src={form.img} alt="Your uploaded product preview" className="w-16 h-16 rounded-lg object-cover" /><span className="text-xs text-[#374151]">Your photo is ready for this local draft.</span></div>}
+              <label className="mt-2 block text-[11px] text-[#6B7280]">Or paste a public photo URL for a connected live listing
+                <input type="url" placeholder="https://example.com/my-harvest-photo.jpg" value={form.img.startsWith("data:") ? "" : form.img} onChange={(e) => setForm((current) => ({ ...current, img: e.target.value }))} className="mt-1 w-full bg-[#FEFDF8] border border-[#E8E2D6] rounded-xl px-3 py-2 text-xs outline-none" />
+              </label>
             </div>
 
             <div>
@@ -263,7 +303,7 @@ export default function Sell() {
                 <label className="text-xs font-semibold text-[#374151] font-heading block mb-1">Category</label>
                 <select value={form.category} onChange={(e) => setForm({ ...form, category: e.target.value })}
                   className="w-full bg-[#FEFDF8] border border-[#E8E2D6] rounded-xl px-2.5 py-2.5 text-xs font-body outline-none">
-                  {["Vegetables", "Grains", "Seeds", "Spices", "Organic", "Fertilizer", "Equipment"].map((c) => <option key={c}>{c}</option>)}
+                  {CATEGORIES.filter((c) => c.id !== "All").map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
                 </select>
               </div>
             </div>
@@ -288,8 +328,11 @@ export default function Sell() {
                 className="w-full bg-[#FEFDF8] border border-[#E8E2D6] rounded-xl px-3 py-2 text-xs font-body outline-none resize-none" />
             </div>
 
+            <p className="text-[11px] text-[#72551B] bg-[#FFF9E9] border border-[#F0D9A4] rounded-lg p-2">
+              In preview mode, this creates a draft on this device only. Other buyers cannot see it until the secure seller service is connected.
+            </p>
             <button onClick={handlePublish} className="w-full bg-[#15803D] text-white font-bold font-heading py-3 rounded-xl text-sm active:scale-[0.98] transition-transform">
-              Publish to Mana Market
+              {api.isConfigured() && localStorage.getItem("mf_token") && !form.img.startsWith("data:") ? "Submit listing" : "Save draft on this device"}
             </button>
           </div>
         )}
@@ -299,7 +342,7 @@ export default function Sell() {
           <div className="space-y-2.5">
             {listings.map((item) => (
               <div key={item.id} className="bg-white border border-[#E8E2D6] rounded-2xl p-3 flex items-center gap-3">
-                <img src={item.img} alt={item.title} className="w-14 h-14 rounded-xl object-cover flex-shrink-0" />
+                <img src={item.img} alt={item.title} onError={(event) => { event.currentTarget.onerror = null; event.currentTarget.src = getProductImageFallback(item.category); }} className="w-14 h-14 rounded-xl object-cover flex-shrink-0" />
                 <div className="flex-1 min-w-0">
                   <p className="text-xs font-bold text-[#1A1A1A] font-heading truncate">{item.title}</p>
                   <p className="text-[10px] text-[#6B7280] font-body">₹{item.price}/{item.unit} · Stock: <strong>{item.stock}</strong></p>

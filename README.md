@@ -5,7 +5,7 @@
 [![License](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
 
 > **Grow Better. Trade Smarter.**  
-> Mana Farming is a responsive web marketplace and agricultural companion built with React, Vite, Tailwind CSS, and an Express/MongoDB backend scaffold.
+> Mana Farming is a responsive agricultural marketplace and crop-research companion built with React, Vite and Tailwind CSS. The current GitHub repository contains the frontend only.
 
 ---
 
@@ -14,14 +14,14 @@
 - **Repository**: [https://github.com/hharshithkumar91-crypto/Mana-Farming](https://github.com/hharshithkumar91-crypto/Mana-Farming)
 
 > **Note on Static Hosting vs Backend Services:**  
-> GitHub Pages hosts the static React frontend only. Features such as Marketplace checkout, Crop Research Library, Profit Calculator, and My Farm persist locally in demo mode when `VITE_API_URL` is unset, while Weather fetches live forecasts from the Open-Meteo API. Production phone OTP, database-backed orders, and server-side payment verification require deploying the Express + MongoDB server in `../backend`.
+> GitHub Pages hosts the static React frontend only. When `VITE_API_URL` is not configured, marketplace products, saved crop guides, farm notes and order previews are local demonstration data. The repository currently has no `backend/` directory. Secure sign-in, shared seller listings, real orders, payments, persistent uploads and server-side inventory are not available until a separately deployed backend is built and connected.
 
 ---
 
 ## 🚀 Key Modules
 
-- **Mana Market & Seller Centre** (`Market.jsx`, `Sell.jsx`): Searchable catalog across Vegetables, Fruits, Grains, Pulses, Seeds, Fertilizers, Pesticides, Equipment, Irrigation, Animal Husbandry, Spices, Organic Inputs, and Storage; interactive quantity & bulk pricing; cart, coupons (`FARM10`), 5-step order tracking, invoices, and verified-buyer reviews.
-- **Crop Research Library** (`Research.jsx`): Categorized crop guides referencing ICAR, ANGRAU, PJTSAU, and KVK packages of practices, district/zone-aware sowing windows, growth stages, IPM notes, and side-by-side crop comparison.
+- **Mana Market & Seller Centre** (`Market.jsx`, `Sell.jsx`): Browse 111 illustrative catalogue entries across produce, grains, pulses, seeds, fertilizers, tools, irrigation, livestock supplies, spices, organic inputs and storage. Built-in catalogue prices, quantities and sellers are examples, not live offers. Local checkout saves a preview only: it does not contact a seller, reserve stock or take payment. Seller photo files can be used in local drafts; persistent uploads need a backend.
+- **Crop Research Library** (`Research.jsx`): 16 crop guides with plain-language cultivation notes, regional calendar prompts, growth stages, crop comparison, saved guides and reference links. Always confirm sowing and crop-care decisions with current state agricultural university or KVK guidance.
 - **Weather & Farm Intelligence** (`Weather.jsx`): All-India `State → District → Mandal → Village → PIN` hierarchy + optional GPS, current temperature/humidity/wind speed & direction, 12-hour & 7-day forecasts via Open-Meteo, and crop-stage weather advisories.
 - **Mandi Prices, Plant Doctor, Profit Calculator, Mana AI & Schemes** (`Mandi.jsx`, `Scan.jsx`, `Profit.jsx`, `ManaAI.jsx`, `Schemes.jsx`).
 
@@ -29,10 +29,10 @@
 
 ## 🛠️ Local Development
 
-### Frontend (`frontend/`)
+### Frontend
 ```bash
 git clone https://github.com/hharshithkumar91-crypto/Mana-Farming.git
-cd Mana-Farming/frontend
+cd Mana-Farming
 npm install --legacy-peer-deps
 cp .env.example .env.local
 npm run dev
@@ -47,7 +47,15 @@ npm run deploy    # Publish dist/ to gh-pages branch
 
 ---
 
+## Current limitations
+
+- Built-in products are sample catalogue data. They are not actual seller offers, verified stock or customer reviews.
+- Local seller drafts and saved crop guides are stored in this browser only. Clearing browser data can remove them.
+- Uploaded seller photos are supported only in local drafts at present; they are not uploaded to shared storage.
+- Checkout is a local preview. There is no live order, payment, delivery, refund or stock-reservation service.
+- Crop Doctor does not claim to diagnose a crop until a validated image-analysis model is connected.
+
 ## 🔒 Security Rules
 - Never put private API keys, database URLs, SMS provider tokens, or payment secrets inside variables prefixed with `VITE_`.
 - `.env`, `.env.local`, and `.env.*.local` are excluded in `.gitignore`.
-- See `../backend/README.md` for Express + MongoDB deployment instructions.
+- The backend is not included in this repository yet. Do not add MongoDB connection strings, SMS provider secrets or payment keys to frontend files or `VITE_` variables.

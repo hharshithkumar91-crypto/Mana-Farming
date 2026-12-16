@@ -5,6 +5,7 @@ import { CROP_LIBRARY } from "../data/crops.js";
 import { getSavedLocation } from "../data/locations.js";
 import { PageWrap, LiftCard } from "../components/Motion.jsx";
 import { TaglineReveal } from "../components/Reveal.jsx";
+import { getProductImageFallback } from "../utils/productImages.js";
 
 const HERO_IMG = "https://images.unsplash.com/photo-1500382017468-9049fed747ef?w=1200&h=450&fit=crop&q=80";
 
@@ -14,17 +15,17 @@ function ProductCard({ item, qty, onAdd, onDelta, onOpen }) {
   return (
     <LiftCard className="bg-white dark:bg-[#212422] border border-[#DCE6DE] dark:border-[#2F3531] rounded-2xl overflow-hidden flex flex-col shadow-card">
       <div className="relative cursor-pointer" onClick={() => onOpen(item)}>
-        <img src={item.img} alt={item.title} className="w-full h-32 md:h-36 object-cover" loading="lazy" />
+        <img src={item.img} alt={item.title} onError={(event) => { event.currentTarget.onerror = null; event.currentTarget.src = getProductImageFallback(item.category); }} className="w-full h-32 md:h-36 object-cover" loading="lazy" />
         {discount > 0 && (
           <span className="absolute top-2 left-2 bg-[#E9B94E] text-[#252B27] text-[9px] font-extrabold font-heading px-2 py-0.5 rounded-md">
             {discount}% OFF
           </span>
         )}
-        {item.verified && (
-          <span className="absolute bottom-2 left-2 bg-[#15803D]/90 text-white text-[9px] font-bold font-heading px-2 py-0.5 rounded-md">
-            ✓ Verified Seller
-          </span>
-        )}
+        {item.verified ? (
+          <span className="absolute bottom-2 left-2 bg-[#15803D]/90 text-white text-[9px] font-bold font-heading px-2 py-0.5 rounded-md">✓ Seller verified</span>
+        ) : item.sampleListing ? (
+          <span className="absolute bottom-2 left-2 bg-[#FFF9E9]/95 text-[#72551B] text-[9px] font-bold px-2 py-0.5 rounded-md">Example listing</span>
+        ) : null}
       </div>
 
       <div className="p-3 flex flex-col flex-1">
@@ -38,14 +39,14 @@ function ProductCard({ item, qty, onAdd, onDelta, onOpen }) {
           {item.title}
         </h3>
         <p className="text-[10px] text-[#636B66] dark:text-[#9CA3AF] font-body mt-0.5 truncate">
-          {item.seller} · {item.location}
+          {item.sampleListing ? "Example seller · " + (item.location || "India") : item.seller + " · " + item.location}
         </p>
 
         <div className="flex items-center gap-1 mt-1">
-          <span className="text-xs text-[#E9B94E]">★</span>
-          <span className="text-[11px] font-bold text-[#252B27] dark:text-white">{item.rating}</span>
-          <span className="text-[10px] text-[#8C948E]">({item.reviewsCount})</span>
-          <span className="text-[10px] text-[#16A34A] dark:text-[#E9B94E] ml-auto font-semibold">{item.stock} left</span>
+          {typeof item.rating === "number" && item.reviewsCount > 0 ? (
+            <><span className="text-xs text-[#E9B94E]">★</span><span className="text-[11px] font-bold text-[#252B27] dark:text-white">{item.rating.toFixed(1)}</span><span className="text-[10px] text-[#8C948E]">({item.reviewsCount})</span></>
+          ) : <span className="text-[10px] text-[#8C948E]">No reviews yet</span>}
+          <span className="text-[10px] text-[#16A34A] dark:text-[#E9B94E] ml-auto font-semibold">{item.sampleListing ? "Example" : item.stock + " listed"}</span>
         </div>
 
         <div className="flex items-center justify-between mt-auto pt-2.5">
