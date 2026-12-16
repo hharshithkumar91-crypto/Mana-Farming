@@ -33,7 +33,7 @@ export default function Profile({ dark, toggleTheme }) {
   const sendOtpRequest = async () => {
     setAuthError("");
     if (!apiUrl) return setAuthError("Secure sign-in is unavailable: the authentication server is not configured. Demo sign-in has been disabled.");
-    if (!/^\\d{10}$/.test(authInput.phone)) return setAuthError("Enter a valid 10-digit Indian mobile number");
+    if (!/^\d{10}$/.test(authInput.phone)) return setAuthError("Enter a valid 10-digit Indian mobile number");
     try {
       const res = await fetch(`${apiUrl}/v1/auth/otp/send`, {
         method: "POST",
@@ -56,7 +56,7 @@ export default function Profile({ dark, toggleTheme }) {
       let endpoint = "";
       let body = {};
       if (method === "otp") {
-        if (!/^\\d{10}$/.test(authInput.phone) || !/^\\d{6}$/.test(authInput.otp)) {
+        if (!/^\d{10}$/.test(authInput.phone) || !/^\d{6}$/.test(authInput.otp)) {
           return setAuthError("Enter a valid 10-digit phone number and 6-digit OTP.");
         }
         endpoint = "/v1/auth/otp/verify";
