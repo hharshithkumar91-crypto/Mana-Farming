@@ -2736,7 +2736,16 @@ export function mergeCatalogListings(saved) {
     seen.add(item.id);
     if (!catalogMap.has(item.id)) return item;
     const base = catalogMap.get(item.id);
-    return { ...base, stock: item.stock, reviews: item.reviews || base.reviews };
+    // Restore trusted catalogue fields and discard stale demo ratings/reviews from older browser caches.
+    return {
+      ...base,
+      stock: Number.isFinite(item.stock) && item.stock >= 0 ? item.stock : base.stock,
+      reviews: base.reviews,
+      rating: base.rating,
+      reviewsCount: base.reviewsCount,
+      verified: base.verified,
+      sampleListing: true,
+    };
   });
   for (const d of DEFAULT_LISTINGS) {
     if (!seen.has(d.id)) synced.push(d);
