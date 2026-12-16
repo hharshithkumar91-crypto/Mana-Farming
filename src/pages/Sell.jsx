@@ -85,7 +85,7 @@ export default function Sell() {
         setListings(next);
         setForm({ ...form, title: "", price: "", mrp: "", description: "" });
         setTab("inventory");
-        return notify("Product published to live Mana Market.");
+        return notify("Your listing was submitted to the connected server.");
       } catch (err) {
         return notify(err.message || "Unable to publish product");
       }
@@ -103,8 +103,9 @@ export default function Sell() {
       minOrder: parseInt(form.minOrder) || 1,
       stock: parseInt(form.stock) || 100,
       category: form.category,
-      rating: 5.0,
-      reviewsCount: 1,
+      rating: null,
+      reviewsCount: 0,
+      sampleListing: true,
       delivery: "In 1–2 days",
       img: form.img,
       description: form.description.trim() || "Fresh farm produce listed in preview mode.",
@@ -115,7 +116,7 @@ export default function Sell() {
     localStorage.setItem("mf_listings", JSON.stringify(next));
     setForm({ ...form, title: "", price: "", mrp: "", description: "" });
     setTab("inventory");
-    notify("Saved locally in preview mode.");
+    notify("Saved on this device as a draft preview. It is not visible to other buyers.");
   };
 
   const updateStock = async (id, delta) => {
