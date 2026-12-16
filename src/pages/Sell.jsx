@@ -55,6 +55,31 @@ export default function Sell() {
     img: PRESET_PRODUCT_IMGS[0].url,
   });
   const [toast, setToast] = useState("");
+  const [photoError, setPhotoError] = useState("");
+
+  const handlePhotoChange = (event) => {
+    const file = event.target.files?.[0];
+    if (!file) return;
+    setPhotoError("");
+    if (!["image/jpeg", "image/png", "image/webp"].includes(file.type)) {
+      setPhotoError("Choose a JPG, PNG or WebP photo.");
+      event.target.value = "";
+      return;
+    }
+    if (file.size > 350 * 1024) {
+      setPhotoError("Choose a photo smaller than 350 KB for a local draft.");
+      event.target.value = "";
+      return;
+    }
+    const reader = new FileReader();
+    reader.onload = () => {
+      if (typeof reader.result === "string") {
+        setForm((current) => ({ ...current, img: reader.result }));
+      }
+    };
+    reader.onerror = () => setPhotoError("We could not read that photo. Please try another one.");
+    reader.readAsDataURL(file);
+  };
 
   const notify = (msg) => { setToast(msg); setTimeout(() => setToast(""), 2500); };
 
@@ -64,6 +89,9 @@ export default function Sell() {
     if (!form.title.trim() || !form.price) return notify("Enter product name and price");
 
     if (api.isConfigured() && localStorage.getItem("mf_token")) {
+      if (form.img.startsWith("data:")) {
+        return notify("Photo uploads are not connected to the live server yet. Use a public photo URL or save a local draft.");
+      }
       try {
         const { product } = await api.createProduct({
           title: form.title.trim(),
@@ -226,6 +254,16 @@ export default function Sell() {
                   </button>
                 ))}
               </div>
+              <label className="mt-3 block rounded-xl border border-dashed border-[#B8C8BA] bg-[#F6FAF6] p-3">
+                <span className="block text-xs font-bold text-[#374151]">Use a photo from your phone</span>
+                <span className="block text-[11px] text-[#6B7280] mt-1">A real harvest or product photo helps buyers understand the item. JPG, PNG or WebP · up to 350 KB for local drafts.</span>
+                <input type="file" accept="image/jpeg,image/png,image/webp" onChange={handlePhotoChange} className="mt-2 block w-full text-xs" />
+              </label>
+              {photoError && <p role="alert" className="text-[11px] text-red-600">{photoError}</p>}
+              {form.img.startsWith("data:") && <div className="flex items-center gap-3 rounded-xl bg-[#F6FAF6] p-2"><img src={form.img} alt="Your uploaded product preview" className="w-16 h-16 rounded-lg object-cover" /><span className="text-xs text-[#374151]">Your photo is ready for this local draft.</span></div>}
+              <label className="mt-2 block text-[11px] text-[#6B7280]">Or paste a public photo URL for a connected live listing
+                <input type="url" placeholder="https://example.com/my-harvest-photo.jpg" value={form.img.startsWith("data:") ? "" : form.img} onChange={(e) => setForm((current) => ({ ...current, img: e.target.value }))} className="mt-1 w-full bg-[#FEFDF8] border border-[#E8E2D6] rounded-xl px-3 py-2 text-xs outline-none" />
+              </label>
             </div>
 
             <div>
@@ -289,8 +327,11 @@ export default function Sell() {
                 className="w-full bg-[#FEFDF8] border border-[#E8E2D6] rounded-xl px-3 py-2 text-xs font-body outline-none resize-none" />
             </div>
 
+            <p className="text-[11px] text-[#72551B] bg-[#FFF9E9] border border-[#F0D9A4] rounded-lg p-2">
+              In preview mode, this creates a draft on this device only. Other buyers cannot see it until the secure seller service is connected.
+            </p>
             <button onClick={handlePublish} className="w-full bg-[#15803D] text-white font-bold font-heading py-3 rounded-xl text-sm active:scale-[0.98] transition-transform">
-              Publish to Mana Market
+              {api.isConfigured() && localStorage.getItem("mf_token") && !form.img.startsWith("data:") ? "Submit listing" : "Save draft on this device"}
             </button>
           </div>
         )}
