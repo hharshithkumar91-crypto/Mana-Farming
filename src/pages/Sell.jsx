@@ -1,7 +1,8 @@
 import React, { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { PageWrap } from "../components/Motion.jsx";
-import { DEFAULT_LISTINGS } from "../data/products.js";
+import { CATEGORIES, DEFAULT_LISTINGS } from "../data/products.js";
+import { getProductImageFallback } from "../utils/productImages.js";
 import { api } from "../api.js";
 
 const PRESET_PRODUCT_IMGS = [
@@ -126,7 +127,7 @@ export default function Sell() {
       location: form.location.trim() || "AP/TS",
       verified: false,
       price: parseFloat(form.price),
-      mrp: parseFloat(form.mrp) || Math.round(parseFloat(form.price) * 1.2),
+      mrp: 0,
       unit: form.unit,
       minOrder: parseInt(form.minOrder) || 1,
       stock: parseInt(form.stock) || 100,
@@ -302,7 +303,7 @@ export default function Sell() {
                 <label className="text-xs font-semibold text-[#374151] font-heading block mb-1">Category</label>
                 <select value={form.category} onChange={(e) => setForm({ ...form, category: e.target.value })}
                   className="w-full bg-[#FEFDF8] border border-[#E8E2D6] rounded-xl px-2.5 py-2.5 text-xs font-body outline-none">
-                  {["Vegetables", "Grains", "Seeds", "Spices", "Organic", "Fertilizer", "Equipment"].map((c) => <option key={c}>{c}</option>)}
+                  {CATEGORIES.filter((c) => c.id !== "All").map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
                 </select>
               </div>
             </div>
@@ -341,7 +342,7 @@ export default function Sell() {
           <div className="space-y-2.5">
             {listings.map((item) => (
               <div key={item.id} className="bg-white border border-[#E8E2D6] rounded-2xl p-3 flex items-center gap-3">
-                <img src={item.img} alt={item.title} className="w-14 h-14 rounded-xl object-cover flex-shrink-0" />
+                <img src={item.img} alt={item.title} onError={(event) => { event.currentTarget.onerror = null; event.currentTarget.src = getProductImageFallback(item.category); }} className="w-14 h-14 rounded-xl object-cover flex-shrink-0" />
                 <div className="flex-1 min-w-0">
                   <p className="text-xs font-bold text-[#1A1A1A] font-heading truncate">{item.title}</p>
                   <p className="text-[10px] text-[#6B7280] font-body">₹{item.price}/{item.unit} · Stock: <strong>{item.stock}</strong></p>
