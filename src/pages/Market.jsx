@@ -141,7 +141,7 @@ export default function Market({ dark, toggleTheme }) {
   };
 
   const cartEntries = Object.entries(cart)
-    .map(([id, qty]) => ({ item: listings.find((l) => l.id === Number(id)), qty }))
+    .map(([id, qty]) => ({ item: listings.find((l) => String(l.id) === id), qty }))
     .filter((e) => e.item && e.qty > 0);
 
   const totalItems = cartEntries.reduce((s, e) => s + e.qty, 0);
@@ -542,8 +542,10 @@ export default function Market({ dark, toggleTheme }) {
                     </span>
                   </div>
 
-                  {/* 5-step Order Tracker */}
-                  {!order.returnRequested && (
+                  {/* Only server-confirmed orders should show fulfilment progress. */}
+                  {order.demoOrder ? (
+                    <p className="rounded-lg bg-[#FFF9E9] border border-[#F0D9A4] px-3 py-2 text-[11px] text-[#72551B]">Saved on this device as a preview. The seller has not received this order.</p>
+                  ) : !order.returnRequested && (
                     <div className="pt-1">
                       <div className="flex items-center justify-between text-[9px] font-semibold font-body text-[#6B7280] mb-1">
                         {ORDER_STEPS.map((st, idx) => (
