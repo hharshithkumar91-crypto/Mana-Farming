@@ -39,7 +39,7 @@ function ProductCard({ item, qty, onAdd, onDelta, onOpen }) {
           {item.title}
         </h3>
         <p className="text-[10px] text-[#636B66] dark:text-[#9CA3AF] font-body mt-0.5 truncate">
-          {item.seller} · {item.location}
+          {item.sampleListing ? "Example seller · " + (item.location || "India") : item.seller + " · " + item.location}
         </p>
 
         <div className="flex items-center gap-1 mt-1">
