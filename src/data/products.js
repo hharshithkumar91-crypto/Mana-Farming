@@ -2619,7 +2619,7 @@ export const DEFAULT_LISTINGS = [
     img: "https://images.unsplash.com/photo-1532336414038-cf19250c5757?w=500&h=400&fit=crop&q=80",
     description: "Hygienic solar drying kit preserving vibrant colour in Guntur chilli, turmeric, and copra without dust.",
     reviews: [],
-  },,
+  },
   {
     id: 106,
     title: "Fresh Green Cucumbers",
@@ -2696,7 +2696,7 @@ export const DEFAULT_LISTINGS = [
     stock: 70,
     category: "Vegetables",
     section: "recommended",
-    img: "https://images.unsplash.com/photo-591382image0?w=500&h=400&fit=crop&q=80",
+    img: "https://images.unsplash.com/photo-1540420773420-3366772f4999?w=500&h=400&fit=crop&q=80",
     description: "Drumstick example listing. Replace this reference image with a seller's own harvest photo before publishing a live listing.",
     reviews: [],
   },
