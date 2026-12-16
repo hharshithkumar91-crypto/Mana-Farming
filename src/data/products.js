@@ -2725,6 +2725,9 @@ for (const listing of DEFAULT_LISTINGS) {
   listing.rating = null;
   listing.reviewsCount = 0;
   listing.reviews = [];
+  listing.mrp = 0;
+  listing.bulkNote = "";
+  listing.delivery = "Ask the seller to confirm availability and delivery.";
 }
 
 /** Merge saved localStorage listings with the latest catalog while preserving stock and custom seller listings. */
