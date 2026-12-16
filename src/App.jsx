@@ -17,6 +17,7 @@ const Research = lazy(() => import("./pages/Research.jsx"));
 const Weather = lazy(() => import("./pages/Weather.jsx"));
 const Messages = lazy(() => import("./pages/Messages.jsx"));
 const Transport = lazy(() => import("./pages/Transport.jsx"));
+const Students = lazy(() => import("./pages/Students.jsx"));
 
 function Loading() {
   return (
@@ -83,6 +84,7 @@ export default function App() {
               <Route path="/weather" element={<Weather />} />
               <Route path="/messages" element={<Messages />} />
               <Route path="/transport" element={<Transport />} />
+              <Route path="/students" element={<Students />} />
               <Route path="*" element={<NotFound />} />
             </Routes>
           </Suspense>

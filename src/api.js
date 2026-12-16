@@ -24,6 +24,9 @@ export const api = {
   login: (body) => request('/v1/auth/login', { method: 'POST', body: JSON.stringify(body) }),
   me: () => request('/v1/auth/me'),
   updateMe: (body) => request('/v1/auth/me', { method: 'PATCH', body: JSON.stringify(body) }),
+  sendOtp: (body) => request('/v1/auth/otp/send', { method: 'POST', body: JSON.stringify(body) }),
+  verifyOtp: (body) => request('/v1/auth/otp/verify', { method: 'POST', body: JSON.stringify(body) }),
+  updateMe: (body) => request('/v1/auth/me', { method: 'PATCH', body: JSON.stringify(body) }),
   getPrices: () => request('/v1/prices'),
   getAdvice: (soil, season, district) => request(`/v1/advisor?soil=${encodeURIComponent(soil)}&season=${encodeURIComponent(season)}&district=${encodeURIComponent(district)}`),
   scanLeaf: (file) => {

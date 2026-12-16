@@ -1,4 +1,6 @@
 import React, { useState } from "react";
+import { useNavigate } from "react-router-dom";
+import { api } from "../api.js";
 
 const CROP_DATA = {
   Paddy: {
@@ -57,9 +59,56 @@ const COST_COLORS = { seeds: "#15803D", fertilizer: "#D97706", pesticide: "#DC26
 function fmt(n) { return n?.toLocaleString("en-IN") || "0"; }
 
 export default function Profit() {
+  const navigate = useNavigate();
   const [crop, setCrop] = useState("Paddy");
   const [acres, setAcres] = useState(2);
   const [priceOverride, setPriceOverride] = useState("");
+  const [qtyKg, setQtyKg] = useState("1000");
+  const [offers, setOffers] = useState([
+    { label: "Local APMC Mandi", pricePerKg: "42", transportCost: "800", handlingCost: "300", commission: "600" },
+    { label: "Direct Wholesale Buyer", pricePerKg: "41", transportCost: "0", handlingCost: "200", commission: "0" },
+  ]);
+  const [compareResults, setCompareResults] = useState(null);
+  const [compareErr, setCompareErr] = useState("");
+
+  const runOfferCompare = async () => {
+    setCompareErr("");
+    const qty = Number(qtyKg);
+    if (!Number.isFinite(qty) || qty <= 0) return setCompareErr("Enter harvest weight in kg");
+    const parsedOffers = offers.map((o, idx) => ({
+      label: o.label.trim() || `Offer ${idx + 1}`,
+      pricePerKg: Number(o.pricePerKg),
+      transportCost: Number(o.transportCost) || 0,
+      handlingCost: Number(o.handlingCost) || 0,
+      commission: Number(o.commission) || 0,
+    }));
+    if (parsedOffers.some((o) => !Number.isFinite(o.pricePerKg) || o.pricePerKg <= 0)) {
+      return setCompareErr("Each offer needs a positive ₹/kg price");
+    }
+
+    if (api.isConfigured() && localStorage.getItem("mf_token")) {
+      try {
+        const res = await api.compareProfit({ quantityKg: qty, offers: parsedOffers });
+        return setCompareResults(res.results);
+      } catch {
+        // Fallback deterministic client calculation below
+      }
+    }
+
+    const localResults = parsedOffers
+      .map((o) => {
+        const grossSale = Number((qty * o.pricePerKg).toFixed(2));
+        const totalExpenses = Number((o.transportCost + o.handlingCost + o.commission).toFixed(2));
+        return {
+          label: o.label,
+          grossSale,
+          totalExpenses,
+          estimatedNetReturn: Number((grossSale - totalExpenses).toFixed(2)),
+        };
+      })
+      .sort((a, b) => b.estimatedNetReturn - a.estimatedNetReturn);
+    setCompareResults(localResults);
+  };
 
   const data = CROP_DATA[crop];
   const totalCostPerAcre = Object.values(data.costPerAcre).reduce((a, b) => a + b, 0);
@@ -73,9 +122,14 @@ export default function Profit() {
   return (
     <div className="min-h-screen bg-[#FAF6EE] pb-24">
       <div className="bg-white border-b border-[#E6DFD1] sticky top-0 z-30">
-        <div className="max-w-md mx-auto px-4 py-4">
-          <h1 className="text-lg font-bold text-[#1C241B] font-['Manrope']">Profit Calculator</h1>
-          <p className="text-xs text-[#5C665A] font-['Manrope']">Estimate your crop profit before sowing</p>
+        <div className="max-w-md mx-auto px-4 py-4 flex items-center gap-3">
+          <button onClick={() => navigate("/")} className="text-xs font-bold text-[#15803D] bg-[#ECF5EE] px-2.5 py-1.5 rounded-lg">
+            ← Home
+          </button>
+          <div>
+            <h1 className="text-lg font-bold text-[#1C241B] font-['Manrope']">Profit Calculator & Buyer Compare</h1>
+            <p className="text-xs text-[#5C665A] font-['Manrope']">Estimate crop ROI and compare net buyer offers</p>
+          </div>
         </div>
       </div>
 
@@ -194,6 +248,69 @@ export default function Profit() {
               );
             })}
           </div>
+        </div>
+
+        {/* True Buyer / Mandi Net-Return Comparator */}
+        <div className="bg-white border border-[#E6DFD1] rounded-2xl p-4 space-y-3">
+          <div>
+            <h3 className="font-bold text-[#1C241B] text-sm font-['Manrope']">Compare Buyer & Mandi Offers</h3>
+            <p className="text-[11px] text-[#5C665A]">Find which offer pays more after transport, loading, and commission.</p>
+          </div>
+          <div>
+            <label className="text-xs font-semibold text-[#5C665A] block mb-1">Harvest Quantity (kg)</label>
+            <input
+              type="number"
+              value={qtyKg}
+              onChange={(e) => setQtyKg(e.target.value)}
+              className="w-full bg-[#F9F5EE] border border-[#E6DFD1] rounded-xl px-3 py-2 text-xs font-bold"
+            />
+          </div>
+          {offers.map((offer, idx) => (
+            <div key={idx} className="bg-[#FAF6EE] border border-[#E6DFD1] rounded-xl p-2.5 space-y-2">
+              <input
+                type="text"
+                value={offer.label}
+                onChange={(e) => setOffers((prev) => prev.map((o, i) => (i === idx ? { ...o, label: e.target.value } : o)))}
+                placeholder="Buyer / Mandi Name"
+                className="w-full bg-white border border-[#E6DFD1] rounded-lg px-2.5 py-1.5 text-xs font-bold"
+              />
+              <div className="grid grid-cols-4 gap-1.5">
+                {[
+                  { key: "pricePerKg", label: "₹/kg" },
+                  { key: "transportCost", label: "Transport" },
+                  { key: "handlingCost", label: "Handling" },
+                  { key: "commission", label: "Comm." },
+                ].map((f) => (
+                  <div key={f.key}>
+                    <span className="text-[10px] text-[#6B7280] block">{f.label}</span>
+                    <input
+                      type="number"
+                      value={offer[f.key]}
+                      onChange={(e) => setOffers((prev) => prev.map((o, i) => (i === idx ? { ...o, [f.key]: e.target.value } : o)))}
+                      className="w-full bg-white border border-[#E6DFD1] rounded-lg px-2 py-1 text-xs"
+                    />
+                  </div>
+                ))}
+              </div>
+            </div>
+          ))}
+          {compareErr && <p className="text-xs font-semibold text-red-600">{compareErr}</p>}
+          <button onClick={runOfferCompare} className="w-full bg-[#15803D] text-white text-xs font-bold py-2.5 rounded-xl">
+            Calculate Best Net Return
+          </button>
+          {compareResults && (
+            <div className="space-y-1.5 pt-1">
+              {compareResults.map((r, i) => (
+                <div key={i} className={`flex items-center justify-between px-3 py-2 rounded-xl border ${i === 0 ? "bg-[#F0FDF4] border-[#86EFAC]" : "bg-[#FAF6EE] border-[#E6DFD1]"}`}>
+                  <div>
+                    <p className="text-xs font-bold text-[#1C241B]">{i === 0 ? "🏆 " : ""}{r.label}</p>
+                    <p className="text-[10px] text-[#6B7280]">Gross ₹{fmt(r.grossSale)} · Expenses ₹{fmt(r.totalExpenses)}</p>
+                  </div>
+                  <p className="text-sm font-extrabold text-[#15803D]">₹{fmt(r.estimatedNetReturn)}</p>
+                </div>
+              ))}
+            </div>
+          )}
         </div>
 
         <div className="bg-[#FFFBEB] border border-[#FDE68A] rounded-2xl p-3">

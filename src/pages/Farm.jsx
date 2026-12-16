@@ -1,4 +1,6 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
+import { useNavigate } from "react-router-dom";
+import { api } from "../api.js";
 
 const CROP_TEMPLATES = {
   Paddy: [
@@ -56,146 +58,377 @@ const CROP_TEMPLATES = {
 };
 
 const CROPS = Object.keys(CROP_TEMPLATES);
+const SOIL_TYPES = ["loamy", "clay", "black", "sandy", "alluvial", "other"];
+const WATER_SOURCES = ["borewell", "canal", "well", "river", "rainfed"];
 
-function getToday() { return new Date().toISOString().split("T")[0]; }
+function getToday() {
+  return new Date().toISOString().split("T")[0];
+}
+
+function getFutureDate(days = 90) {
+  return new Date(Date.now() + days * 86400000).toISOString().split("T")[0];
+}
+
+function buildTasks(crop, sowDate) {
+  const list = CROP_TEMPLATES[crop] || CROP_TEMPLATES.Paddy;
+  const baseMs = new Date(sowDate || getToday()).getTime();
+  return list.map((t, i) => ({
+    ...t,
+    id: i,
+    done: false,
+    dueDate: new Date(baseMs + t.day * 86400000).toLocaleDateString("en-IN"),
+  }));
+}
 
 export default function Farm() {
+  const navigate = useNavigate();
   const [plots, setPlots] = useState(() => {
     try { return JSON.parse(localStorage.getItem("mf_plots")) || []; } catch { return []; }
   });
+  const [harvests, setHarvests] = useState(() => {
+    try { return JSON.parse(localStorage.getItem("mf_harvests")) || []; } catch { return []; }
+  });
+  const [cloudSynced, setCloudSynced] = useState(false);
   const [adding, setAdding] = useState(false);
-  const [newPlot, setNewPlot] = useState({ name: "", crop: "Paddy", area: "", sowDate: getToday() });
+  const [addingHarvest, setAddingHarvest] = useState(false);
+  const [statusMsg, setStatusMsg] = useState("");
+  const [newPlot, setNewPlot] = useState({
+    name: "",
+    crop: "Paddy",
+    area: "",
+    district: "Guntur",
+    soilType: "loamy",
+    waterSource: "borewell",
+    sowDate: getToday(),
+  });
+  const [newHarvest, setNewHarvest] = useState({
+    cropName: "Paddy",
+    sowingDate: getToday(),
+    expectedHarvestDate: getFutureDate(105),
+    estimatedQuantityKg: "1500",
+  });
   const [selected, setSelected] = useState(null);
 
-  const savePlots = (p) => { setPlots(p); localStorage.setItem("mf_plots", JSON.stringify(p)); };
+  const notify = (msg) => {
+    setStatusMsg(msg);
+    setTimeout(() => setStatusMsg(""), 3000);
+  };
 
-  const addPlot = () => {
-    if (!newPlot.name.trim()) return;
-    const tasks = CROP_TEMPLATES[newPlot.crop].map((t, i) => ({
-      ...t, id: i, done: false,
-      dueDate: new Date(new Date(newPlot.sowDate).getTime() + t.day * 86400000).toLocaleDateString("en-IN"),
-    }));
-    const plot = { id: Date.now(), ...newPlot, tasks };
-    const next = [plot, ...plots];
-    savePlots(next);
+  useEffect(() => {
+    if (!api.isConfigured() || !localStorage.getItem("mf_token")) return;
+    let active = true;
+    Promise.all([api.getFarms(), api.getHarvests()])
+      .then(([farmsRes, harvestsRes]) => {
+        if (!active) return;
+        const remoteFarms = (farmsRes?.farms || []).map((f) => {
+          const existing = plots.find((p) => p.id === f._id);
+          const crop = f.crops?.[0]?.cropName || existing?.crop || "Paddy";
+          return {
+            id: f._id,
+            name: f.name,
+            crop,
+            area: f.landSizeAcres || "",
+            district: f.location?.district || "",
+            soilType: f.soilType || "loamy",
+            waterSource: f.waterSource || "rainfed",
+            sowDate: existing?.sowDate || f.createdAt || getToday(),
+            tasks: existing?.tasks || buildTasks(crop, f.createdAt),
+            fromCloud: true,
+          };
+        });
+        if (remoteFarms.length > 0) {
+          setPlots(remoteFarms);
+          localStorage.setItem("mf_plots", JSON.stringify(remoteFarms));
+        }
+        if (Array.isArray(harvestsRes?.harvests)) {
+          setHarvests(harvestsRes.harvests);
+          localStorage.setItem("mf_harvests", JSON.stringify(harvestsRes.harvests));
+        }
+        setCloudSynced(true);
+      })
+      .catch(() => {});
+    return () => { active = false; };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  const savePlots = (p) => {
+    setPlots(p);
+    localStorage.setItem("mf_plots", JSON.stringify(p));
+  };
+
+  const saveHarvests = (h) => {
+    setHarvests(h);
+    localStorage.setItem("mf_harvests", JSON.stringify(h));
+  };
+
+  const addPlot = async () => {
+    if (!newPlot.name.trim()) return notify("Enter a farm or plot name");
+    const tasks = buildTasks(newPlot.crop, newPlot.sowDate);
+    let createdId = Date.now();
+    let isCloud = false;
+
+    if (api.isConfigured() && localStorage.getItem("mf_token")) {
+      try {
+        const res = await api.createFarm({
+          name: newPlot.name.trim(),
+          landSizeAcres: Number(newPlot.area) || 0,
+          soilType: newPlot.soilType,
+          waterSource: newPlot.waterSource,
+          location: { type: "Point", coordinates: [80.4365, 16.3067], district: newPlot.district.trim() },
+        });
+        createdId = res.farm._id;
+        isCloud = true;
+      } catch (err) {
+        return notify(err?.message || "Could not save farm to server");
+      }
+    }
+
+    const plot = { id: createdId, ...newPlot, tasks, fromCloud: isCloud };
+    savePlots([plot, ...plots]);
     setAdding(false);
     setSelected(plot.id);
-    setNewPlot({ name: "", crop: "Paddy", area: "", sowDate: getToday() });
+    setNewPlot({ ...newPlot, name: "", area: "", sowDate: getToday() });
+    notify(isCloud ? "Farm saved to your MongoDB account." : "Farm added to local schedule.");
   };
 
   const toggleTask = (plotId, taskId) => {
     const next = plots.map((p) =>
       p.id === plotId
-        ? { ...p, tasks: p.tasks.map((t) => t.id === taskId ? { ...t, done: !t.done } : t) }
+        ? { ...p, tasks: p.tasks.map((t) => (t.id === taskId ? { ...t, done: !t.done } : t)) }
         : p
     );
     savePlots(next);
   };
 
-  const deletePlot = (plotId) => {
-    const next = plots.filter((p) => p.id !== plotId);
-    savePlots(next);
+  const deletePlot = async (plotId) => {
+    const target = plots.find((p) => p.id === plotId);
+    if (target?.fromCloud && api.isConfigured() && localStorage.getItem("mf_token")) {
+      try {
+        await api.deleteFarm(plotId);
+      } catch (err) {
+        return notify(err?.message || "Unable to remove farm from server");
+      }
+    }
+    savePlots(plots.filter((p) => p.id !== plotId));
     if (selected === plotId) setSelected(null);
   };
 
+  const addHarvestPlan = async (farmId) => {
+    const qty = Number(newHarvest.estimatedQuantityKg);
+    if (!newHarvest.cropName.trim() || !Number.isFinite(qty) || qty < 0) {
+      return notify("Enter valid crop name and estimated kg quantity");
+    }
+    if (new Date(newHarvest.expectedHarvestDate) <= new Date(newHarvest.sowingDate)) {
+      return notify("Expected harvest date must be after sowing date");
+    }
+
+    if (api.isConfigured() && localStorage.getItem("mf_token") && typeof farmId === "string") {
+      try {
+        const res = await api.createHarvest({
+          farm: farmId,
+          cropName: newHarvest.cropName.trim(),
+          sowingDate: newHarvest.sowingDate,
+          expectedHarvestDate: newHarvest.expectedHarvestDate,
+          estimatedQuantityKg: qty,
+        });
+        saveHarvests([res.harvest, ...harvests]);
+        setAddingHarvest(false);
+        return notify("Harvest plan saved to cloud.");
+      } catch (err) {
+        return notify(err?.message || "Could not create harvest record");
+      }
+    }
+
+    saveHarvests([
+      {
+        _id: `local-${Date.now()}`,
+        farm: { _id: farmId, name: plots.find((p) => p.id === farmId)?.name || "Farm" },
+        cropName: newHarvest.cropName.trim(),
+        sowingDate: newHarvest.sowingDate,
+        expectedHarvestDate: newHarvest.expectedHarvestDate,
+        estimatedQuantityKg: qty,
+        status: "planned",
+      },
+      ...harvests,
+    ]);
+    setAddingHarvest(false);
+    notify("Harvest batch planned locally.");
+  };
+
+  const advanceHarvestStatus = async (h) => {
+    const order = ["planned", "growing", "ready", "harvested"];
+    const nextStatus = order[Math.min(order.length - 1, order.indexOf(h.status) + 1)];
+    if (api.isConfigured() && localStorage.getItem("mf_token") && !String(h._id).startsWith("local-")) {
+      try {
+        const res = await api.updateHarvest(h._id, { status: nextStatus });
+        saveHarvests(harvests.map((x) => (x._id === h._id ? res.harvest : x)));
+        return;
+      } catch {
+        // Fallback update error notification
+      }
+    }
+    saveHarvests(harvests.map((x) => (x._id === h._id ? { ...x, status: nextStatus } : x)));
+  };
+
   const selectedPlot = plots.find((p) => p.id === selected);
+  const plotHarvests = harvests.filter((h) => (h.farm?._id || h.farm) === selectedPlot?.id);
   const doneTasks = selectedPlot?.tasks.filter((t) => t.done).length || 0;
   const totalTasks = selectedPlot?.tasks.length || 0;
   const pct = totalTasks ? Math.round((doneTasks / totalTasks) * 100) : 0;
 
   return (
-    <div className="min-h-screen bg-[#FAF6EE] pb-24">
-      <div className="bg-white border-b border-[#E6DFD1] sticky top-0 z-30">
-        <div className="max-w-md mx-auto px-4 py-4 flex items-center justify-between">
-          <div>
-            <h1 className="text-lg font-bold text-[#1C241B] font-['Manrope']">My Farm</h1>
-            <p className="text-xs text-[#5C665A] font-['Manrope']">{plots.length} plot{plots.length !== 1 ? "s" : ""} managed</p>
+    <div className="min-h-screen bg-[#FAF6EE] dark:bg-[#181818] pb-24">
+      <div className="bg-white dark:bg-[#212422] border-b border-[#E6DFD1] dark:border-[#2F3531] sticky top-0 z-30">
+        <div className="max-w-2xl mx-auto px-4 py-4 flex items-center justify-between gap-2">
+          <div className="flex items-center gap-3">
+            <button onClick={() => navigate("/")} className="text-xs font-bold text-[#15803D] dark:text-[#86EFAC] bg-[#ECF5EE] dark:bg-[#18291F] px-2.5 py-1.5 rounded-lg">
+              ← Home
+            </button>
+            <div>
+              <h1 className="text-lg font-extrabold text-[#1C241B] dark:text-white font-heading">My Multiple Farms</h1>
+              <p className="text-xs text-[#5C665A] dark:text-[#9CA3AF]">
+                {plots.length} farm{plots.length !== 1 ? "s" : ""} · {cloudSynced ? "Cloud Synced" : "Local Mode"}
+              </p>
+            </div>
           </div>
-          <button onClick={() => setAdding(true)}
-            className="bg-[#15803D] text-white text-xs font-bold font-['Manrope'] px-3 py-2 rounded-xl active:scale-95 transition-transform">
-            + Add Plot
+          <button
+            onClick={() => setAdding(true)}
+            className="bg-[#15803D] text-white text-xs font-bold font-heading px-3.5 py-2.5 rounded-xl active:scale-95 transition-transform"
+          >
+            + Add Farm
           </button>
         </div>
       </div>
 
-      <div className="max-w-md mx-auto px-4 pt-4 space-y-4">
-        {/* Add plot form */}
+      <div className="max-w-2xl mx-auto px-4 pt-4 space-y-4">
+        {statusMsg && (
+          <div className="bg-[#ECF5EE] border border-[#86EFAC] text-[#15803D] text-xs font-bold px-4 py-2.5 rounded-xl">
+            {statusMsg}
+          </div>
+        )}
+
         {adding && (
-          <div className="bg-white border border-[#E6DFD1] rounded-2xl p-4 space-y-3">
+          <div className="bg-white dark:bg-[#212422] border border-[#E6DFD1] dark:border-[#2F3531] rounded-2xl p-4 space-y-3">
             <div className="flex items-center justify-between">
-              <h2 className="font-bold text-[#1C241B] text-sm font-['Manrope']">Add New Plot</h2>
+              <h2 className="font-bold text-[#1C241B] dark:text-white text-sm">Add New Farm / Plot</h2>
               <button onClick={() => setAdding(false)} className="text-[#9CA3AF] text-xl">✕</button>
             </div>
-            {[
-              { label: "Plot Name", key: "name", placeholder: "e.g. North Field", type: "text" },
-              { label: "Area (acres)", key: "area", placeholder: "e.g. 3", type: "number" },
-            ].map((f) => (
-              <div key={f.key}>
-                <label className="text-xs font-semibold text-[#5C665A] font-['Manrope'] block mb-1">{f.label}</label>
-                <input type={f.type} placeholder={f.placeholder} value={newPlot[f.key]}
-                  onChange={(e) => setNewPlot((n) => ({ ...n, [f.key]: e.target.value }))}
-                  className="w-full bg-[#F9F5EE] border border-[#E6DFD1] rounded-xl px-3 py-2.5 text-sm text-[#1C241B] font-['Manrope'] outline-none focus:ring-2 focus:ring-[#15803D]/30" />
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label className="text-xs font-semibold text-[#5C665A] block mb-1">Farm Name (పొలం పేరు)</label>
+                <input
+                  type="text"
+                  placeholder="e.g. North Canal Field"
+                  value={newPlot.name}
+                  onChange={(e) => setNewPlot((n) => ({ ...n, name: e.target.value }))}
+                  className="w-full bg-[#F9F5EE] dark:bg-[#181818] border border-[#E6DFD1] dark:border-[#2F3531] rounded-xl px-3 py-2.5 text-sm outline-none"
+                />
               </div>
-            ))}
+              <div>
+                <label className="text-xs font-semibold text-[#5C665A] block mb-1">Land Size (Acres)</label>
+                <input
+                  type="number"
+                  placeholder="e.g. 3.5"
+                  value={newPlot.area}
+                  onChange={(e) => setNewPlot((n) => ({ ...n, area: e.target.value }))}
+                  className="w-full bg-[#F9F5EE] dark:bg-[#181818] border border-[#E6DFD1] dark:border-[#2F3531] rounded-xl px-3 py-2.5 text-sm outline-none"
+                />
+              </div>
+              <div>
+                <label className="text-xs font-semibold text-[#5C665A] block mb-1">Soil Type</label>
+                <select
+                  value={newPlot.soilType}
+                  onChange={(e) => setNewPlot((n) => ({ ...n, soilType: e.target.value }))}
+                  className="w-full bg-[#F9F5EE] dark:bg-[#181818] border border-[#E6DFD1] dark:border-[#2F3531] rounded-xl px-3 py-2.5 text-xs outline-none"
+                >
+                  {SOIL_TYPES.map((s) => <option key={s} value={s}>{s.toUpperCase()}</option>)}
+                </select>
+              </div>
+              <div>
+                <label className="text-xs font-semibold text-[#5C665A] block mb-1">Water Source</label>
+                <select
+                  value={newPlot.waterSource}
+                  onChange={(e) => setNewPlot((n) => ({ ...n, waterSource: e.target.value }))}
+                  className="w-full bg-[#F9F5EE] dark:bg-[#181818] border border-[#E6DFD1] dark:border-[#2F3531] rounded-xl px-3 py-2.5 text-xs outline-none"
+                >
+                  {WATER_SOURCES.map((w) => <option key={w} value={w}>{w.toUpperCase()}</option>)}
+                </select>
+              </div>
+            </div>
+
             <div>
-              <label className="text-xs font-semibold text-[#5C665A] font-['Manrope'] block mb-1">Crop</label>
-              <div className="grid grid-cols-3 gap-2">
+              <label className="text-xs font-semibold text-[#5C665A] block mb-1">Primary Crop</label>
+              <div className="grid grid-cols-3 sm:grid-cols-5 gap-2">
                 {CROPS.map((c) => (
-                  <button key={c} onClick={() => setNewPlot((n) => ({ ...n, crop: c }))}
-                    className={`py-2 rounded-xl text-xs font-bold font-['Manrope'] border transition-all ${newPlot.crop === c ? "bg-[#15803D] text-white border-[#15803D]" : "bg-[#F9F5EE] text-[#5C665A] border-[#E6DFD1]"}`}>
+                  <button
+                    key={c}
+                    onClick={() => setNewPlot((n) => ({ ...n, crop: c }))}
+                    className={`py-2 rounded-xl text-xs font-bold border ${
+                      newPlot.crop === c ? "bg-[#15803D] text-white border-[#15803D]" : "bg-[#F9F5EE] dark:bg-[#181818] text-[#5C665A] border-[#E6DFD1]"
+                    }`}
+                  >
                     {c}
                   </button>
                 ))}
               </div>
             </div>
             <div>
-              <label className="text-xs font-semibold text-[#5C665A] font-['Manrope'] block mb-1">Sowing Date</label>
-              <input type="date" value={newPlot.sowDate}
+              <label className="text-xs font-semibold text-[#5C665A] block mb-1">Sowing Date</label>
+              <input
+                type="date"
+                value={newPlot.sowDate}
                 onChange={(e) => setNewPlot((n) => ({ ...n, sowDate: e.target.value }))}
-                className="w-full bg-[#F9F5EE] border border-[#E6DFD1] rounded-xl px-3 py-2.5 text-sm text-[#1C241B] font-['Manrope'] outline-none" />
+                className="w-full bg-[#F9F5EE] dark:bg-[#181818] border border-[#E6DFD1] dark:border-[#2F3531] rounded-xl px-3 py-2.5 text-sm outline-none"
+              />
             </div>
-            <button onClick={addPlot}
-              className="w-full bg-[#15803D] text-white font-bold font-['Manrope'] py-3 rounded-xl text-sm active:scale-[0.98] transition-transform">
-              Create Plot & Generate Calendar
+            <button onClick={addPlot} className="w-full bg-[#15803D] text-white font-bold py-3 rounded-xl text-sm">
+              Save Farm & Generate Activity Calendar
             </button>
           </div>
         )}
 
-        {/* Empty */}
         {plots.length === 0 && !adding && (
-          <div className="text-center py-16">
+          <div className="text-center py-14 bg-white dark:bg-[#212422] border border-[#E6DFD1] dark:border-[#2F3531] rounded-2xl p-6">
             <div className="text-5xl mb-3">🌱</div>
-            <p className="font-bold text-[#1C241B] font-['Manrope'] text-sm">No plots yet</p>
-            <p className="text-xs text-[#5C665A] font-['Manrope'] mt-1">Add your first plot to generate a crop calendar</p>
-            <button onClick={() => setAdding(true)}
-              className="mt-4 bg-[#15803D] text-white text-sm font-bold font-['Manrope'] px-6 py-2.5 rounded-xl">
-              Add Plot
+            <p className="font-bold text-[#1C241B] dark:text-white text-sm">No farms added yet</p>
+            <p className="text-xs text-[#5C665A] dark:text-[#9CA3AF] mt-1">
+              Add multiple farms (Paddy, Chilli, Cotton, Maize) to track tasks and plan harvests for sale.
+            </p>
+            <button onClick={() => setAdding(true)} className="mt-4 bg-[#15803D] text-white text-sm font-bold px-6 py-2.5 rounded-xl">
+              + Add Your First Farm
             </button>
           </div>
         )}
 
-        {/* Plot list */}
         {plots.length > 0 && (
-          <div className="space-y-2">
+          <div className="space-y-2.5">
             {plots.map((p) => {
               const done = p.tasks.filter((t) => t.done).length;
               const pctDone = p.tasks.length ? Math.round((done / p.tasks.length) * 100) : 0;
               return (
-                <button key={p.id} onClick={() => setSelected(selected === p.id ? null : p.id)}
-                  className={`w-full bg-white border rounded-2xl p-4 text-left transition-all ${selected === p.id ? "border-[#15803D]" : "border-[#E6DFD1]"}`}>
+                <button
+                  key={p.id}
+                  onClick={() => setSelected(selected === p.id ? null : p.id)}
+                  className={`w-full bg-white dark:bg-[#212422] border rounded-2xl p-4 text-left transition-all ${
+                    selected === p.id ? "border-[#15803D]" : "border-[#E6DFD1] dark:border-[#2F3531]"
+                  }`}
+                >
                   <div className="flex items-center justify-between mb-2">
-                    <div className="flex items-center gap-2">
-                      <span className="font-bold text-[#1C241B] text-sm font-['Manrope']">{p.name}</span>
-                      <span className="text-[10px] bg-[#F3EDE0] text-[#5C665A] font-semibold font-['Manrope'] px-2 py-0.5 rounded-lg">{p.crop}</span>
+                    <div className="flex items-center gap-2 flex-wrap">
+                      <span className="font-bold text-[#1C241B] dark:text-white text-sm">{p.name}</span>
+                      <span className="text-[10px] bg-[#ECF5EE] text-[#15803D] font-bold px-2 py-0.5 rounded-lg">{p.crop}</span>
+                      {p.soilType && <span className="text-[10px] text-[#6B7280] uppercase">{p.soilType} · {p.waterSource}</span>}
                     </div>
-                    <span className="text-xs font-bold text-[#15803D] font-['Manrope']">{pctDone}%</span>
+                    <span className="text-xs font-bold text-[#15803D]">{pctDone}%</span>
                   </div>
                   <div className="h-1.5 bg-[#F3EDE0] rounded-full overflow-hidden">
                     <div className="h-full bg-[#15803D] rounded-full transition-all" style={{ width: `${pctDone}%` }} />
                   </div>
                   <div className="flex items-center justify-between mt-1.5">
-                    <span className="text-[10px] text-[#9CA3AF] font-['Manrope']">{p.area ? `${p.area} acres` : ""} · Sown {new Date(p.sowDate).toLocaleDateString("en-IN")}</span>
-                    <span className="text-[10px] text-[#9CA3AF] font-['Manrope']">{done}/{p.tasks.length} tasks</span>
+                    <span className="text-[10px] text-[#9CA3AF]">
+                      {p.area ? `${p.area} acres` : "Size unset"} {p.district ? `· ${p.district}` : ""}
+                    </span>
+                    <span className="text-[10px] text-[#9CA3AF]">{done}/{p.tasks.length} tasks</span>
                   </div>
                 </button>
               );
@@ -203,37 +436,118 @@ export default function Farm() {
           </div>
         )}
 
-        {/* Task calendar */}
         {selectedPlot && (
-          <div className="bg-white border border-[#E6DFD1] rounded-2xl overflow-hidden">
-            <div className="px-4 py-3 border-b border-[#F3EDE0] flex items-center justify-between">
-              <div>
-                <h2 className="font-bold text-[#1C241B] text-sm font-['Manrope']">{selectedPlot.name} · Activity Calendar</h2>
-                <div className="flex items-center gap-2 mt-0.5">
-                  <div className="h-1 w-16 bg-[#F3EDE0] rounded-full overflow-hidden">
-                    <div className="h-full bg-[#15803D] rounded-full" style={{ width: `${pct}%` }} />
-                  </div>
-                  <span className="text-[10px] text-[#9CA3AF] font-['Manrope']">{doneTasks}/{totalTasks} done</span>
+          <div className="space-y-4">
+            <div className="bg-white dark:bg-[#212422] border border-[#E6DFD1] dark:border-[#2F3531] rounded-2xl overflow-hidden">
+              <div className="px-4 py-3 border-b border-[#F3EDE0] dark:border-[#2F3531] flex items-center justify-between">
+                <div>
+                  <h2 className="font-bold text-[#1C241B] dark:text-white text-sm">{selectedPlot.name} · Tasks & Harvest</h2>
+                  <p className="text-[10px] text-[#9CA3AF]">{doneTasks}/{totalTasks} tasks complete ({pct}%)</p>
+                </div>
+                <div className="flex items-center gap-2">
+                  <button
+                    onClick={() => navigate("/sell")}
+                    className="text-xs font-bold bg-[#15803D] text-white px-2.5 py-1.5 rounded-xl"
+                  >
+                    Sell Harvest →
+                  </button>
+                  <button
+                    onClick={() => deletePlot(selectedPlot.id)}
+                    className="text-xs text-[#DC2626] font-semibold bg-[#FEF2F2] border border-[#FECACA] px-2.5 py-1.5 rounded-xl"
+                  >
+                    Delete
+                  </button>
                 </div>
               </div>
-              <button onClick={() => deletePlot(selectedPlot.id)}
-                className="text-xs text-[#DC2626] font-semibold font-['Manrope'] bg-[#FEF2F2] border border-[#FECACA] px-2.5 py-1 rounded-xl">
-                Delete
-              </button>
-            </div>
-            <div className="divide-y divide-[#F3EDE0]">
-              {selectedPlot.tasks.map((task) => (
-                <button key={task.id} onClick={() => toggleTask(selectedPlot.id, task.id)}
-                  className="w-full px-4 py-3 flex items-center gap-3 text-left hover:bg-[#F9F5EE] transition-colors">
-                  <div className={`w-5 h-5 rounded-lg border-2 flex-shrink-0 flex items-center justify-center transition-all ${task.done ? "bg-[#15803D] border-[#15803D]" : "border-[#D1D5DB]"}`}>
-                    {task.done && <svg className="w-3 h-3 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={3} d="M5 13l4 4L19 7"/></svg>}
+
+              {/* Harvest Batches for selected farm */}
+              <div className="p-4 bg-[#F6FAF6] dark:bg-[#181818] border-b border-[#E6DFD1] dark:border-[#2F3531] space-y-2.5">
+                <div className="flex items-center justify-between">
+                  <p className="text-xs font-extrabold text-[#15803D] uppercase tracking-wider">Planned Harvest Batches</p>
+                  <button onClick={() => setAddingHarvest(!addingHarvest)} className="text-xs font-bold text-[#15803D]">
+                    {addingHarvest ? "Cancel" : "+ Plan Harvest"}
+                  </button>
+                </div>
+
+                {addingHarvest && (
+                  <div className="bg-white dark:bg-[#212422] border border-[#DCE6DE] rounded-xl p-3 space-y-2">
+                    <div className="grid grid-cols-2 gap-2">
+                      <input
+                        type="text"
+                        placeholder="Crop Name"
+                        value={newHarvest.cropName}
+                        onChange={(e) => setNewHarvest({ ...newHarvest, cropName: e.target.value })}
+                        className="bg-[#F9F5EE] dark:bg-[#181818] border border-[#E6DFD1] rounded-lg px-2.5 py-2 text-xs"
+                      />
+                      <input
+                        type="number"
+                        placeholder="Est. Yield (kg)"
+                        value={newHarvest.estimatedQuantityKg}
+                        onChange={(e) => setNewHarvest({ ...newHarvest, estimatedQuantityKg: e.target.value })}
+                        className="bg-[#F9F5EE] dark:bg-[#181818] border border-[#E6DFD1] rounded-lg px-2.5 py-2 text-xs"
+                      />
+                      <input
+                        type="date"
+                        value={newHarvest.sowingDate}
+                        onChange={(e) => setNewHarvest({ ...newHarvest, sowingDate: e.target.value })}
+                        className="bg-[#F9F5EE] dark:bg-[#181818] border border-[#E6DFD1] rounded-lg px-2.5 py-2 text-xs"
+                      />
+                      <input
+                        type="date"
+                        value={newHarvest.expectedHarvestDate}
+                        onChange={(e) => setNewHarvest({ ...newHarvest, expectedHarvestDate: e.target.value })}
+                        className="bg-[#F9F5EE] dark:bg-[#181818] border border-[#E6DFD1] rounded-lg px-2.5 py-2 text-xs"
+                      />
+                    </div>
+                    <button onClick={() => addHarvestPlan(selectedPlot.id)} className="w-full bg-[#15803D] text-white text-xs font-bold py-2 rounded-lg">
+                      Save Harvest Batch
+                    </button>
                   </div>
-                  <div className="flex-1 min-w-0">
-                    <div className={`text-xs font-semibold font-['Manrope'] ${task.done ? "line-through text-[#9CA3AF]" : "text-[#1C241B]"}`}>{task.task}</div>
-                    <div className="text-[10px] text-[#9CA3AF] font-['Manrope'] mt-0.5">Day {task.day} · {task.dueDate}</div>
+                )}
+
+                {plotHarvests.length === 0 ? (
+                  <p className="text-[11px] text-[#6B7280]">No harvest batches recorded yet for this farm.</p>
+                ) : (
+                  <div className="space-y-1.5">
+                    {plotHarvests.map((h) => (
+                      <div key={h._id} className="bg-white dark:bg-[#212422] border border-[#DCE6DE] dark:border-[#2F3531] rounded-xl px-3 py-2 flex items-center justify-between gap-2">
+                        <div>
+                          <p className="text-xs font-bold text-[#1A1A1A] dark:text-white">
+                            {h.cropName} · {h.estimatedQuantityKg} kg
+                          </p>
+                          <p className="text-[10px] text-[#6B7280]">
+                            Expected: {new Date(h.expectedHarvestDate).toLocaleDateString("en-IN")}
+                          </p>
+                        </div>
+                        <button
+                          onClick={() => advanceHarvestStatus(h)}
+                          className="text-[10px] font-bold uppercase px-2.5 py-1 rounded-lg bg-[#ECF5EE] text-[#15803D]"
+                        >
+                          {h.status} ›
+                        </button>
+                      </div>
+                    ))}
                   </div>
-                </button>
-              ))}
+                )}
+              </div>
+
+              <div className="divide-y divide-[#F3EDE0] dark:divide-[#2F3531]">
+                {selectedPlot.tasks.map((task) => (
+                  <button
+                    key={task.id}
+                    onClick={() => toggleTask(selectedPlot.id, task.id)}
+                    className="w-full px-4 py-3 flex items-center gap-3 text-left hover:bg-[#F9F5EE] dark:hover:bg-[#181818]"
+                  >
+                    <div className={`w-5 h-5 rounded-lg border-2 flex-shrink-0 flex items-center justify-center ${task.done ? "bg-[#15803D] border-[#15803D]" : "border-[#D1D5DB]"}`}>
+                      {task.done && <svg className="w-3 h-3 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={3} d="M5 13l4 4L19 7" /></svg>}
+                    </div>
+                    <div className="flex-1 min-w-0">
+                      <div className={`text-xs font-semibold ${task.done ? "line-through text-[#9CA3AF]" : "text-[#1C241B] dark:text-white"}`}>{task.task}</div>
+                      <div className="text-[10px] text-[#9CA3AF] mt-0.5">Day {task.day} · {task.dueDate}</div>
+                    </div>
+                  </button>
+                ))}
+              </div>
             </div>
           </div>
         )}

@@ -308,15 +308,17 @@ export default function Home({ dark, toggleTheme }) {
             {[
               { label: "Home Marketplace", path: "/", active: true },
               { label: "All Market Products", path: "/market" },
+              { label: "Multiple Farms", path: "/farm" },
+              { label: "Student Hub", path: "/students" },
               { label: "Farmer Messages", path: "/messages" },
               { label: "Transport & Storage", path: "/transport" },
               { label: "Crop Research Library", path: "/research" },
               { label: "Weather & Wind", path: "/weather" },
               { label: "Mandi Prices", path: "/mandi" },
               { label: "Seller Centre", path: "/sell" },
-              { label: "Plant Doctor Scan", path: "/scan" },
+              { label: "Crop Doctor 2.0", path: "/scan" },
               { label: "Mana AI (Telugu/EN)", path: "/ai" },
-              { label: "Profit Calculator", path: "/profit" },
+              { label: "Profit & Offer Compare", path: "/profit" },
               { label: "Gov Schemes", path: "/schemes" },
             ].map((item) => (
               <button
@@ -366,13 +368,42 @@ export default function Home({ dark, toggleTheme }) {
               </p>
             </div>
             <div className="flex flex-wrap gap-2">
-              <button onClick={() => navigate("/farm")} className="bg-[#F6FAF6] dark:bg-[#181818] border border-[#DCE6DE] dark:border-[#2F3531] text-xs font-bold px-3 py-2 rounded-xl">
-                🗓️ My Farm ({farmPlots.length})
+              <button onClick={() => navigate("/farm")} className="bg-[#F6FAF6] dark:bg-[#181818] border border-[#DCE6DE] dark:border-[#2F3531] text-xs font-bold px-3.5 py-2.5 rounded-xl">
+                🗓️ My Farms ({farmPlots.length})
               </button>
-              <button onClick={() => navigate("/scan")} className="bg-[#15803D] text-white text-xs font-bold px-3 py-2 rounded-xl">
-                🔬 Scan Crop
+              <button onClick={() => navigate("/students")} className="bg-[#FFFBEB] border border-[#FDE68A] text-[#92400E] text-xs font-bold px-3.5 py-2.5 rounded-xl">
+                🎓 Student Hub
+              </button>
+              <button onClick={() => navigate("/scan")} className="bg-[#15803D] text-white text-xs font-bold px-3.5 py-2.5 rounded-xl">
+                🔬 Crop Doctor
               </button>
             </div>
+          </div>
+
+          {/* Easy Access Bilingual Tiles for Farmers, Elders & Students */}
+          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5">
+            {[
+              { emoji: "🛒", te: "మార్కెట్", en: "Buy & Sell", path: "/market" },
+              { emoji: "🚜", te: "నా పొలాలు", en: "My Farms", path: "/farm" },
+              { emoji: "🔬", te: "ఆకు పరీక్ష", en: "Crop Doctor", path: "/scan" },
+              { emoji: "🌤️", te: "వాతావరణం", en: "Weather", path: "/weather" },
+              { emoji: "🎓", te: "విద్యార్థులు", en: "Student Hub", path: "/students" },
+              { emoji: "🎙️", te: "మాట్లాడి అడగండి", en: "Voice Mana AI", path: "/ai" },
+            ].map((tile) => (
+              <button
+                key={tile.path}
+                onClick={() => navigate(tile.path)}
+                className="bg-white dark:bg-[#212422] border border-[#DCE6DE] dark:border-[#2F3531] hover:border-[#15803D] rounded-2xl p-3 text-left flex items-center gap-2.5 transition-colors active:scale-[0.98]"
+              >
+                <span className="w-10 h-10 rounded-xl bg-[#ECF5EE] dark:bg-[#18291F] flex items-center justify-center text-xl flex-shrink-0">
+                  {tile.emoji}
+                </span>
+                <div className="min-w-0">
+                  <p className="text-xs font-extrabold text-[#15803D] dark:text-[#86EFAC] truncate">{tile.te}</p>
+                  <p className="text-[11px] font-bold text-[#1A1A1A] dark:text-white truncate">{tile.en}</p>
+                </div>
+              </button>
+            ))}
           </div>
 
           {/* Quick Intelligence Strip (Weather + Crop Research + Mandi + Mana AI) */}
