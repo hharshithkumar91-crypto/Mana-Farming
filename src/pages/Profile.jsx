@@ -28,69 +28,71 @@ export default function Profile({ dark, toggleTheme }) {
   const [saved, setSaved] = useState(false);
   const apiUrl = import.meta.env.VITE_API_URL;
 
-  const isSignedIn = Boolean(profile.signedIn || profile.name || profile.phone);
+  const isSignedIn = Boolean(profile.signedIn && localStorage.getItem("mf_token"));
 
   const sendOtpRequest = async () => {
     setAuthError("");
-    if (authInput.phone.length !== 10) return setAuthError("Enter a valid 10-digit Indian mobile number");
-    if (apiUrl) {
-      try {
-        const res = await fetch(`${apiUrl}/v1/auth/otp/send`, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ phone: authInput.phone }),
-        });
-        const data = await res.json();
-        if (!res.ok) return setAuthError(data.error || "Failed to send OTP");
-      } catch {
-        return setAuthError("Unable to reach authentication server");
-      }
+    if (!apiUrl) return setAuthError("Secure sign-in is unavailable: the authentication server is not configured. Demo sign-in has been disabled.");
+    if (!/^\\d{10}$/.test(authInput.phone)) return setAuthError("Enter a valid 10-digit Indian mobile number");
+    try {
+      const res = await fetch(`${apiUrl}/v1/auth/otp/send`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ phone: authInput.phone }),
+      });
+      const data = await res.json();
+      if (!res.ok) return setAuthError(data.error || "Failed to send OTP");
+      setOtpSent(true);
+    } catch {
+      setAuthError("Unable to reach authentication server");
     }
-    setOtpSent(true);
   };
 
   const handleSignIn = async (method) => {
     setAuthError("");
-    let next = { ...profile, signedIn: true, authMethod: method };
-    if (method === "otp") {
-      if (!authInput.phone || authInput.phone.length < 10) return setAuthError("Valid 10-digit phone required");
-      if (apiUrl) {
-        try {
-          const res = await fetch(`${apiUrl}/v1/auth/otp/verify`, {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ phone: authInput.phone, otp: authInput.otp, name: authInput.name }),
-          });
-          const data = await res.json();
-          if (!res.ok) return setAuthError(data.error || "Invalid OTP");
-          if (data.token) localStorage.setItem("mf_token", data.token);
-          next = { ...next, ...(data.user || {}) };
-        } catch {
-          return setAuthError("OTP verification server unreachable");
+    if (!apiUrl) return setAuthError("Secure sign-in is unavailable: the authentication server is not configured. No demo account will be created.");
+    if (method === "google") return setAuthError("Google sign-in is not connected yet. Please use server-verified mobile OTP or email sign-in.");
+    try {
+      let endpoint = "";
+      let body = {};
+      if (method === "otp") {
+        if (!/^\\d{10}$/.test(authInput.phone) || !/^\\d{6}$/.test(authInput.otp)) {
+          return setAuthError("Enter a valid 10-digit phone number and 6-digit OTP.");
         }
+        endpoint = "/v1/auth/otp/verify";
+        body = { phone: authInput.phone, otp: authInput.otp, name: authInput.name };
+      } else if (method === "email") {
+        if (!authInput.email || !authInput.password) return setAuthError("Email and password required");
+        endpoint = "/v1/auth/login";
+        body = { email: authInput.email, password: authInput.password };
+      } else {
+        return setAuthError("Unsupported sign-in method.");
       }
-      next.phone = `+91 ${authInput.phone.slice(-10)}`;
-      next.name = authInput.name || profile.name || "Mana Farmer";
-    } else if (method === "email") {
-      if (!authInput.email || !authInput.password) return setAuthError("Email and password required");
-      next.email = authInput.email;
-      next.name = authInput.name || authInput.email.split("@")[0];
-      // Security: never store password in localStorage
-    } else if (method === "google") {
-      next.name = profile.name || "Harshith Farmer";
-      next.email = "farmer@manafarming.in";
+      const res = await fetch(`${apiUrl}${endpoint}`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(body),
+      });
+      const data = await res.json();
+      if (!res.ok) return setAuthError(data.error || "Sign-in failed");
+      if (!data.token || !data.user) return setAuthError("The server did not return a verified session. Sign-in was not completed.");
+      localStorage.setItem("mf_token", data.token);
+      const next = { ...data.user, signedIn: true, authMethod: method };
+      localStorage.setItem(PROFILE_KEY, JSON.stringify(next));
+      setProfile(next);
+      setAuthInput({ phone: "", otp: "", email: "", password: "", name: "" });
+      setOtpSent(false);
+      setSaved(true);
+      setTimeout(() => setSaved(false), 2500);
+    } catch {
+      setAuthError("Authentication server is unavailable. Please try again later.");
     }
-    localStorage.setItem(PROFILE_KEY, JSON.stringify(next));
-    setProfile(next);
-    setAuthInput({ phone: "", otp: "", email: "", password: "", name: "" });
-    setOtpSent(false);
-    setSaved(true);
-    setTimeout(() => setSaved(false), 2500);
   };
 
   const update = (key, val) => setProfile((p) => ({ ...p, [key]: val }));
 
   const saveProfile = () => {
+    if (!localStorage.getItem("mf_token")) return setAuthError("Please complete server-verified sign-in before saving an account profile.");
     localStorage.setItem(PROFILE_KEY, JSON.stringify({ ...profile, signedIn: true }));
     setSaved(true);
     setTimeout(() => setSaved(false), 2500);
@@ -188,7 +190,7 @@ export default function Profile({ dark, toggleTheme }) {
                   <div className="space-y-2">
                     <input
                       type="text"
-                      placeholder="Enter 6-digit demo OTP (e.g. 123456)"
+                      placeholder="Enter 6-digit OTP"
                       value={authInput.otp}
                       onChange={(e) => setAuthInput({ ...authInput, otp: e.target.value })}
                       className="w-full bg-[#FEFDF8] dark:bg-[#0F1713] border border-[#E8E2D6] dark:border-[#26352D] rounded-xl px-3 py-2.5 text-xs outline-none"
@@ -235,7 +237,7 @@ export default function Profile({ dark, toggleTheme }) {
                 onClick={() => handleSignIn("google")}
                 className="w-full bg-white dark:bg-[#1E2B24] border border-[#E8E2D6] dark:border-[#26352D] font-bold font-heading py-3 rounded-xl text-xs flex items-center justify-center gap-2"
               >
-                <span>G</span> Continue with Google (Demo)
+                <span>G</span> Google sign-in (not connected)
               </button>
             )}
 
@@ -245,7 +247,7 @@ export default function Profile({ dark, toggleTheme }) {
             <p className="text-[11px] text-[#6B7280] dark:text-[#9CA3AF] font-body">
               {apiUrl
                 ? "🔒 Connected to Mana Farming authentication API."
-                : "Account preview mode on static hosting — connect VITE_API_URL in production for server-verified SMS OTP & Google OAuth."}
+                : "Demo authentication is disabled. Configure and test the secure backend before users can sign in."}
             </p>
           </div>
         ) : (
