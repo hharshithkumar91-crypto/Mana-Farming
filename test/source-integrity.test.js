@@ -35,3 +35,15 @@ test('market prices are not falsely labelled as live hardcoded values', () => {
   assert.match(prices, /MARKET_DATA_NOT_CONFIGURED/);
   assert.doesNotMatch(prices, /BASE_PRICES/);
 });
+
+test('resource ownership middleware maps Farm/Harvest explicitly without broken singular path resolution', () => {
+  const authz = read('src/middleware/authorize.js');
+  assert.match(authz, /Farm:\s*\(\)\s*=>\s*require\('\.\.\/modules\/farms\/farm\.model'\)/);
+  assert.match(authz, /Harvest:\s*\(\)\s*=>\s*require\('\.\.\/modules\/harvests\/harvest\.model'\)/);
+});
+
+test('frontend crop scan never uses Math.random fabricated disease predictions', () => {
+  const frontendScan = fs.readFileSync(path.resolve(root, '..', 'frontend', 'src', 'pages', 'Scan.jsx'), 'utf8');
+  assert.doesNotMatch(frontendScan, /Math\.random\(/);
+  assert.match(frontendScan, /isValidatedScanResult/);
+});

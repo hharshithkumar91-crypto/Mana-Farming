@@ -8,6 +8,7 @@ const { requireRole } = require('../src/middleware/roles');
 const { isSmsConfigured, hashOtp } = require('../src/integrations/smsProvider');
 const { isCropVisionConfigured } = require('../src/integrations/cropVisionProvider');
 const { isMandiConfigured } = require('../src/integrations/mandiPriceProvider');
+const { calculateNetReturn, calculateNetReturnPercent } = require('../src/utils/profit');
 
 async function withServer(app, fn) {
   const server = await new Promise((resolve) => {
@@ -153,4 +154,64 @@ test('integration adapters stay unconfigured by default and hashOtp is determini
   const h3 = hashOtp('9876543210', '654321', 'secret');
   assert.equal(h1, h2);
   assert.notEqual(h1, h3);
+});
+
+test('profit calculator and /v1/market/compare compute net returns and reject invalid offers', async () => {
+  const sample = calculateNetReturn({
+    quantityKg: 500,
+    pricePerKg: 50,
+    transportCost: 1000,
+    handlingCost: 500,
+    commission: 200,
+  });
+  assert.equal(sample.grossSale, 25000);
+  assert.equal(sample.totalExpenses, 1700);
+  assert.equal(sample.estimatedNetReturn, 23300);
+  assert.equal(calculateNetReturnPercent({
+    quantityKg: 100, pricePerKg: 20, transportCost: 200, handlingCost: 0, commission: 0,
+  }), 90);
+
+  const secret = 'test_secret_with_minimum_32_characters_len';
+  process.env.JWT_SECRET = secret;
+  const app = createApp({ allowedOrigins: ['http://localhost:5173'] });
+  const token = jwt.sign({ id: '507f1f77bcf86cd799439011', role: 'farmer' }, secret, { algorithm: 'HS256' });
+
+  await withServer(app, async (baseUrl) => {
+    const compareBad = await fetch(`${baseUrl}/v1/market/compare`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+      body: JSON.stringify({ quantityKg: 100, offers: [{ label: 'Bad', pricePerKg: -5 }] }),
+    });
+    assert.equal(compareBad.status, 400);
+
+    const compareOk = await fetch(`${baseUrl}/v1/market/compare`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+      body: JSON.stringify({
+        quantityKg: 100,
+        offers: [
+          { label: 'Mandi A', pricePerKg: 42, transportCost: 300, handlingCost: 100, commission: 150 },
+          { label: 'Direct Buyer', pricePerKg: 41, transportCost: 0, handlingCost: 50, commission: 0 },
+        ],
+      }),
+    });
+    assert.equal(compareOk.status, 200);
+    const compareBody = await compareOk.json();
+    assert.equal(compareBody.results[0].label, 'Direct Buyer');
+    assert.equal(compareBody.results[0].estimatedNetReturn, 4050);
+
+    const farmBadId = await fetch(`${baseUrl}/v1/farms/not-an-object-id`, {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+      body: JSON.stringify({ name: 'Plot 2' }),
+    });
+    assert.equal(farmBadId.status, 400);
+
+    const meUnauth = await fetch(`${baseUrl}/v1/auth/me`, {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ name: 'Test' }),
+    });
+    assert.equal(meUnauth.status, 401);
+  });
 });

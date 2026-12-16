@@ -33,16 +33,28 @@ async function diagnoseLeafBuffer(buffer, mimetype, env = process.env) {
   const suggestions = data?.result?.disease?.suggestions || [];
   const top = suggestions[0];
 
+  if (!top || typeof top.probability !== 'number') {
+    return {
+      validated: false,
+      modelVersion: 'crop.kindwise.com-v1',
+      prediction: null,
+      disclaimer: 'Image could not be matched confidently to a supported crop disease. Please consult a local KVK expert.',
+    };
+  }
+
   return {
+    validated: true,
+    modelVersion: 'crop.kindwise.com-v1',
     provider: 'crop.kindwise.com',
     analyzedAt: new Date().toISOString(),
     isHealthyProbability: data?.result?.is_healthy?.probability ?? null,
-    topMatch: top ? {
-      name: top.name,
-      confidence: Number((top.probability * 100).toFixed(1)),
+    prediction: {
+      label: top.name,
+      confidence: Number(top.probability.toFixed(4)),
+      crop: data?.result?.crop?.suggestions?.[0]?.name || '',
       description: top.details?.description || '',
       treatment: top.details?.treatment || null,
-    } : null,
+    },
     alternatives: suggestions.slice(1, 3).map((s) => ({
       name: s.name,
       confidence: Number((s.probability * 100).toFixed(1)),

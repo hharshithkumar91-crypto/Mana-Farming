@@ -168,3 +168,30 @@ exports.me = async (req, res) => {
     res.status(500).json({ error: 'Unable to load account' });
   }
 };
+
+// PATCH /v1/auth/me  (updates safe profile preferences; never modifies role or verified flags)
+exports.updateMe = async (req, res) => {
+  try {
+    const user = await User.findById(req.user.id);
+    if (!user) return res.status(404).json({ error: 'User not found' });
+
+    const { name, district, language } = req.body || {};
+    if (typeof name === 'string') {
+      const cleanName = name.trim().slice(0, 80);
+      if (!cleanName) return res.status(400).json({ error: 'Name cannot be empty' });
+      user.name = cleanName;
+    }
+    if (typeof district === 'string') {
+      user.district = district.trim().slice(0, 80);
+    }
+    if (typeof language === 'string' && ['en', 'te', 'hi'].includes(language)) {
+      user.language = language;
+    }
+
+    await user.save();
+    return res.json({ user });
+  } catch (err) {
+    console.error('[auth-update-me]', err.message);
+    return res.status(500).json({ error: 'Unable to update account' });
+  }
+};
