@@ -461,7 +461,7 @@ export default function Market({ dark, toggleTheme }) {
                           <div>
                             <span className="text-sm font-extrabold text-[#1A1A1A] font-heading">₹{item.price}</span>
                             <span className="text-[10px] text-[#6B7280] font-body">/{item.unit}</span>
-                            {item.mrp > item.price && (
+                            {!item.sampleListing && item.mrp > item.price && (
                               <span className="text-[10px] text-[#9CA3AF] line-through ml-1">₹{item.mrp}</span>
                             )}
                           </div>
@@ -658,7 +658,7 @@ export default function Market({ dark, toggleTheme }) {
               <div className="flex items-baseline gap-2">
                 <span className="text-2xl font-extrabold text-[#15803D] font-heading">₹{selectedProduct.price}</span>
                 <span className="text-xs text-[#6B7280] font-body">/ {selectedProduct.unit}</span>
-                {selectedProduct.mrp > selectedProduct.price && (
+                {!selectedProduct.sampleListing && selectedProduct.mrp > selectedProduct.price && (
                   <span className="text-xs text-[#9CA3AF] line-through">₹{selectedProduct.mrp}</span>
                 )}
               </div>
@@ -875,7 +875,7 @@ export default function Market({ dark, toggleTheme }) {
               <h3 className="font-extrabold text-[#15803D] font-heading">Tax Invoice · {invoiceOrder.id}</h3>
               <button onClick={() => setInvoiceOrder(null)} className="text-[#9CA3AF]">✕</button>
             </div>
-            <p className="text-xs text-[#6B7280] font-body">Date: {invoiceOrder.date} · Payment: {invoiceOrder.payment?.toUpperCase()}</p>
+            <p className="text-xs text-[#6B7280] font-body">Date: {invoiceOrder.date} · {invoiceOrder.demoOrder ? "Demo preview only — no payment made" : "Payment: " + invoiceOrder.payment?.toUpperCase()}</p>
             {invoiceOrder.address && (
               <p className="text-xs text-[#374151] font-body">
                 Ship to: <strong>{invoiceOrder.address.name}</strong>, {invoiceOrder.address.line}, {invoiceOrder.address.district} - {invoiceOrder.address.pincode}
