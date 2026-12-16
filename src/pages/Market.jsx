@@ -423,7 +423,7 @@ export default function Market({ dark, toggleTheme }) {
                   return (
                     <LiftCard key={item.id} className="bg-white border border-[#E8E2D6] rounded-2xl overflow-hidden flex flex-col">
                       <div className="relative cursor-pointer" onClick={() => { setSelectedProduct(item); setDetailQty(item.minOrder || 1); }}>
-                        <img src={item.img} alt={item.title} onError={(event) => { event.currentTarget.onerror = null; event.currentTarget.src = getProductImageFallback(item.category); }} className="w-full h-32 object-cover" loading="lazy" />
+                        <img src={item.img} alt={item.title} onError={(event) => { event.currentTarget.onerror = null; event.currentTarget.src = getProductImageFallback(item.category); }} className="w-full h-36 sm:h-40 object-cover" loading="lazy" />
                         {item.verified ? (
                           <span className="absolute top-2 left-2 bg-[#15803D]/90 text-white text-[9px] font-bold font-heading px-2 py-0.5 rounded-md">✓ Seller verified</span>
                         ) : item.sampleListing ? (
@@ -568,7 +568,7 @@ export default function Market({ dark, toggleTheme }) {
                     {order.items.map((it, idx) => (
                       <div key={idx} className="flex items-center justify-between text-xs font-body">
                         <div className="flex items-center gap-2 min-w-0">
-                          {it.img && <img src={it.img} alt={it.title} className="w-9 h-9 rounded-lg object-cover" />}
+                          {it.img && <img src={it.img} alt={it.title} onError={(event) => { event.currentTarget.onerror = null; event.currentTarget.src = getProductImageFallback("Vegetables"); }} className="w-9 h-9 rounded-lg object-cover" />}
                           <div className="truncate">
                             <p className="font-semibold text-[#1A1A1A] truncate">{it.title}</p>
                             <p className="text-[10px] text-[#6B7280]">{it.qty} {it.unit} × ₹{it.price}</p>
@@ -650,7 +650,7 @@ export default function Market({ dark, toggleTheme }) {
                 </div>
                 <h2 className="text-lg font-extrabold text-[#1A1A1A] font-heading mt-2">{selectedProduct.title}</h2>
                 <p className="text-xs text-[#6B7280] font-body mt-0.5">
-                  Sold by <strong className="text-[#1A1A1A]">{selectedProduct.seller}</strong> ({selectedProduct.location || "AP/TS"})
+                  {selectedProduct.sampleListing ? "Example seller · " + (selectedProduct.location || "India") : <>Sold by <strong className="text-[#1A1A1A]">{selectedProduct.seller}</strong> ({selectedProduct.location || "Location not supplied"})</>}
                   {selectedProduct.verified && " · ✓ Verified Seller"}
                 </p>
               </div>
@@ -782,7 +782,7 @@ export default function Market({ dark, toggleTheme }) {
                   {cartEntries.map(({ item, qty }) => (
                     <div key={item.id} className="flex items-center justify-between bg-[#FEFDF8] border border-[#E8E2D6] rounded-xl p-2.5">
                       <div className="flex items-center gap-2.5 min-w-0">
-                        <img src={item.img} alt={item.title} className="w-10 h-10 rounded-lg object-cover" />
+                        <img src={item.img} alt={item.title} onError={(event) => { event.currentTarget.onerror = null; event.currentTarget.src = getProductImageFallback(item.category); }} className="w-10 h-10 rounded-lg object-cover" />
                         <div className="min-w-0">
                           <p className="text-xs font-bold text-[#1A1A1A] truncate">{item.title}</p>
                           <p className="text-[10px] text-[#6B7280]">₹{item.price}/{item.unit} · Subtotal ₹{item.price * qty}</p>
@@ -918,14 +918,14 @@ export default function Market({ dark, toggleTheme }) {
                 if (!p) return null;
                 return (
                   <div key={p.id} className="bg-[#F6FAF6] dark:bg-[#181818] border border-[#DCE6DE] dark:border-[#2F3531] rounded-xl p-3.5 space-y-2 text-xs">
-                    <img src={p.img} alt={p.title} className="w-full h-32 object-cover rounded-lg" />
+                    <img src={p.img} alt={p.title} onError={(event) => { event.currentTarget.onerror = null; event.currentTarget.src = getProductImageFallback(p.category); }} className="w-full h-32 object-cover rounded-lg" />
                     <h4 className="font-extrabold text-sm font-heading">{p.title}</h4>
                     <p><strong>Price:</strong> ₹{p.price}/{p.unit} {p.mrp > p.price ? `(MRP ₹${p.mrp})` : ""}</p>
                     <p><strong>Seller:</strong> {p.seller} ({p.location})</p>
                     <p><strong>Origin:</strong> {p.origin || p.location}</p>
                     <p><strong>Grade / Pack:</strong> {p.grade || p.category} · {p.packaging || p.unit}</p>
                     <p><strong>Bulk Deal:</strong> {p.bulkNote || `Min order ${p.minOrder || 1} ${p.unit}`}</p>
-                    <p><strong>Rating & Stock:</strong> ⭐ {p.rating} ({p.reviewsCount}) · {p.stock} {p.unit} left</p>
+                    <p><strong>Reviews & Stock:</strong> {typeof p.rating === "number" && p.reviewsCount > 0 ? "★ " + p.rating.toFixed(1) + " (" + p.reviewsCount + " reviews)" : "No reviews yet"} · {p.sampleListing ? "example quantity: " : ""}{p.stock} {p.unit}</p>
                     <button onClick={() => { addToCart(p.id, p.minOrder || 1); setCompareOpen(false); }} className="w-full bg-[#15803D] text-white font-bold py-2 rounded-lg">
                       + Add to Cart
                     </button>
