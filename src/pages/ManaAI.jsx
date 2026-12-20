@@ -66,7 +66,9 @@ export default function ManaAI() {
     try {
       const saved = JSON.parse(localStorage.getItem("mf_ai_history"));
       if (saved && saved.length > 0) return saved;
-    } catch {}
+    } catch (err) {
+      console.warn("Unable to read saved chat history:", err?.message);
+    }
     return [
       {
         id: 0,
@@ -98,19 +100,21 @@ export default function ManaAI() {
         const res = await fetch(`${apiBase}/v1/ai`, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ question: clean, lang, location: activeLoc }),
+          body: JSON.stringify({ message: clean, lang, location: activeLoc }),
         });
         if (res.ok) {
           const data = await res.json();
           if (data?.reply) {
             setMessages((m) => [
               ...m,
-              { id: Date.now() + 1, role: "ai", text: data.reply, source: data.source || "Backend AI", confidence: data.confidence || "API" },
+              { id: Date.now() + 1, role: "ai", text: data.reply, source: data.mode || "Backend AI", confidence: "API" },
             ]);
             return;
           }
         }
-      } catch {}
+      } catch (err) {
+        console.warn("Backend Mana AI unreachable, falling back to local reference:", err?.message);
+      }
     }
 
     setTimeout(() => {

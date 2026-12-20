@@ -1,100 +1,136 @@
 import React, { useEffect, useState } from "react";
+import { useNavigate } from "react-router-dom";
+import { api } from "../api.js";
 
-const MARKETS = [
-  { market: "Guntur", state: "AP", crop: "Chilli", unit: "Quintal", emoji: "🌶️" },
-  { market: "Kurnool", state: "AP", crop: "Cotton", unit: "Quintal", emoji: "🌿" },
-  { market: "Warangal", state: "TS", crop: "Rice", unit: "Quintal", emoji: "🌾" },
-  { market: "Nalgonda", state: "TS", crop: "Groundnut", unit: "Quintal", emoji: "🥜" },
-  { market: "Karimnagar", state: "TS", crop: "Maize", unit: "Quintal", emoji: "🌽" },
-  { market: "Nizamabad", state: "TS", crop: "Turmeric", unit: "Quintal", emoji: "🟡" },
-  { market: "Khammam", state: "TS", crop: "Sugarcane", unit: "Tonne", emoji: "🍬" },
-  { market: "Anantapur", state: "AP", crop: "Groundnut", unit: "Quintal", emoji: "🥜" },
-  { market: "Ongole", state: "AP", crop: "Maize", unit: "Quintal", emoji: "🌽" },
-  { market: "Nellore", state: "AP", crop: "Rice", unit: "Quintal", emoji: "🌾" },
+const REFERENCE_MANDIS = [
+  { market: "Guntur", state: "AP", crop: "Chilli", variety: "Teja / 334", unit: "Quintal", refPrice: 12000, emoji: "🌶️", note: "Reference market range only" },
+  { market: "Kurnool", state: "AP", crop: "Cotton", variety: "MCU-5", unit: "Quintal", refPrice: 7121, emoji: "🌿", note: "MSP Medium/Long Staple reference" },
+  { market: "Warangal", state: "TS", crop: "Paddy (Common)", variety: "Grade-A", unit: "Quintal", refPrice: 2300, emoji: "🌾", note: "Kharif MSP reference" },
+  { market: "Nalgonda", state: "TS", crop: "Groundnut", variety: "Pod", unit: "Quintal", refPrice: 6783, emoji: "🥜", note: "Kharif MSP reference" },
+  { market: "Karimnagar", state: "TS", crop: "Maize", variety: "Yellow", unit: "Quintal", refPrice: 2225, emoji: "🌽", note: "Kharif MSP reference" },
+  { market: "Nizamabad", state: "TS", crop: "Turmeric", variety: "Finger", unit: "Quintal", refPrice: 9500, emoji: "🟡", note: "Indicative mandi benchmark" },
+  { market: "Khammam", state: "TS", crop: "Sugarcane", variety: "FRP", unit: "Tonne", refPrice: 3400, emoji: "🍬", note: "Central FRP reference" },
+  { market: "Anantapur", state: "AP", crop: "Groundnut", variety: "Pods", unit: "Quintal", refPrice: 6783, emoji: "🥜", note: "Kharif MSP reference" },
+  { market: "Ongole", state: "AP", crop: "Maize", unit: "Quintal", variety: "Dry", refPrice: 2225, emoji: "🌽", note: "Kharif MSP reference" },
+  { market: "Nellore", state: "AP", crop: "Paddy (BPT-5204)", variety: "Fine", unit: "Quintal", refPrice: 2320, emoji: "🌾", note: "Grade-A MSP reference" },
 ];
 
-const BASE_PRICES = {
-  Chilli: 12000, Cotton: 6800, Rice: 2100, Groundnut: 5400,
-  Maize: 1900, Turmeric: 9500, Sugarcane: 350,
-};
-
-function generatePrices(crop) {
-  const base = BASE_PRICES[crop] ?? 2000;
-  return Array.from({ length: 7 }, (_, i) => {
-    const drift = (Math.random() - 0.48) * base * 0.03;
-    return Math.round(base + drift * (i + 1));
-  });
-}
-
-function Sparkline({ prices }) {
-  const max = Math.max(...prices);
-  const min = Math.min(...prices);
-  const range = max - min || 1;
-  const W = 56, H = 24;
-  const pts = prices.map((p, i) => {
-    const x = (i / (prices.length - 1)) * W;
-    const y = H - ((p - min) / range) * H;
-    return `${x},${y}`;
-  }).join(" ");
-  const up = prices[prices.length - 1] >= prices[0];
-  return (
-    <svg width={W} height={H} viewBox={`0 0 ${W} ${H}`} aria-hidden="true">
-      <polyline points={pts} fill="none" stroke={up ? "#15803D" : "#DC2626"} strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
-    </svg>
-  );
-}
-
 export default function Mandi() {
-  const [data, setData] = useState([]);
-  const [lastUpdated, setLastUpdated] = useState(null);
+  const navigate = useNavigate();
+  const [records, setRecords] = useState([]);
+  const [liveStatus, setLiveStatus] = useState("checking"); // live | unavailable
+  const [statusReason, setStatusReason] = useState("");
+  const [sourceMeta, setSourceMeta] = useState({ source: "Static MSP & Indicative Reference Baseline", fetchedAt: null });
   const [search, setSearch] = useState("");
   const [stateFilter, setStateFilter] = useState("All");
 
   useEffect(() => {
-    const rows = MARKETS.map((m) => {
-      const prices = generatePrices(m.crop);
-      const current = prices[prices.length - 1];
-      const prev = prices[prices.length - 2];
-      const pct = (((current - prev) / prev) * 100).toFixed(1);
-      return { ...m, prices, current, pct: parseFloat(pct) };
-    });
-    setData(rows);
-    setLastUpdated(new Date().toLocaleTimeString("en-IN", { hour: "2-digit", minute: "2-digit" }));
+    let active = true;
+    if (!api.isConfigured()) {
+      setLiveStatus("unavailable");
+      setStatusReason("Live Agmarknet feed requires the backend API URL.");
+      setRecords(REFERENCE_MANDIS);
+      return;
+    }
+
+    api
+      .getPrices({ limit: 30 })
+      .then((res) => {
+        if (!active) return;
+        if (Array.isArray(res?.records) && res.records.length > 0) {
+          setRecords(
+            res.records.map((r) => ({
+              market: r.market || r.district || "Mandi",
+              state: r.state || "",
+              crop: r.commodity || "Crop",
+              variety: r.variety || "",
+              unit: "Quintal",
+              refPrice: r.modalPrice || r.maxPrice || r.minPrice || 0,
+              minPrice: r.minPrice,
+              maxPrice: r.maxPrice,
+              arrivalDate: r.arrivalDate,
+              emoji: "🌾",
+              isLive: true,
+            }))
+          );
+          setSourceMeta({ source: res.source || "Agmarknet / data.gov.in", fetchedAt: res.fetchedAt || null });
+          setLiveStatus("live");
+        } else {
+          setLiveStatus("unavailable");
+          setStatusReason("No live Agmarknet records returned right now.");
+          setRecords(REFERENCE_MANDIS);
+        }
+      })
+      .catch((err) => {
+        if (!active) return;
+        setLiveStatus("unavailable");
+        setStatusReason(err?.message || "Verified live mandi feed is not configured yet.");
+        setRecords(REFERENCE_MANDIS);
+      });
+
+    return () => { active = false; };
   }, []);
 
-  const filtered = data.filter((d) => {
-    const q = search.toLowerCase();
-    const matchQ = !q || d.crop.toLowerCase().includes(q) || d.market.toLowerCase().includes(q);
-    const matchS = stateFilter === "All" || d.state === stateFilter;
+  const filtered = records.filter((d) => {
+    const q = search.trim().toLowerCase();
+    const matchQ = !q || d.crop.toLowerCase().includes(q) || d.market.toLowerCase().includes(q) || (d.state || "").toLowerCase().includes(q);
+    const matchS =
+      stateFilter === "All" ||
+      (stateFilter === "AP" && (d.state === "AP" || /andhra/i.test(d.state))) ||
+      (stateFilter === "TS" && (d.state === "TS" || /telangana/i.test(d.state)));
     return matchQ && matchS;
   });
 
   return (
-    <div className="min-h-screen bg-[#FAF6EE] pb-24">
-      {/* Header */}
-      <div className="bg-white border-b border-[#E6DFD1] sticky top-0 z-30">
-        <div className="max-w-md mx-auto px-4 pt-5 pb-3">
-          <div className="flex items-center justify-between mb-3">
-            <div>
-              <h1 className="text-lg font-bold text-[#1C241B] font-['Manrope']">Mandi Prices</h1>
-              <p className="text-xs text-[#5C665A] font-['Manrope']">Indicative reference rates · <a href="https://agmarknet.gov.in/" target="_blank" rel="noreferrer" className="text-[#15803D] underline font-semibold">Official Agmarknet</a></p>
-            </div>
-            {lastUpdated && (
-              <div className="flex items-center gap-1.5 bg-[#F0FDF4] border border-[#BBF7D0] rounded-xl px-2.5 py-1">
-                <span className="w-1.5 h-1.5 rounded-full bg-[#15803D] animate-pulse" />
-                <span className="text-[10px] font-semibold text-[#15803D] font-['Manrope']">{lastUpdated}</span>
+    <div className="min-h-screen bg-[#FAF6EE] dark:bg-[#181818] pb-24">
+      <div className="bg-white dark:bg-[#212422] border-b border-[#E6DFD1] dark:border-[#2F3531] sticky top-0 z-30">
+        <div className="max-w-lg mx-auto px-4 pt-4 pb-3">
+          <div className="flex items-center justify-between gap-2 mb-3">
+            <div className="flex items-center gap-2.5">
+              <button onClick={() => navigate("/")} className="text-xs font-bold text-[#15803D] bg-[#ECF5EE] px-2.5 py-1.5 rounded-lg">
+                ← Home
+              </button>
+              <div>
+                <h1 className="text-lg font-extrabold text-[#1C241B] dark:text-white font-heading">Mandi Prices</h1>
+                <p className="text-xs text-[#5C665A] dark:text-[#9CA3AF]">
+                  {liveStatus === "live" ? sourceMeta.source : "Reference MSP rates (not live mandi feed)"}
+                </p>
               </div>
-            )}
+            </div>
+
+            <span
+              className={`text-[10px] font-bold px-2.5 py-1 rounded-xl border ${
+                liveStatus === "live"
+                  ? "bg-[#F0FDF4] border-[#BBF7D0] text-[#15803D]"
+                  : "bg-[#FFFBEB] border-[#FDE68A] text-[#92400E]"
+              }`}
+            >
+              {liveStatus === "live" ? "Live Agmarknet" : "Reference Mode"}
+            </span>
           </div>
+
           <div className="relative mb-2">
-            <svg className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-[#9CA3AF]" fill="none" viewBox="0 0 24 24" stroke="currentColor"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg>
-            <input type="text" placeholder="Search crop or market..." value={search} onChange={(e) => setSearch(e.target.value)}
-              className="w-full bg-[#F9F5EE] border border-[#E6DFD1] rounded-xl pl-9 pr-4 py-2.5 text-sm text-[#1C241B] font-['Manrope'] outline-none focus:ring-2 focus:ring-[#15803D]/30" />
+            <svg className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-[#9CA3AF]" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <circle cx="11" cy="11" r="8" /><path d="M21 21l-4.35-4.35" />
+            </svg>
+            <input
+              type="text"
+              placeholder="Search crop or mandi..."
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+              className="w-full bg-[#F9F5EE] dark:bg-[#181818] border border-[#E6DFD1] dark:border-[#2F3531] rounded-xl pl-9 pr-4 py-2.5 text-sm outline-none"
+            />
           </div>
+
           <div className="flex gap-2 overflow-x-auto no-scrollbar">
             {["All", "AP", "TS"].map((s) => (
-              <button key={s} onClick={() => setStateFilter(s)}
-                className={`flex-shrink-0 px-3 py-1.5 rounded-xl text-xs font-semibold font-['Manrope'] border transition-all ${stateFilter === s ? "bg-[#15803D] text-white border-[#15803D]" : "bg-white text-[#5C665A] border-[#E6DFD1]"}`}>
+              <button
+                key={s}
+                onClick={() => setStateFilter(s)}
+                className={`flex-shrink-0 px-3 py-1.5 rounded-xl text-xs font-bold border transition-all ${
+                  stateFilter === s ? "bg-[#15803D] text-white border-[#15803D]" : "bg-white dark:bg-[#212422] text-[#5C665A] border-[#E6DFD1] dark:border-[#2F3531]"
+                }`}
+              >
                 {s === "All" ? "All States" : s === "AP" ? "Andhra Pradesh" : "Telangana"}
               </button>
             ))}
@@ -102,56 +138,71 @@ export default function Mandi() {
         </div>
       </div>
 
-      <div className="max-w-md mx-auto px-4 pt-4 space-y-3">
-        {filtered.length === 0 && (
-          <div className="text-center py-16">
-            <div className="text-4xl mb-3">🌾</div>
-            <p className="text-[#5C665A] text-sm font-['Manrope']">No results for "{search}"</p>
+      <div className="max-w-lg mx-auto px-4 pt-4 space-y-3">
+        {liveStatus !== "live" && (
+          <div className="bg-[#FFFBEB] border border-[#FDE68A] rounded-2xl p-3 space-y-1">
+            <p className="text-xs font-bold text-[#92400E]">Live Mandi API Not Configured</p>
+            <p className="text-[11px] text-[#92400E] leading-relaxed">
+              {statusReason} Below are static MSP / reference baseline benchmarks (zero random prices). Check official daily arrivals on{" "}
+              <a href="https://agmarknet.gov.in/" target="_blank" rel="noreferrer" className="underline font-bold text-[#15803D]">
+                agmarknet.gov.in
+              </a>{" "}
+              or{" "}
+              <a href="https://enam.gov.in/" target="_blank" rel="noreferrer" className="underline font-bold text-[#15803D]">
+                e-NAM
+              </a>.
+            </p>
           </div>
         )}
-        {filtered.map((row, i) => (
-          <div key={i} className="bg-white border border-[#E6DFD1] rounded-2xl p-4">
-            <div className="flex items-center justify-between">
-              <div className="flex items-center gap-3">
-                <div className="w-11 h-11 bg-[#F0FDF4] rounded-xl flex items-center justify-center text-xl">{row.emoji}</div>
-                <div>
-                  <div className="font-bold text-[#1C241B] text-sm font-['Manrope']">{row.crop}</div>
-                  <div className="text-xs text-[#5C665A] font-['Manrope'] mt-0.5 flex items-center gap-1">
-                    <svg className="w-3 h-3" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
-                    {row.market} · {row.unit}
-                  </div>
-                </div>
-              </div>
-              <div className="text-right">
-                <div className="font-bold text-[#1C241B] text-base font-['Manrope']">₹{row.current?.toLocaleString("en-IN")}</div>
-                <div className={`text-xs font-semibold font-['Manrope'] mt-0.5 ${row.pct >= 0 ? "text-[#15803D]" : "text-[#DC2626]"}`}>
-                  {row.pct >= 0 ? "▲" : "▼"} {Math.abs(row.pct)}%
-                </div>
-              </div>
-            </div>
-            {row.prices && (
-              <div className="flex items-end justify-between mt-3 pt-3 border-t border-[#F3EDE0]">
-                <div>
-                  <span className="text-[10px] text-[#9CA3AF] font-['Manrope'] uppercase tracking-wide">7-day trend</span>
-                  <div className="mt-1"><Sparkline prices={row.prices} /></div>
-                </div>
-                <div className="text-right">
-                  <div className="text-[10px] text-[#9CA3AF] font-['Manrope']">Min / Max</div>
-                  <div className="text-xs font-medium text-[#5C665A] font-['Manrope']">
-                    ₹{Math.min(...row.prices).toLocaleString("en-IN")} / ₹{Math.max(...row.prices).toLocaleString("en-IN")}
-                  </div>
-                </div>
-              </div>
-            )}
-          </div>
-        ))}
 
-        <div className="bg-[#FFFBEB] border border-[#FDE68A] rounded-2xl p-3 mt-2">
-          <p className="text-[11px] text-[#92400E] font-['Manrope'] leading-relaxed">
-            ⚠️ <strong>Disclaimer:</strong> Prices are indicative estimates for reference only. For accurate rates, check{" "}
-            <strong>agmarknet.gov.in</strong> or visit your APMC mandi before selling.
+        {liveStatus === "live" && sourceMeta.fetchedAt && (
+          <p className="text-[11px] text-[#15803D] font-semibold px-1">
+            Source: {sourceMeta.source} · Last updated: {new Date(sourceMeta.fetchedAt).toLocaleString("en-IN")}
           </p>
-        </div>
+        )}
+
+        {filtered.length === 0 ? (
+          <div className="text-center py-14 bg-white dark:bg-[#212422] border border-[#E6DFD1] rounded-2xl">
+            <div className="text-4xl mb-2">🌾</div>
+            <p className="text-[#5C665A] text-sm font-semibold">No mandi entries match "{search}"</p>
+          </div>
+        ) : (
+          filtered.map((row, i) => (
+            <div key={`${row.market}-${row.crop}-${i}`} className="bg-white dark:bg-[#212422] border border-[#E6DFD1] dark:border-[#2F3531] rounded-2xl p-4">
+              <div className="flex items-center justify-between gap-3">
+                <div className="flex items-center gap-3 min-w-0">
+                  <div className="w-11 h-11 bg-[#F0FDF4] dark:bg-[#18291F] rounded-xl flex items-center justify-center text-xl flex-shrink-0">
+                    {row.emoji}
+                  </div>
+                  <div className="min-w-0">
+                    <div className="font-bold text-[#1C241B] dark:text-white text-sm truncate">
+                      {row.crop} {row.variety ? `(${row.variety})` : ""}
+                    </div>
+                    <div className="text-xs text-[#5C665A] dark:text-[#9CA3AF] mt-0.5 truncate">
+                      {row.market}{row.state ? `, ${row.state}` : ""} · per {row.unit}
+                    </div>
+                  </div>
+                </div>
+
+                <div className="text-right flex-shrink-0">
+                  <div className="font-extrabold text-[#1C241B] dark:text-white text-base">
+                    ₹{Number(row.refPrice || 0).toLocaleString("en-IN")}
+                  </div>
+                  <div className="text-[10px] font-semibold text-[#6B7280] mt-0.5">
+                    {row.isLive ? `Date: ${row.arrivalDate || "Today"}` : row.note}
+                  </div>
+                </div>
+              </div>
+
+              {row.isLive && (row.minPrice || row.maxPrice) && (
+                <div className="flex justify-between text-xs text-[#5C665A] mt-3 pt-2.5 border-t border-[#F3EDE0] dark:border-[#2F3531]">
+                  <span>Min: ₹{Number(row.minPrice || 0).toLocaleString("en-IN")}</span>
+                  <span>Max: ₹{Number(row.maxPrice || 0).toLocaleString("en-IN")}</span>
+                </div>
+              )}
+            </div>
+          ))
+        )}
       </div>
     </div>
   );

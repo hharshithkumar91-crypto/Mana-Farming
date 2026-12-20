@@ -126,8 +126,18 @@ describe("Repository configuration & security hygiene", () => {
     const apiJs = fs.readFileSync(path.join(srcRoot, "api.js"), "utf8");
     expect(appJsx).toContain("/messages");
     expect(appJsx).toContain("/transport");
+    expect(appJsx).toContain("/students");
     expect(apiJs).toContain("getConversations");
     expect(apiJs).toContain("sendMessage");
     expect(apiJs).toContain("createProduct");
+    expect(apiJs.match(/\bupdateMe\s*:/g)?.length).toBe(1);
+  });
+
+  it("avoids Math.random price, diagnosis, or suitability fabrication across pages", () => {
+    const pagesDir = path.resolve(__dirname, "../pages");
+    for (const file of ["Mandi.jsx", "Advisor.jsx", "Scan.jsx"]) {
+      const content = fs.readFileSync(path.join(pagesDir, file), "utf8");
+      expect(content).not.toContain("Math.random(");
+    }
   });
 });

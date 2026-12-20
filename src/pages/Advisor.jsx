@@ -76,7 +76,7 @@ export default function Advisor() {
       if (form.soil && data.soil.some((s) => s.toLowerCase().includes(form.soil.toLowerCase().split(" ")[0]))) score += 4;
       if (form.season && data.seasons.some((s) => s.includes(form.season.split(" ")[0]))) score += 3;
       if (form.district && data.districts.includes(form.district)) score += 3;
-      if (!form.soil && !form.season) score = Math.floor(Math.random() * 4) + 4;
+      if (!form.soil && !form.season) score += 2;
       return { name, data, score };
     }).sort((a, b) => b.score - a.score);
     setResults(scored);

@@ -59,7 +59,9 @@ export function getSavedLocation() {
   try {
     const raw = JSON.parse(localStorage.getItem("mf_active_location"));
     if (raw && raw.state && raw.district) return raw;
-  } catch {}
+  } catch (err) {
+    console.warn("Unable to read saved farm location:", err?.message);
+  }
   return {
     country: "India",
     state: "Andhra Pradesh",
