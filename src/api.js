@@ -70,4 +70,5 @@ export const api = {
 
   // True Profit Finder
   compareProfit: (body) => request('/v1/market/compare', { method: 'POST', body: JSON.stringify(body) }),
+  askAi: (body) => request('/v1/ai', { method: 'POST', body: JSON.stringify(body) }),
 };

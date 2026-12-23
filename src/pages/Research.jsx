@@ -61,18 +61,18 @@ export default function Research() {
   const c2 = CROP_LIBRARY.find((c) => c.id === compareIds[1]) || CROP_LIBRARY[1];
 
   return (
-    <div className="min-h-screen bg-[#F6FAF6] dark:bg-[#181818] pb-24">
-      <header className="sticky top-0 z-30 bg-white/95 dark:bg-[#212422]/95 backdrop-blur-md border-b border-[#DCE6DE] dark:border-[#2F3531]">
+    <div className="min-h-screen bg-[#FAF8F2] dark:bg-[#141A16] pb-24">
+      <header className="sticky top-0 z-30 bg-white/95 dark:bg-[#1C241F]/95 backdrop-blur-md border-b border-[#E5E0D4] dark:border-[#2A362E]">
         <div className="max-w-7xl mx-auto px-4 md:px-6 py-3.5 flex items-center justify-between gap-3">
           <div className="flex items-center gap-3">
-            <button onClick={() => (selectedCrop ? closeCrop() : navigate("/"))} className="text-xs font-bold text-[#15803D] dark:text-[#E9B94E] bg-[#F6FAF6] dark:bg-[#181818] border border-[#DCE6DE] dark:border-[#2F3531] px-3 py-1.5 rounded-xl">
+            <button onClick={() => (selectedCrop ? closeCrop() : navigate("/"))} className="text-xs font-bold text-[#1E3D26] dark:text-[#E9B94E] bg-[#F2F5F0] dark:bg-[#141A16] border border-[#DDD7C8] dark:border-[#2A362E] px-3 py-1.5 rounded-xl">
               ← {selectedCrop ? "All Crops" : "Home"}
             </button>
             <div>
-              <h1 className="text-base md:text-lg font-extrabold text-[#15803D] dark:text-white font-heading">
+              <h1 className="text-base md:text-lg font-display text-[#1E3D26] dark:text-white">
                 Crop Research Library
               </h1>
-              <p className="text-[11px] text-[#636B66] dark:text-[#9CA3AF]">
+              <p className="text-[11px] text-[#5B6B61] dark:text-[#9CA3AF]">
                 Location: <strong>{savedLoc.district}, {savedLoc.state}</strong> ({zone})
               </p>
             </div>
@@ -80,7 +80,7 @@ export default function Research() {
 
           <button
             onClick={() => setCompareOpen((v) => !v)}
-            className="bg-[#15803D] text-white text-xs font-bold font-heading px-3.5 py-2 rounded-xl"
+            className="bg-[#1E3D26] text-white text-xs font-bold px-3.5 py-2 rounded-xl"
           >
             {compareOpen ? "Close Compare" : "Compare Crops"}
           </button>
@@ -88,14 +88,21 @@ export default function Research() {
       </header>
 
       <div className="max-w-7xl mx-auto px-4 md:px-6 pt-5 space-y-5">
-        {/* Source Trust Banner */}
-        <div className="bg-white dark:bg-[#212422] border border-[#DCE6DE] dark:border-[#2F3531] rounded-2xl p-3.5 flex flex-wrap items-center justify-between gap-2">
-          <p className="text-xs text-[#3F4742] dark:text-[#D1D5DB]">
-            📚 Guides synthesize <strong>ICAR, State Agricultural Universities (ANGRAU/PJTSAU) & KVK</strong> recommendations. District calendars should always be cross-checked with your local KVK before chemical application.
-          </p>
-          <button onClick={() => navigate("/weather")} className="text-xs font-bold text-[#15803D] dark:text-[#E9B94E] underline">
-            Check Farm Weather →
-          </button>
+        {/* Field Photography Banner */}
+        <div className="relative rounded-3xl overflow-hidden shadow-card">
+          <img
+            src="https://images.unsplash.com/photo-1560493676-04071c5f467b?w=1200&h=240&fit=crop&q=80"
+            alt="Cultivated Indian crop fields"
+            className="w-full h-24 md:h-28 object-cover"
+          />
+          <div className="absolute inset-0 bg-[#1E3D26]/78 flex flex-wrap items-center justify-between gap-2 px-5 text-white">
+            <p className="text-xs md:text-sm max-w-2xl">
+              📚 Guides synthesize <strong>ICAR, ANGRAU / PJTSAU & KVK</strong> practices for 16 crops. Always verify chemical labels locally.
+            </p>
+            <button onClick={() => navigate("/weather")} className="bg-[#E9B94E] text-[#142318] text-xs font-extrabold px-3.5 py-1.5 rounded-full">
+              Farm Weather →
+            </button>
+          </div>
         </div>
 
         {/* Crop Comparison Tool */}

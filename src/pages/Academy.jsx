@@ -1,6 +1,8 @@
 import React, { useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
 
+const ACADEMY_HERO_IMG = "https://images.unsplash.com/photo-1574943320219-553eb213f72d?w=1200&h=280&fit=crop&q=80";
+
 const PROGRESS_KEY = "mf_academy_progress";
 
 const LESSONS = [
@@ -9,9 +11,11 @@ const LESSONS = [
     step: "01",
     titleEn: "Land & Soil Preparation",
     titleTe: "నేల మరియు భూమి సిద్ధత",
+    titleHi: "भूमि और मिट्टी की तैयारी",
     duration: "4 min",
     summaryEn: "Start every season with a Soil Health Card test so you apply only the nutrients your field actually lacks.",
     summaryTe: "ప్రతి సీజన్ ప్రారంభానికి ముందు భూసార పరీక్ష (Soil Health Card) చేయించి అవసరమైన పోషకాలనే వేయండి.",
+    summaryHi: "हर सीजन की बुवाई से पहले मृदा स्वास्थ्य कार्ड जांच कराएं और खेत को जरूरी पोषक तत्व ही दें।",
     points: [
       "Collect 8–10 zig-zag soil samples at 15 cm depth across the plot before sowing.",
       "Mix 2–3 tonnes of well-decomposed FYM or compost per acre to boost moisture retention.",
@@ -32,9 +36,11 @@ const LESSONS = [
     step: "02",
     titleEn: "Quality Seeds & Spacing",
     titleTe: "నాణ్యమైన విత్తనాలు & దూరం",
+    titleHi: "उन्नत बीज और उचित दूरी",
     duration: "4 min",
     summaryEn: "Certified seeds and proper spacing help sunlight and airflow reach every plant, lowering fungal disease risk.",
     summaryTe: "ధృవీకరించిన విత్తనాలు మరియు సరైన దూరం వలన సూర్యరశ్మి, గాలి తగిలి తెగుళ్లు తగ్గుతాయి.",
+    summaryHi: "प्रमाणित बीज और सही पंक्ति दूरी से हर पौधे को धूप व हवा मिलती है और रोग कम होते हैं।",
     points: [
       "Buy certified seed packets with batch number, expiry date, and germination % printed.",
       "Treat seeds with Trichoderma or Rhizobium where recommended by ICAR/KVK.",
@@ -55,9 +61,11 @@ const LESSONS = [
     step: "03",
     titleEn: "Smart Irrigation & Nutrients",
     titleTe: "సూక్ష్మ నీటిపారుదల & పోషకాలు",
+    titleHi: "स्मार्ट सिंचाई और पोषण",
     duration: "5 min",
     summaryEn: "Deliver water and split fertilizer doses when roots absorb them best — especially early morning or evening.",
     summaryTe: "మొక్క వేర్లు సులభంగా గ్రహించేలా నీరు మరియు ఎరువులను విడతల వారీగా ఉదయం లేదా సాయంత్రం అందించండి.",
+    summaryHi: "सुबह या शाम को सिंचाई करें और जड़ों की जरूरत के अनुसार खाद को विभाजित खुराक में दें।",
     points: [
       "Check wind and rain forecasts before top-dressing nitrogen or foliar sprays.",
       "Drip irrigation saves substantial water in vegetables, chilli, and orchards.",
@@ -78,9 +86,11 @@ const LESSONS = [
     step: "04",
     titleEn: "Safe IPM Pest Management",
     titleTe: "సురక్షిత సమగ్ర సస్యరక్షణ (IPM)",
+    titleHi: "सुरक्षित एकीकृत कीट प्रबंधन (IPM)",
     duration: "5 min",
     summaryEn: "Identify pests first, use traps and neem options early, and spray chemicals only at Economic Threshold Level (ETL).",
     summaryTe: "ముందుగా పురుగును గుర్తించి లింగకర్షక బుట్టలు, వేపనూనె వాడండి; అవసరమైనప్పుడే KVK సూచనతో మందు పిచికారీ చేయండి.",
+    summaryHi: "पहले कीट की पहचान करें, ट्रैप व नीम का उपयोग करें और केवल KVK सलाह व लेबल मात्रा से छिड़काव करें।",
     points: [
       "Install sticky or pheromone traps early to monitor pest numbers before damage rises.",
       "Protect beneficial insects (ladybugs, spiders) by avoiding unnecessary blanket sprays.",
@@ -101,9 +111,11 @@ const LESSONS = [
     step: "05",
     titleEn: "Harvest & Post-Harvest Care",
     titleTe: "పంట కోత & నిల్వ జాగ్రత్తలు",
+    titleHi: "कटाई और भंडारण देखभाल",
     duration: "4 min",
     summaryEn: "Clean grading and dry storage protect quality and stop spoilage losses before produce reaches buyers.",
     summaryTe: "శుభ్రమైన గ్రేడింగ్ మరియు సరైన ఆరబెట్టడం వలన పంట నాణ్యత, ధర రెండూ పెరుగుతాయి.",
+    summaryHi: "सही ग्रेडिंग और सूखा भंडारण उपज की गुणवत्ता बचाता है और नुकसान रोकता है।",
     points: [
       "Sort produce by size, colour, and damage before packing or listing.",
       "Dry grains and pulses thoroughly so moisture does not trigger fungus in storage.",
@@ -124,9 +136,11 @@ const LESSONS = [
     step: "06",
     titleEn: "Direct Selling & Net Profit",
     titleTe: "నేరుగా అమ్మకం & నికర లాభం",
+    titleHi: "सीधी बिक्री और शुद्ध लाभ",
     duration: "5 min",
     summaryEn: "Compare net return after transport, hamali, and commission — the highest quoted price is not always the best profit.",
     summaryTe: "రవాణా, హమాలీ, కమిషన్ తీసేసిన తర్వాత వచ్చే నికర లాభాన్ని పోల్చి సరైన మార్కెట్ ఎంచుకోండి.",
+    summaryHi: "परिवहन, हमाली और कमीशन घटाकर शुद्ध लाभ की तुलना करें और सही खरीदार चुनें।",
     points: [
       "Calculate Net Return = (Qty x Price) - Transport - Loading - Commission.",
       "Compare nearby mandis with direct buyer offers before booking a vehicle.",
@@ -205,42 +219,55 @@ export default function Academy() {
             </div>
           </div>
 
-          <button
-            onClick={() => {
-              const next = lang === "en" ? "te" : "en";
-              setLang(next);
-              localStorage.setItem("mf_lang", next);
-            }}
-            className="px-3 py-1.5 rounded-xl border border-[#DDD7C8] dark:border-[#2A362E] text-xs font-bold"
-          >
-            {lang === "en" ? "తెలుగు" : "English"}
-          </button>
+          <div className="flex gap-1 bg-[#F2F5F0] dark:bg-[#141A16] p-1 rounded-xl">
+            {[
+              { id: "en", label: "EN" },
+              { id: "te", label: "తెలుగు" },
+              { id: "hi", label: "हिन्दी" },
+            ].map((item) => (
+              <button
+                key={item.id}
+                onClick={() => {
+                  setLang(item.id);
+                  localStorage.setItem("mf_lang", item.id);
+                }}
+                className={`px-2.5 py-1 rounded-lg text-xs font-bold transition-colors ${
+                  lang === item.id ? "bg-[#1E3D26] text-white" : "text-[#5B6B61]"
+                }`}
+              >
+                {item.label}
+              </button>
+            ))}
+          </div>
         </div>
       </header>
 
       <div className="max-w-5xl mx-auto px-4 pt-5 space-y-5">
-        {/* Local Skill Passport Summary */}
-        <section className="bg-[#1E3D26] text-white rounded-3xl p-5 flex flex-wrap items-center justify-between gap-4 shadow-card">
-          <div>
-            <p className="text-[10px] font-bold uppercase tracking-wider text-[#E9B94E]">
-              Mana Skill Passport · Local Learning Tracker
-            </p>
-            <h2 className="text-2xl font-display mt-1">
-              {completedCount} of {LESSONS.length} lessons completed ({pct}%)
-            </h2>
-            <p className="text-xs text-[#D5E4D8] mt-1">
-              Saved on your browser for self-study progress. This is not an accredited government certificate.
-            </p>
-          </div>
-          <div className="flex items-center gap-3">
-            <div className="w-28 bg-white/15 h-2.5 rounded-full overflow-hidden">
-              <div className="h-full bg-[#E9B94E] rounded-full transition-all" style={{ width: `${pct}%` }} />
+        {/* Realistic Agricultural Education Banner + Skill Passport Summary */}
+        <section className="relative rounded-3xl overflow-hidden shadow-card text-white">
+          <img src={ACADEMY_HERO_IMG} alt="Agricultural training and crop field study" className="absolute inset-0 w-full h-full object-cover" />
+          <div className="relative bg-[#1E3D26]/85 p-5 md:p-6 flex flex-wrap items-center justify-between gap-4">
+            <div>
+              <p className="text-[10px] font-bold uppercase tracking-wider text-[#E9B94E]">
+                Mana Skill Passport · Local Learning Tracker
+              </p>
+              <h2 className="text-2xl font-display mt-1">
+                {completedCount} of {LESSONS.length} lessons completed ({pct}%)
+              </h2>
+              <p className="text-xs text-[#E2ECE4] mt-1">
+                Saved locally for beginner self-study progress. Not a formal government certificate.
+              </p>
             </div>
-            {completedCount > 0 && (
-              <button onClick={resetProgress} className="text-[11px] font-semibold underline text-[#D5E4D8]">
-                Reset
-              </button>
-            )}
+            <div className="flex items-center gap-3">
+              <div className="w-28 bg-white/20 h-2.5 rounded-full overflow-hidden">
+                <div className="h-full bg-[#E9B94E] rounded-full transition-all" style={{ width: `${pct}%` }} />
+              </div>
+              {completedCount > 0 && (
+                <button onClick={resetProgress} className="text-[11px] font-semibold underline text-[#E2ECE4]">
+                  Reset
+                </button>
+              )}
+            </div>
           </div>
         </section>
 
@@ -270,7 +297,7 @@ export default function Academy() {
                   </span>
                   <div className="min-w-0 flex-1">
                     <p className="text-xs font-bold text-[#1E2923] dark:text-white truncate">
-                      {lang === "te" ? lesson.titleTe : lesson.titleEn}
+                      {lang === "te" ? lesson.titleTe : lang === "hi" ? lesson.titleHi : lesson.titleEn}
                     </p>
                     <p className="text-[10px] text-[#5B6B61] dark:text-[#9CA3AF]">{lesson.duration} read</p>
                   </div>
@@ -287,10 +314,10 @@ export default function Academy() {
                   Lesson {activeLesson.step} · {activeLesson.duration}
                 </p>
                 <h2 className="text-2xl font-display text-[#1E3D26] dark:text-white mt-0.5">
-                  {lang === "te" ? activeLesson.titleTe : activeLesson.titleEn}
+                  {lang === "te" ? activeLesson.titleTe : lang === "hi" ? activeLesson.titleHi : activeLesson.titleEn}
                 </h2>
                 <p className="text-xs text-[#5B6B61] dark:text-[#9CA3AF] mt-0.5">
-                  {lang === "te" ? activeLesson.titleEn : activeLesson.titleTe}
+                  {lang === "en" ? activeLesson.titleTe : activeLesson.titleEn}
                 </p>
               </div>
               {progress[activeLesson.id] && (
@@ -301,7 +328,7 @@ export default function Academy() {
             </div>
 
             <p className="text-sm text-[#334139] dark:text-[#E5E7EB] leading-relaxed">
-              {lang === "te" ? activeLesson.summaryTe : activeLesson.summaryEn}
+              {lang === "te" ? activeLesson.summaryTe : lang === "hi" ? activeLesson.summaryHi : activeLesson.summaryEn}
             </p>
 
             <ul className="space-y-2.5 bg-[#FAF8F2] dark:bg-[#141A16] border border-[#EDE7DA] dark:border-[#2A362E] rounded-2xl p-4">

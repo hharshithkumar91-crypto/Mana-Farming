@@ -135,7 +135,20 @@ describe("Repository configuration & security hygiene", () => {
     expect(apiJs).toContain("logoutAll");
     expect(apiJs).toContain("exportAccount");
     expect(apiJs).toContain("deactivateAccount");
+    expect(apiJs).toContain("askAi");
     expect(apiJs.match(/\bupdateMe\s*:/g)?.length).toBe(1);
+  });
+
+  it("includes Farming Journey Tracker, Risk Monitor, AI Farm Memory, and Crop Comparison", () => {
+    const pagesDir = path.resolve(__dirname, "../pages");
+    const farmPage = fs.readFileSync(path.join(pagesDir, "Farm.jsx"), "utf8");
+    const aiPage = fs.readFileSync(path.join(pagesDir, "ManaAI.jsx"), "utf8");
+    const startPage = fs.readFileSync(path.join(pagesDir, "StartFarming.jsx"), "utf8");
+    expect(farmPage).toContain("Mana Farming Journey Tracker");
+    expect(farmPage).toContain("Farming Risk Monitor");
+    expect(aiPage).toContain("Farm Memory:");
+    expect(aiPage).toContain("हिन्दी");
+    expect(startPage).toContain("Smart Crop Comparison");
   });
 
   it("avoids Math.random price, diagnosis, or suitability fabrication across pages", () => {

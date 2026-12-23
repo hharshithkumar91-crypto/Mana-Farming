@@ -224,7 +224,7 @@ export default function StartFarming() {
             soilType: validSoil,
             waterSource: form.water,
             location: { district: activeLoc.district, state: activeLoc.state },
-            crops: [{ cropName: simpleCropName, stage: "planning" }],
+            crops: [{ cropName: simpleCropName, status: "planned" }],
           });
           if (res?.farm?._id) {
             plotId = res.farm._id;
@@ -402,18 +402,22 @@ export default function StartFarming() {
             <div className="flex flex-wrap items-center justify-between gap-3 pt-2">
               <div className="flex items-center gap-2 text-xs">
                 <span className="font-bold text-[#5B6B61]">Guidance language:</span>
-                {["en", "te"].map((l) => (
+                {[
+                  { id: "en", label: "English" },
+                  { id: "te", label: "తెలుగు" },
+                  { id: "hi", label: "हिन्दी" },
+                ].map((l) => (
                   <button
-                    key={l}
+                    key={l.id}
                     type="button"
-                    onClick={() => setForm({ ...form, language: l })}
+                    onClick={() => setForm({ ...form, language: l.id })}
                     className={`px-3 py-1.5 rounded-lg font-bold ${
-                      form.language === l
+                      form.language === l.id
                         ? "bg-[#1E3D26] text-white"
                         : "bg-[#F2F5F0] dark:bg-[#141A16] text-[#334139] dark:text-[#9CA3AF]"
                     }`}
                   >
-                    {l === "te" ? "తెలుగు" : "English"}
+                    {l.label}
                   </button>
                 ))}
               </div>
@@ -482,6 +486,35 @@ export default function StartFarming() {
                   </button>
                 );
               })}
+            </div>
+
+            {/* Side-by-Side Smart Crop Comparison Table */}
+            <div className="bg-white dark:bg-[#1C241F] border border-[#E5E0D4] dark:border-[#2A362E] rounded-2xl p-4 overflow-x-auto">
+              <h3 className="text-xs font-extrabold uppercase tracking-wider text-[#1E3D26] dark:text-[#E9B94E] mb-2">
+                Smart Crop Comparison (Water, Budget & Cycle)
+              </h3>
+              <table className="w-full text-left text-[11px] min-w-[460px]">
+                <thead className="border-b border-[#E5E0D4] dark:border-[#2A362E] text-[#5B6B61]">
+                  <tr>
+                    <th className="py-2 pr-3">Crop</th>
+                    <th className="py-2 pr-3">Duration</th>
+                    <th className="py-2 pr-3">Est. Budget ({form.acres} ac)</th>
+                    <th className="py-2 pr-3">Water Sources</th>
+                    <th className="py-2">Level</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-[#F0EBE0] dark:divide-[#2A362E]">
+                  {recommendations.map((c) => (
+                    <tr key={c.id} className={chosenCrop.id === c.id ? "bg-[#F2F5F0] dark:bg-[#232F27] font-bold" : ""}>
+                      <td className="py-2 pr-3">{c.name}</td>
+                      <td className="py-2 pr-3">~{c.durationDays}d</td>
+                      <td className="py-2 pr-3">₹{c.estLow.toLocaleString("en-IN")}–₹{c.estHigh.toLocaleString("en-IN")}</td>
+                      <td className="py-2 pr-3">{c.water.join(", ")}</td>
+                      <td className="py-2">{c.level}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
             </div>
 
             {error && <p role="alert" className="text-xs font-semibold text-red-600">{error}</p>}

@@ -267,29 +267,29 @@ export default function Market({ dark, toggleTheme }) {
     });
 
   return (
-    <PageWrap className="min-h-screen bg-[#FEFDF8] dark:bg-[#0F1713] pb-24">
+    <PageWrap className="min-h-screen bg-[#FAF8F2] dark:bg-[#141A16] pb-24">
       {/* Sticky Header */}
-      <header className="sticky top-0 z-30 bg-white/95 dark:bg-[#16201B]/95 backdrop-blur-md border-b border-[#E8E2D6] dark:border-[#26352D]">
+      <header className="sticky top-0 z-30 bg-white/95 dark:bg-[#1C241F]/95 backdrop-blur-md border-b border-[#E5E0D4] dark:border-[#2A362E]">
         <div className="max-w-7xl mx-auto px-4 md:px-6 pt-4 pb-2.5">
           <div className="flex items-center justify-between mb-3">
             <div className="flex items-center gap-3">
-              <button onClick={() => navigate("/")} className="text-xs font-bold text-[#15803D] dark:text-[#74C69D] bg-[#E9F2EC] dark:bg-[#1E3529] px-2.5 py-1.5 rounded-lg">
+              <button onClick={() => navigate("/")} className="text-xs font-bold text-[#1E3D26] dark:text-[#86EFAC] bg-[#F2F5F0] dark:bg-[#232F27] px-2.5 py-1.5 rounded-xl">
                 ← Home
               </button>
               <div>
-                <h1 className="text-lg font-extrabold text-[#15803D] dark:text-[#74C69D] font-heading">Mana Market</h1>
-                <p className="text-[11px] text-[#6B7280] dark:text-[#9CA3AF] font-body">Farmer listings and sample catalogue</p>
+                <h1 className="text-lg font-display text-[#1E3D26] dark:text-[#86EFAC] leading-tight">Mana Market</h1>
+                <p className="text-[11px] text-[#5B6B61] dark:text-[#9CA3AF]">Farmer listings and sample catalogue</p>
               </div>
             </div>
             <div className="flex items-center gap-2">
               {toggleTheme && (
-                <button onClick={toggleTheme} className="w-9 h-9 rounded-xl border border-[#E8E2D6] dark:border-[#26352D] flex items-center justify-center text-sm">
+                <button onClick={toggleTheme} className="w-9 h-9 rounded-xl border border-[#DDD7C8] dark:border-[#2A362E] flex items-center justify-center text-sm">
                   {dark ? "☀️" : "🌙"}
                 </button>
               )}
               <button
                 onClick={() => setCartOpen(true)}
-                className="relative bg-[#15803D] text-white px-3.5 py-2 rounded-xl flex items-center gap-2 text-xs font-bold font-heading active:scale-95 transition-transform"
+                className="relative bg-[#1E3D26] text-white px-3.5 py-2 rounded-xl flex items-center gap-2 text-xs font-bold active:scale-95 transition-transform"
               >
               <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z" />

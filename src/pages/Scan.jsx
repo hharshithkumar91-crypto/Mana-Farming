@@ -120,15 +120,15 @@ export default function Scan() {
   };
 
   return (
-    <div className="min-h-screen bg-[#F6FAF6] dark:bg-[#181818] pb-24">
-      <header className="bg-white dark:bg-[#212422] border-b border-[#DCE6DE] dark:border-[#2F3531] sticky top-0 z-30">
+    <div className="min-h-screen bg-[#FAF8F2] dark:bg-[#141A16] pb-24">
+      <header className="bg-white/95 dark:bg-[#1C241F]/95 backdrop-blur-md border-b border-[#E5E0D4] dark:border-[#2A362E] sticky top-0 z-30">
         <div className="max-w-lg mx-auto px-4 py-4 flex items-center gap-3">
-          <button onClick={() => navigate("/")} className="text-xs font-bold text-[#15803D] dark:text-[#86EFAC] bg-[#ECF5EE] dark:bg-[#18291F] px-2.5 py-1.5 rounded-lg">
+          <button onClick={() => navigate("/")} className="text-xs font-bold text-[#1E3D26] dark:text-[#86EFAC] bg-[#F2F5F0] dark:bg-[#232F27] px-2.5 py-1.5 rounded-xl">
             ← Home
           </button>
           <div>
-            <h1 className="text-lg font-extrabold text-[#1C241B] dark:text-white font-heading">Crop Doctor 2.0</h1>
-            <p className="text-xs text-[#5C665A] dark:text-[#9CA3AF] font-body">పంట ఆకు పరీక్ష · Validated scans only (no fake AI)</p>
+            <h1 className="text-lg font-display text-[#1E3D26] dark:text-white leading-tight">Crop Doctor 2.0</h1>
+            <p className="text-xs text-[#5B6B61] dark:text-[#9CA3AF]">పంట ఆకు పరీక్ష · Validated scans only (no fake AI)</p>
           </div>
         </div>
       </header>

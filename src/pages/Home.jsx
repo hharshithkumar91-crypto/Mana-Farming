@@ -304,7 +304,13 @@ export default function Home({ dark, toggleTheme }) {
             </svg>
             <input
               type="text"
-              placeholder={lang === "te" ? "కూరగాయలు, విత్తనాలు వెతకండి..." : "Search fresh produce, seeds, tools..."}
+              placeholder={
+                lang === "te"
+                  ? "కూరగాయలు, విత్తనాలు వెతకండి..."
+                  : lang === "hi"
+                    ? "ताजी उपज, बीज और कृषि उपकरण खोजें..."
+                    : "Search fresh produce, seeds, tools..."
+              }
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               className="w-full bg-white dark:bg-[#141A16] border border-[#DDD7C8] dark:border-[#2A362E] rounded-full pl-10 pr-10 py-2 text-xs lg:text-sm outline-none focus:border-[#1E3D26]"
@@ -319,10 +325,11 @@ export default function Home({ dark, toggleTheme }) {
           </div>
 
           <button
-            onClick={() => setLang(lang === "en" ? "te" : "en")}
+            onClick={() => setLang(lang === "en" ? "te" : lang === "te" ? "hi" : "en")}
+            title="Switch Language (English / Telugu / Hindi)"
             className="px-3 py-1.5 rounded-full border border-[#DDD7C8] dark:border-[#2A362E] bg-white dark:bg-[#141A16] text-xs font-bold flex-shrink-0 whitespace-nowrap"
           >
-            {lang === "en" ? "తెలుగు" : "EN"}
+            {lang === "en" ? "తెలుగు" : lang === "te" ? "हिन्दी" : "EN"}
           </button>
           <button
             onClick={toggleTheme}

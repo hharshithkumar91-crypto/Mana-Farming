@@ -1,6 +1,9 @@
 import React, { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { api } from "../api.js";
+import { getSavedLocation } from "../data/locations.js";
+
+const FARM_HERO_IMG = "https://images.unsplash.com/photo-1500382017468-9049fed747ef?w=1200&h=280&fit=crop&q=80";
 
 const CROP_TEMPLATES = {
   Paddy: [
@@ -108,6 +111,17 @@ export default function Farm() {
     estimatedQuantityKg: "1500",
   });
   const [selected, setSelected] = useState(null);
+  const [liveWeather, setLiveWeather] = useState(null);
+  const activeLoc = getSavedLocation();
+
+  useEffect(() => {
+    const lat = activeLoc.lat || 16.3067;
+    const lon = activeLoc.lon || 80.4365;
+    fetch(`https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current=temperature_2m,relative_humidity_2m,rain,wind_speed_10m`)
+      .then((r) => (r.ok ? r.json() : null))
+      .then((d) => d?.current && setLiveWeather(d.current))
+      .catch(() => {});
+  }, [activeLoc.lat, activeLoc.lon]);
 
   const notify = (msg) => {
     setStatusMsg(msg);
@@ -284,6 +298,46 @@ export default function Farm() {
   const gaugeArcLength = 157; // Half-circle circumference for r=50
   const gaugeOffset = gaugeArcLength - (gaugeArcLength * overallPct) / 100;
 
+  // Real beginner-to-seller journey milestones derived strictly from saved progress
+  const academyDoneCount = (() => {
+    try { return Object.keys(JSON.parse(localStorage.getItem("mf_academy_progress")) || {}).length; } catch { return 0; }
+  })();
+  const hasMarketActivity = (() => {
+    try {
+      const savedListings = JSON.parse(localStorage.getItem("mf_listings")) || [];
+      const customListings = savedListings.some((item) => item && item.id > 1000000);
+      const orders = JSON.parse(localStorage.getItem("mf_orders")) || [];
+      return customListings || orders.length > 0;
+    } catch {
+      return false;
+    }
+  })();
+
+  const journeySteps = [
+    { label: "Learn", done: academyDoneCount > 0, path: "/academy", hint: `${academyDoneCount}/6 lessons` },
+    { label: "Plan Plot", done: plots.length > 0, path: "/start", hint: `${plots.length} plot(s)` },
+    { label: "Tasks", done: allDone > 0, path: "/farm", hint: `${allDone} done` },
+    { label: "Harvest", done: harvests.length > 0, path: "/farm", hint: `${harvests.length} logged` },
+    { label: "Sell", done: hasMarketActivity, path: "/sell", hint: hasMarketActivity ? "Active" : "List lot" },
+  ];
+
+  // Farming Risk Monitor based on live Open-Meteo thresholds (no invented scores)
+  const riskAlerts = [];
+  if (liveWeather) {
+    if (liveWeather.wind_speed_10m >= 18) {
+      riskAlerts.push({ level: "warn", title: `Spray Drift Risk (${liveWeather.wind_speed_10m} km/h wind)`, text: "Pause foliar pesticide spraying until winds settle below 15 km/h." });
+    }
+    if ((liveWeather.rain || 0) >= 10) {
+      riskAlerts.push({ level: "warn", title: `Waterlogging Risk (${liveWeather.rain} mm rain)`, text: "Clear bund drainage channels and delay nitrogen top-dressing." });
+    }
+    if (liveWeather.relative_humidity_2m >= 80) {
+      riskAlerts.push({ level: "info", title: `High Humidity (${liveWeather.relative_humidity_2m}%)`, text: "Inspect lower leaves for early blast, spot, or mildew; avoid crowding." });
+    }
+    if (liveWeather.temperature_2m >= 38) {
+      riskAlerts.push({ level: "warn", title: `Heat Stress (${liveWeather.temperature_2m}°C)`, text: "Irrigate early morning/evening and retain field mulch." });
+    }
+  }
+
   const sendHarvestToSell = (cropName, qty, farmName) => {
     navigate("/sell", {
       state: {
@@ -329,6 +383,83 @@ export default function Farm() {
       </div>
 
       <div className="max-w-3xl mx-auto px-4 pt-4 space-y-4">
+        {/* Subtle Farmland Header Strip */}
+        <div className="relative rounded-3xl overflow-hidden shadow-card">
+          <img src={FARM_HERO_IMG} alt="Indian agricultural fields" className="w-full h-28 object-cover" />
+          <div className="absolute inset-0 bg-[#1E3D26]/78 flex items-center justify-between px-5 text-white">
+            <div>
+              <p className="text-[10px] font-bold uppercase tracking-wider text-[#E9B94E]">
+                Mana Farm OS · {activeLoc.district}
+              </p>
+              <h2 className="text-lg md:text-xl font-display mt-0.5">
+                Track every plot from sowing to direct sale
+              </h2>
+            </div>
+            <button onClick={() => navigate("/ai")} className="bg-[#E9B94E] text-[#142318] text-xs font-extrabold px-3.5 py-2 rounded-full flex-shrink-0">
+              Ask Mentor
+            </button>
+          </div>
+        </div>
+
+        {/* Mana Farming Journey Tracker */}
+        <section className="bg-white dark:bg-[#1C241F] border border-[#E5E0D4] dark:border-[#2A362E] rounded-3xl p-4 shadow-card space-y-3">
+          <div className="flex items-center justify-between gap-2">
+            <p className="text-xs font-extrabold uppercase tracking-wider text-[#1E3D26] dark:text-[#E9B94E]">
+              Mana Farming Journey Tracker
+            </p>
+            <span className="text-[11px] font-bold text-[#5B6B61] dark:text-[#9CA3AF]">
+              {journeySteps.filter((s) => s.done).length} / {journeySteps.length} stages active
+            </span>
+          </div>
+          <div className="grid grid-cols-5 gap-1.5">
+            {journeySteps.map((st, idx) => (
+              <button
+                key={st.label}
+                onClick={() => navigate(st.path)}
+                className={`rounded-2xl p-2 text-center border transition-colors ${
+                  st.done
+                    ? "bg-[#E9F5EC] border-[#86EFAC] text-[#15803D]"
+                    : "bg-[#FAF8F2] dark:bg-[#141A16] border-[#E5E0D4] dark:border-[#2A362E] text-[#5B6B61]"
+                }`}
+              >
+                <span className="text-[10px] font-extrabold block">{st.done ? "✓" : idx + 1}</span>
+                <span className="text-[11px] font-bold block mt-0.5 truncate">{st.label}</span>
+                <span className="text-[9px] block truncate opacity-80">{st.hint}</span>
+              </button>
+            ))}
+          </div>
+        </section>
+
+        {/* Weather & Crop Risk Monitor */}
+        <section className="bg-white dark:bg-[#1C241F] border border-[#E5E0D4] dark:border-[#2A362E] rounded-3xl p-4 shadow-card space-y-2.5">
+          <div className="flex items-center justify-between gap-2">
+            <p className="text-xs font-extrabold uppercase tracking-wider text-[#1E3D26] dark:text-[#E9B94E]">
+              Farming Risk Monitor ({activeLoc.district})
+            </p>
+            <button onClick={() => navigate("/weather")} className="text-[11px] font-bold text-[#15803D] dark:text-[#86EFAC] underline">
+              Full Forecast →
+            </button>
+          </div>
+          {!liveWeather ? (
+            <p className="text-xs text-[#5B6B61] dark:text-[#9CA3AF]">
+              Checking live Open-Meteo conditions for {activeLoc.district}…
+            </p>
+          ) : riskAlerts.length === 0 ? (
+            <div className="bg-[#E9F5EC] border border-[#BBF7D0] rounded-2xl p-3 text-xs text-[#15803D]">
+              <strong>Calm Conditions ({Math.round(liveWeather.temperature_2m)}°C · {liveWeather.wind_speed_10m} km/h wind):</strong> No severe spray-drift, rain-runoff, or heat stress flags right now. Check Agmarknet before fixing selling prices.
+            </div>
+          ) : (
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+              {riskAlerts.map((r) => (
+                <div key={r.title} className="bg-[#FFF8E6] border border-[#EED9A1] rounded-2xl p-3 text-xs text-[#72551B]">
+                  <p className="font-extrabold">⚠️ {r.title}</p>
+                  <p className="mt-0.5 text-[11px]">{r.text}</p>
+                </div>
+              ))}
+            </div>
+          )}
+        </section>
+
         {plots.length > 0 && (
           <section className="bg-white dark:bg-[#1C241F] border border-[#E5E0D4] dark:border-[#2A362E] rounded-3xl p-4 md:p-5 grid grid-cols-1 sm:grid-cols-3 gap-4 items-center shadow-card">
             <div className="flex flex-col items-center justify-center">
