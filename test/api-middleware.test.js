@@ -8,6 +8,7 @@ const { requireRole } = require('../src/middleware/roles');
 const { isSmsConfigured, hashOtp } = require('../src/integrations/smsProvider');
 const { isCropVisionConfigured } = require('../src/integrations/cropVisionProvider');
 const { isMandiConfigured } = require('../src/integrations/mandiPriceProvider');
+const { isAiConfigured, buildSystemInstruction } = require('../src/integrations/aiProvider');
 const { calculateNetReturn, calculateNetReturnPercent } = require('../src/utils/profit');
 const { generateOTP, createVerifier, verifyOTP } = require('../security/otp.service');
 const { hashPassword, verifyPassword } = require('../security/password.service');
@@ -279,5 +280,26 @@ test('security services, cookie token extraction, Order schema, and admin/reset-
     assert.equal(reset503.status, 503);
     const resetBody = await reset503.json();
     assert.equal(resetBody.code, 'SMS_PROVIDER_NOT_CONFIGURED');
+
+    assert.equal(isAiConfigured({}), false);
+    assert.equal(isAiConfigured({ GEMINI_API_KEY: 'abc' }), true);
+    const sysPrompt = buildSystemInstruction({
+      lang: 'hi',
+      location: { district: 'Guntur', state: 'Andhra Pradesh' },
+      mentorMode: 'beginner',
+      farmProfile: { farmName: 'East Plot', acres: 2, soil: 'loamy', water: 'borewell', selectedCrop: 'Groundnut' },
+    });
+    assert.match(sysPrompt, /Hindi/);
+    assert.match(sysPrompt, /Groundnut/);
+
+    const aiHi = await fetch(`${baseUrl}/v1/ai`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ message: 'धान के लिए सलाह दें', lang: 'hi', location: { district: 'Guntur', state: 'AP' } }),
+    });
+    assert.equal(aiHi.status, 200);
+    const aiHiBody = await aiHi.json();
+    assert.equal(aiHiBody.lang, 'hi');
+    assert.equal(aiHiBody.aiProviderConfigured, false);
   });
 });

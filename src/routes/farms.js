@@ -5,6 +5,20 @@ const protect = require('../middleware/auth');
 const { verifyResourceOwnership } = require('../middleware/authorize');
 
 const cleanText = (value, max = 120) => (typeof value === 'string' ? value.trim().slice(0, max) : '');
+const ALLOWED_SOILS = ['loamy', 'clay', 'sandy', 'black', 'alluvial', 'other'];
+const ALLOWED_WATER = ['well', 'canal', 'river', 'borewell', 'rainfed', 'other'];
+const ALLOWED_CROP_STATUS = ['planned', 'growing', 'ready', 'harvested', 'cancelled'];
+
+function normalizeCrops(crops) {
+  if (!Array.isArray(crops)) return [];
+  return crops
+    .slice(0, 20)
+    .filter((c) => c && cleanText(c.cropName, 80))
+    .map((c) => ({
+      cropName: cleanText(c.cropName, 80),
+      status: ALLOWED_CROP_STATUS.includes(c.status) ? c.status : 'planned',
+    }));
+}
 
 function normalizeLocation(loc) {
   if (!loc || typeof loc !== 'object') {
@@ -33,17 +47,20 @@ router.get('/my', protect, async (req, res, next) => {
 // Create a new farm
 router.post('/', protect, async (req, res, next) => {
   try {
-    const { name, location, landSizeAcres, soilType, waterSource } = req.body || {};
+    const { name, location, landSizeAcres, soilType, waterSource, crops } = req.body || {};
     if (!cleanText(name, 100)) return res.status(400).json({ error: 'Farm name is required' });
 
     const acres = Number(landSizeAcres);
+    const safeSoil = ALLOWED_SOILS.includes(soilType) ? soilType : 'other';
+    const safeWater = ALLOWED_WATER.includes(waterSource) ? waterSource : 'rainfed';
     const farm = await Farm.create({
       farmer: req.user.id,
       name: cleanText(name, 100),
       location: normalizeLocation(location),
       landSizeAcres: Number.isFinite(acres) && acres >= 0 ? acres : 0,
-      soilType: cleanText(soilType, 20) || 'other',
-      waterSource: cleanText(waterSource, 20) || 'rainfed',
+      soilType: safeSoil,
+      waterSource: safeWater,
+      crops: normalizeCrops(crops),
     });
     res.status(201).json({ farm });
   } catch (err) {
