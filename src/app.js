@@ -17,6 +17,7 @@ const messagesRoutes = require('./routes/messages');
 const farmsRoutes = require('./routes/farms');
 const harvestsRoutes = require('./routes/harvests');
 const profitRoutes = require('./routes/profit');
+const adminRoutes = require('./routes/admin');
 
 /**
  * Builds and returns the configured Express application without starting the HTTP server.
@@ -64,6 +65,7 @@ function createApp({ allowedOrigins = [] } = {}) {
   app.use('/v1/farms', farmsRoutes);
   app.use('/v1/harvests', harvestsRoutes);
   app.use('/v1/market', profitRoutes);
+  app.use('/v1/admin', adminRoutes);
 
   app.get('/health', (_, res) => {
     const connected = mongoose.connection.readyState === 1;

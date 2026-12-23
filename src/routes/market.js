@@ -65,6 +65,9 @@ router.patch('/:id', protect, async (req, res, next) => {
     if (body.stock !== undefined) {
       const value = Number(body.stock); if (!Number.isInteger(value) || value < 0) return res.status(400).json({ error: 'Invalid stock' }); product.stock = value; product.status = value === 0 ? 'sold_out' : 'active';
     }
+    if (body.status !== undefined && ['active', 'paused'].includes(body.status)) {
+      product.status = body.status === 'active' && product.stock === 0 ? 'sold_out' : body.status;
+    }
     await product.save();
     res.json({ product });
   } catch (err) { next(err); }

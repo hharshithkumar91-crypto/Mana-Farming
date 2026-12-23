@@ -9,6 +9,11 @@ const { isSmsConfigured, hashOtp } = require('../src/integrations/smsProvider');
 const { isCropVisionConfigured } = require('../src/integrations/cropVisionProvider');
 const { isMandiConfigured } = require('../src/integrations/mandiPriceProvider');
 const { calculateNetReturn, calculateNetReturnPercent } = require('../src/utils/profit');
+const { generateOTP, createVerifier, verifyOTP } = require('../security/otp.service');
+const { hashPassword, verifyPassword } = require('../security/password.service');
+const { extractToken } = require('../src/middleware/auth');
+const Order = require('../src/models/Order');
+const mongoose = require('mongoose');
 
 async function withServer(app, fn) {
   const server = await new Promise((resolve) => {
@@ -213,5 +218,66 @@ test('profit calculator and /v1/market/compare compute net returns and reject in
       body: JSON.stringify({ name: 'Test' }),
     });
     assert.equal(meUnauth.status, 401);
+  });
+});
+
+test('security services, cookie token extraction, Order schema, and admin/reset-password routes enforce safety', async () => {
+  const prevOtpSecret = process.env.OTP_SECRET;
+  const prevHmacSecret = process.env.OTP_HMAC_SECRET;
+  delete process.env.OTP_SECRET;
+  delete process.env.OTP_HMAC_SECRET;
+
+  try {
+    assert.throws(() => createVerifier('9876543210', '123456'), /OTP_SECRET/);
+    const code = generateOTP();
+    assert.match(code, /^\d{6}$/);
+    const testOtpSecret = 'unit_test_otp_secret_32_characters';
+    const digest = createVerifier('9876543210', code, testOtpSecret);
+    assert.equal(verifyOTP('9876543210', code, digest, testOtpSecret), true);
+    assert.equal(verifyOTP('9876543210', '000000', digest, testOtpSecret), false);
+  } finally {
+    if (prevOtpSecret !== undefined) process.env.OTP_SECRET = prevOtpSecret;
+    if (prevHmacSecret !== undefined) process.env.OTP_HMAC_SECRET = prevHmacSecret;
+  }
+
+  const hash = await hashPassword('FarmerPass@2026');
+  assert.equal(await verifyPassword('FarmerPass@2026', hash), true);
+  assert.equal(await verifyPassword('WrongPass@2026', hash), false);
+
+  const validOrder = new Order({
+    user: new mongoose.Types.ObjectId(),
+    items: [{ product: '507f1f77bcf86cd799439011', title: 'Organic Paddy 25kg', qty: 2, price: 650 }],
+    total: 1300,
+    grossSale: 1300,
+    payment: 'cod',
+    address: 'Plot 4, Guntur',
+  });
+  await validOrder.validate();
+
+  assert.equal(extractToken({ headers: { authorization: 'Bearer abc.def.ghi' } }), 'abc.def.ghi');
+  assert.equal(extractToken({ headers: { cookie: 'other=1; mf_session=cookie.jwt.token' } }), 'cookie.jwt.token');
+
+  const secret = 'test_secret_with_minimum_32_characters_len';
+  process.env.JWT_SECRET = secret;
+  const app = createApp({ allowedOrigins: ['http://localhost:5173'] });
+  const farmerToken = jwt.sign({ id: '507f1f77bcf86cd799439011', role: 'farmer', tv: 0 }, secret, { algorithm: 'HS256' });
+
+  await withServer(app, async (baseUrl) => {
+    const adminUnauth = await fetch(`${baseUrl}/v1/admin/overview`);
+    assert.equal(adminUnauth.status, 401);
+
+    const adminForbidden = await fetch(`${baseUrl}/v1/admin/overview`, {
+      headers: { Authorization: `Bearer ${farmerToken}` },
+    });
+    assert.equal(adminForbidden.status, 403);
+
+    const reset503 = await fetch(`${baseUrl}/v1/auth/reset-password`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ phone: '9876543210', otp: '123456', newPassword: 'NewPassword@123' }),
+    });
+    assert.equal(reset503.status, 503);
+    const resetBody = await reset503.json();
+    assert.equal(resetBody.code, 'SMS_PROVIDER_NOT_CONFIGURED');
   });
 });
