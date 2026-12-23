@@ -569,6 +569,39 @@ export default function Home({ dark, toggleTheme }) {
             </button>
           </section>
 
+          {/* Mana Discovery Spotlight ("Discover Today" backed by Crop Universe) */}
+          {(() => {
+            const spotlight = CROP_LIBRARY[new Date().getDate() % CROP_LIBRARY.length];
+            return (
+              <section className="bg-white dark:bg-[#1C241F] border border-[#E5E0D4] dark:border-[#2A362E] rounded-3xl p-4 flex flex-col sm:flex-row items-center gap-4 shadow-card">
+                <img src={spotlight.img} alt={spotlight.name} className="w-full sm:w-28 h-28 rounded-2xl object-cover flex-shrink-0" loading="lazy" />
+                <div className="flex-1 min-w-0">
+                  <p className="text-[10px] font-extrabold uppercase tracking-wider text-[#15803D] dark:text-[#E9B94E]">
+                    Discover Today · Crop Universe Spotlight
+                  </p>
+                  <h3 className="text-base font-extrabold text-[#1E3D26] dark:text-white mt-0.5">
+                    {spotlight.name} <span className="text-xs font-normal italic text-[#5B6B61]">({spotlight.botanical})</span>
+                  </h3>
+                  <p className="text-xs text-[#5B6B61] dark:text-[#9CA3AF] line-clamp-2 mt-1">{spotlight.overview}</p>
+                </div>
+                <div className="flex sm:flex-col gap-2 w-full sm:w-auto flex-shrink-0">
+                  <button
+                    onClick={() => navigate(`/research?crop=${spotlight.id}`)}
+                    className="flex-1 bg-[#1E3D26] text-white text-xs font-bold px-4 py-2 rounded-xl whitespace-nowrap"
+                  >
+                    Read Crop DNA →
+                  </button>
+                  <button
+                    onClick={() => navigate("/academy")}
+                    className="flex-1 bg-[#F2F5F0] dark:bg-[#232F27] text-[#1E3D26] dark:text-[#86EFAC] text-xs font-bold px-4 py-2 rounded-xl whitespace-nowrap"
+                  >
+                    Open Academy
+                  </button>
+                </div>
+              </section>
+            );
+          })()}
+
           {/* Easy Access Bilingual Tiles */}
           <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5">
             {[

@@ -139,21 +139,28 @@ describe("Repository configuration & security hygiene", () => {
     expect(apiJs.match(/\bupdateMe\s*:/g)?.length).toBe(1);
   });
 
-  it("includes Farming Journey Tracker, Risk Monitor, AI Farm Memory, and Crop Comparison", () => {
+  it("includes Farming Journey Tracker, Risk Monitor, AI Farm Memory, Crop Comparison, and Discovery Spotlight", () => {
     const pagesDir = path.resolve(__dirname, "../pages");
+    const homePage = fs.readFileSync(path.join(pagesDir, "Home.jsx"), "utf8");
     const farmPage = fs.readFileSync(path.join(pagesDir, "Farm.jsx"), "utf8");
     const aiPage = fs.readFileSync(path.join(pagesDir, "ManaAI.jsx"), "utf8");
     const startPage = fs.readFileSync(path.join(pagesDir, "StartFarming.jsx"), "utf8");
+    const advisorPage = fs.readFileSync(path.join(pagesDir, "Advisor.jsx"), "utf8");
+    const schemesPage = fs.readFileSync(path.join(pagesDir, "Schemes.jsx"), "utf8");
+    expect(homePage).toContain("Discover Today");
     expect(farmPage).toContain("Mana Farming Journey Tracker");
     expect(farmPage).toContain("Farming Risk Monitor");
+    expect(farmPage).toContain("Digital Farm Twin");
     expect(aiPage).toContain("Farm Memory:");
     expect(aiPage).toContain("हिन्दी");
     expect(startPage).toContain("Smart Crop Comparison");
+    expect(advisorPage).toContain("← Home");
+    expect(schemesPage).toContain("← Home");
   });
 
   it("avoids Math.random price, diagnosis, or suitability fabrication across pages", () => {
     const pagesDir = path.resolve(__dirname, "../pages");
-    for (const file of ["Mandi.jsx", "Advisor.jsx", "Scan.jsx", "StartFarming.jsx", "Academy.jsx", "ManaAI.jsx"]) {
+    for (const file of ["Mandi.jsx", "Advisor.jsx", "Scan.jsx", "StartFarming.jsx", "Academy.jsx", "ManaAI.jsx", "Home.jsx", "Farm.jsx"]) {
       const content = fs.readFileSync(path.join(pagesDir, file), "utf8");
       expect(content).not.toContain("Math.random(");
     }

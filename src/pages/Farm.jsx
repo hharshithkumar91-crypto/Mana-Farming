@@ -112,6 +112,8 @@ export default function Farm() {
   });
   const [selected, setSelected] = useState(null);
   const [liveWeather, setLiveWeather] = useState(null);
+  const [simMethod, setSimMethod] = useState("drip"); // drip | flood | rainfed
+  const [simOpen, setSimOpen] = useState(false);
   const activeLoc = getSavedLocation();
 
   useEffect(() => {
@@ -456,6 +458,64 @@ export default function Farm() {
                   <p className="mt-0.5 text-[11px]">{r.text}</p>
                 </div>
               ))}
+            </div>
+          )}
+        </section>
+
+        {/* Digital Farm Twin · What-If Lab & Hardware Telemetry Status */}
+        <section className="bg-white dark:bg-[#1C241F] border border-[#E5E0D4] dark:border-[#2A362E] rounded-3xl p-4 shadow-card space-y-3">
+          <div className="flex items-center justify-between gap-2">
+            <div>
+              <p className="text-xs font-extrabold uppercase tracking-wider text-[#1E3D26] dark:text-[#E9B94E]">
+                Digital Farm Twin · What-If Scenario Lab & Sensor Status
+              </p>
+              <p className="text-[11px] text-[#5B6B61] dark:text-[#9CA3AF]">
+                Educational assumptions only (no IoT/ESP32 hardware telemetry connected yet)
+              </p>
+            </div>
+            <button
+              onClick={() => setSimOpen((s) => !s)}
+              className="text-xs font-bold bg-[#F2F5F0] dark:bg-[#232F27] text-[#1E3D26] dark:text-[#86EFAC] px-3 py-1.5 rounded-xl"
+            >
+              {simOpen ? "Hide Lab" : "Open Lab"}
+            </button>
+          </div>
+
+          {simOpen && (
+            <div className="bg-[#FAF8F2] dark:bg-[#141A16] border border-[#EDE7DA] dark:border-[#2A362E] rounded-2xl p-3.5 space-y-2.5 text-xs">
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="font-bold text-[#5B6B61]">Irrigation Assumption:</span>
+                {[
+                  { id: "drip", label: "Drip Irrigation" },
+                  { id: "flood", label: "Canal / Furrow" },
+                  { id: "rainfed", label: "Rainfed Only" },
+                ].map((opt) => (
+                  <button
+                    key={opt.id}
+                    onClick={() => setSimMethod(opt.id)}
+                    className={`px-3 py-1 rounded-full font-bold border ${
+                      simMethod === opt.id
+                        ? "bg-[#1E3D26] text-white border-[#1E3D26]"
+                        : "bg-white dark:bg-[#1C241F] border-[#DDD7C8] dark:border-[#2A362E]"
+                    }`}
+                  >
+                    {opt.label}
+                  </button>
+                ))}
+              </div>
+              <p className="text-[#334139] dark:text-[#D1D5DB]">
+                {simMethod === "drip"
+                  ? "Drip / fertigation reduces evaporation in horticultural crops (chilli, vegetables), though upfront lateral pipes add capital cost (check PMKSY micro-irrigation subsidy)."
+                  : simMethod === "flood"
+                    ? "Canal / furrow irrigation supports paddy well, but watch open drainage during heavy rainfall so roots do not waterlog."
+                    : "Rainfed cultivation keeps pumping costs near zero, making short-duration pulses or groundnut safer than high-water paddy."}
+              </p>
+              <div className="flex items-center justify-between text-[11px] text-[#72551B] bg-[#FFF8E6] border border-[#EED9A1] rounded-xl px-3 py-2">
+                <span>📡 IoT / Soil Moisture Sensors: Disconnected (manual field notes active)</span>
+                <button onClick={() => navigate("/profit")} className="font-bold underline text-[#1E3D26]">
+                  Profit Compare →
+                </button>
+              </div>
             </div>
           )}
         </section>

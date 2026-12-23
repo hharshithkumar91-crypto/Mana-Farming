@@ -1,4 +1,5 @@
 import React, { useState } from "react";
+import { useNavigate } from "react-router-dom";
 
 const SCHEMES = [
   {
@@ -110,14 +111,20 @@ const SCHEMES = [
 ];
 
 export default function Schemes() {
+  const navigate = useNavigate();
   const [expanded, setExpanded] = useState("pmkisan");
 
   return (
-    <div className="min-h-screen bg-[#FAF6EE] pb-24">
-      <div className="bg-white border-b border-[#E6DFD1] sticky top-0 z-30">
-        <div className="max-w-md mx-auto px-4 py-4">
-          <h1 className="text-lg font-bold text-[#1C241B] font-['Manrope']">Government Schemes</h1>
-          <p className="text-xs text-[#5C665A] font-['Manrope']">Benefits you may be eligible for</p>
+    <div className="min-h-screen bg-[#FAF8F2] dark:bg-[#141A16] pb-24">
+      <div className="bg-white/95 dark:bg-[#1C241F]/95 backdrop-blur-md border-b border-[#E5E0D4] dark:border-[#2A362E] sticky top-0 z-30">
+        <div className="max-w-md mx-auto px-4 py-4 flex items-center gap-3">
+          <button onClick={() => navigate("/")} className="text-xs font-bold text-[#1E3D26] dark:text-[#86EFAC] bg-[#F2F5F0] dark:bg-[#232F27] px-2.5 py-1.5 rounded-xl">
+            ← Home
+          </button>
+          <div>
+            <h1 className="text-lg font-display text-[#1E3D26] dark:text-white leading-tight">Government Schemes</h1>
+            <p className="text-xs text-[#5B6B61] dark:text-[#9CA3AF]">Official portals & eligibility checklists</p>
+          </div>
         </div>
       </div>
 

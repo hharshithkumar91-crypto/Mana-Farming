@@ -1,4 +1,5 @@
 import React, { useState } from "react";
+import { useNavigate } from "react-router-dom";
 
 const CROPS = {
   Paddy: {
@@ -65,6 +66,7 @@ function ScoreBar({ value, max = 10 }) {
 }
 
 export default function Advisor() {
+  const navigate = useNavigate();
   const [form, setForm] = useState({ soil: "", season: "", district: "" });
   const [results, setResults] = useState(null);
   const [expanded, setExpanded] = useState(null);
@@ -84,11 +86,16 @@ export default function Advisor() {
   };
 
   return (
-    <div className="min-h-screen bg-[#FAF6EE] pb-24">
-      <div className="bg-white border-b border-[#E6DFD1] sticky top-0 z-30">
-        <div className="max-w-md mx-auto px-4 py-4">
-          <h1 className="text-lg font-bold text-[#1C241B] font-['Manrope']">Crop Advisor</h1>
-          <p className="text-xs text-[#5C665A] font-['Manrope']">Get personalised crop recommendations</p>
+    <div className="min-h-screen bg-[#FAF8F2] dark:bg-[#141A16] pb-24">
+      <div className="bg-white/95 dark:bg-[#1C241F]/95 backdrop-blur-md border-b border-[#E5E0D4] dark:border-[#2A362E] sticky top-0 z-30">
+        <div className="max-w-md mx-auto px-4 py-4 flex items-center gap-3">
+          <button onClick={() => navigate("/")} className="text-xs font-bold text-[#1E3D26] dark:text-[#86EFAC] bg-[#F2F5F0] dark:bg-[#232F27] px-2.5 py-1.5 rounded-xl">
+            ← Home
+          </button>
+          <div>
+            <h1 className="text-lg font-display text-[#1E3D26] dark:text-white leading-tight">Crop Advisor</h1>
+            <p className="text-xs text-[#5B6B61] dark:text-[#9CA3AF]">Personalised regional crop recommendations</p>
+          </div>
         </div>
       </div>
 

@@ -187,10 +187,31 @@ export default function Research() {
               <h3 className="text-sm font-extrabold font-heading mb-3">Crop Growth Stages</h3>
               <div className="flex flex-wrap gap-2">
                 {selectedCrop.stages.map((st, idx) => (
-                  <span key={st} className="bg-[#F6FAF6] dark:bg-[#181818] border border-[#DCE6DE] dark:border-[#2F3531] text-xs font-semibold px-3 py-1.5 rounded-xl">
+                  <span key={st} className="bg-[#FAF8F2] dark:bg-[#141A16] border border-[#E5E0D4] dark:border-[#2A362E] text-xs font-semibold px-3 py-1.5 rounded-xl">
                     {idx + 1}. {st}
                   </span>
                 ))}
+              </div>
+            </div>
+
+            {/* Crop DNA Connections: Rotation & Ecosystem Links */}
+            <div className="bg-white dark:bg-[#1C241F] border border-[#E5E0D4] dark:border-[#2A362E] rounded-2xl p-4 space-y-2.5">
+              <h3 className="text-sm font-extrabold text-[#1E3D26] dark:text-[#E9B94E]">
+                Connected Farming Actions for {selectedCrop.name}
+              </h3>
+              <p className="text-xs text-[#5B6B61] dark:text-[#9CA3AF]">
+                Botanical family & rotation principle: pair cereal/oilseed rotations with legume pulses (Red Gram, Black Gram) after harvest to replenish soil nitrogen and break pest cycles.
+              </p>
+              <div className="flex flex-wrap gap-2 pt-1">
+                <button onClick={() => navigate("/start")} className="bg-[#1E3D26] text-white text-xs font-bold px-3.5 py-2 rounded-xl">
+                  Plan in Start Wizard →
+                </button>
+                <button onClick={() => navigate("/profit")} className="bg-[#F2F5F0] dark:bg-[#232F27] text-[#1E3D26] dark:text-[#86EFAC] border border-[#DCE4D9] dark:border-[#2A362E] text-xs font-bold px-3.5 py-2 rounded-xl">
+                  Estimate Profit
+                </button>
+                <button onClick={() => navigate("/market")} className="bg-[#FFF8E6] text-[#72551B] border border-[#EED9A1] text-xs font-bold px-3.5 py-2 rounded-xl">
+                  Find Seeds & Inputs
+                </button>
               </div>
             </div>
 
