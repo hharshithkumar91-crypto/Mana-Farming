@@ -111,24 +111,25 @@ export default function Profit() {
   };
 
   const data = CROP_DATA[crop];
+  const safeAcres = Math.max(0.5, Number(acres) || 0.5);
   const totalCostPerAcre = Object.values(data.costPerAcre).reduce((a, b) => a + b, 0);
-  const totalCost = totalCostPerAcre * acres;
-  const marketPrice = priceOverride ? parseFloat(priceOverride) : data.pricePerQuintal;
-  const revenue = data.yieldPerAcre * acres * marketPrice;
+  const totalCost = totalCostPerAcre * safeAcres;
+  const marketPrice = Math.max(1, Number(priceOverride) || data.pricePerQuintal);
+  const revenue = data.yieldPerAcre * safeAcres * marketPrice;
   const profit = revenue - totalCost;
   const roi = ((profit / totalCost) * 100).toFixed(1);
-  const profitPerAcre = profit / acres;
+  const profitPerAcre = profit / safeAcres;
 
   return (
-    <div className="min-h-screen bg-[#FAF6EE] pb-24">
-      <div className="bg-white border-b border-[#E6DFD1] sticky top-0 z-30">
+    <div className="min-h-screen bg-[#FAF8F2] dark:bg-[#141A16] pb-24">
+      <div className="bg-white/95 dark:bg-[#1C241F]/95 backdrop-blur-md border-b border-[#E5E0D4] dark:border-[#2A362E] sticky top-0 z-30">
         <div className="max-w-md mx-auto px-4 py-4 flex items-center gap-3">
-          <button onClick={() => navigate("/")} className="text-xs font-bold text-[#15803D] bg-[#ECF5EE] px-2.5 py-1.5 rounded-lg">
+          <button onClick={() => navigate("/")} className="text-xs font-bold text-[#1E3D26] dark:text-[#86EFAC] bg-[#F2F5F0] dark:bg-[#232F27] px-2.5 py-1.5 rounded-xl">
             ← Home
           </button>
           <div>
-            <h1 className="text-lg font-bold text-[#1C241B] font-['Manrope']">Profit Calculator & Buyer Compare</h1>
-            <p className="text-xs text-[#5C665A] font-['Manrope']">Estimate crop ROI and compare net buyer offers</p>
+            <h1 className="text-lg font-display text-[#1E3D26] dark:text-white leading-tight">Profit Calculator & Buyer Compare</h1>
+            <p className="text-xs text-[#5B6B61] dark:text-[#9CA3AF]">Estimate crop ROI and compare net buyer offers</p>
           </div>
         </div>
       </div>

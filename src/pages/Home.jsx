@@ -241,6 +241,13 @@ export default function Home({ dark, toggleTheme }) {
     return matchQ && matchC;
   });
 
+  const matchingCrops = search.trim()
+    ? CROP_LIBRARY.filter((c) => {
+        const q = search.trim().toLowerCase();
+        return c.name.toLowerCase().includes(q) || c.botanical.toLowerCase().includes(q) || c.category.toLowerCase().includes(q);
+      }).slice(0, 4)
+    : [];
+
   const offers = listings.filter((l) => l.section === "offer").slice(0, 4);
   const offerIds = new Set(offers.map((o) => o.id));
   const popular = listings.filter((l) => l.section === "popular" && !offerIds.has(l.id)).slice(0, 4);
@@ -663,23 +670,46 @@ export default function Home({ dark, toggleTheme }) {
 
           {/* Search/Filtered OR Curated Sections */}
           {search || selectedCat !== "All" ? (
-            <section>
-              <h2 className="text-xl font-display text-[#1E3D26] dark:text-white mb-3">
-                {selectedCat !== "All" ? selectedCat : `Results for "${search}"`} ({filtered.length})
-              </h2>
-              <div className="grid grid-cols-2 md:grid-cols-4 gap-3 md:gap-4">
-                {filtered.map((item) => (
-                  <ProductCard
-                    key={item.id}
-                    item={item}
-                    qty={cart[item.id] || 0}
-                    wished={wishlist.includes(item.id)}
-                    onToggleWish={toggleWish}
-                    onAdd={addToCart}
-                    onDelta={deltaCart}
-                    onOpen={openProduct}
-                  />
-                ))}
+            <section className="space-y-5">
+              {matchingCrops.length > 0 && (
+                <div>
+                  <h2 className="text-base font-display text-[#1E3D26] dark:text-white mb-2.5">
+                    Matching Crop Guides ({matchingCrops.length})
+                  </h2>
+                  <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
+                    {matchingCrops.map((crop) => (
+                      <button
+                        key={crop.id}
+                        onClick={() => navigate(`/research?crop=${crop.id}`)}
+                        className="bg-white dark:bg-[#1C241F] border border-[#E5E0D4] dark:border-[#2A362E] rounded-2xl p-3 text-left hover:border-[#1E3D26]"
+                      >
+                        <p className="text-[10px] font-bold uppercase text-[#15803D] dark:text-[#E9B94E]">{crop.category}</p>
+                        <p className="text-xs font-extrabold text-[#1E2923] dark:text-white mt-0.5">{crop.name}</p>
+                        <p className="text-[10px] text-[#5B6B61] dark:text-[#9CA3AF] mt-0.5">{crop.duration}</p>
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              )}
+
+              <div>
+                <h2 className="text-xl font-display text-[#1E3D26] dark:text-white mb-3">
+                  {selectedCat !== "All" ? selectedCat : `Market Results for "${search}"`} ({filtered.length})
+                </h2>
+                <div className="grid grid-cols-2 md:grid-cols-4 gap-3 md:gap-4">
+                  {filtered.map((item) => (
+                    <ProductCard
+                      key={item.id}
+                      item={item}
+                      qty={cart[item.id] || 0}
+                      wished={wishlist.includes(item.id)}
+                      onToggleWish={toggleWish}
+                      onAdd={addToCart}
+                      onDelta={deltaCart}
+                      onOpen={openProduct}
+                    />
+                  ))}
+                </div>
               </div>
             </section>
           ) : (

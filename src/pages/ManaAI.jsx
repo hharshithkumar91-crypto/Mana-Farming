@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useSearchParams } from "react-router-dom";
 import { getSavedLocation } from "../data/locations.js";
 import { api } from "../api.js";
 
@@ -98,9 +98,11 @@ function getContextualResponse(text, loc, lang, mode, farmProfile, plots) {
 
 export default function ManaAI() {
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
   const activeLoc = getSavedLocation();
   const farmProfile = readJson("mf_farm_profile", null);
   const plots = readJson("mf_plots", []);
+  const requestedCrop = searchParams.get("crop");
 
   const [useFarmMemory, setUseFarmMemory] = useState(() => localStorage.getItem("mf_ai_memory") !== "off");
   const [mode, setMode] = useState(farmProfile?.experience === "beginner" ? "beginner" : "crop");
@@ -124,7 +126,9 @@ export default function ManaAI() {
       },
     ];
   });
-  const [input, setInput] = useState("");
+  const [input, setInput] = useState(() =>
+    requestedCrop ? `How should I grow and care for ${requestedCrop} in ${activeLoc.district}?` : ""
+  );
   const [listening, setListening] = useState(false);
   const bottomRef = useRef();
 

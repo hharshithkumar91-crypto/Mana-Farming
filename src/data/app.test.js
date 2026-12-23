@@ -148,9 +148,11 @@ describe("Repository configuration & security hygiene", () => {
     const advisorPage = fs.readFileSync(path.join(pagesDir, "Advisor.jsx"), "utf8");
     const schemesPage = fs.readFileSync(path.join(pagesDir, "Schemes.jsx"), "utf8");
     expect(homePage).toContain("Discover Today");
+    expect(homePage).toContain("Matching Crop Guides");
     expect(farmPage).toContain("Mana Farming Journey Tracker");
     expect(farmPage).toContain("Farming Risk Monitor");
     expect(farmPage).toContain("Digital Farm Twin");
+    expect(farmPage).toContain("Farm Expense & Decision Journal");
     expect(aiPage).toContain("Farm Memory:");
     expect(aiPage).toContain("हिन्दी");
     expect(startPage).toContain("Smart Crop Comparison");

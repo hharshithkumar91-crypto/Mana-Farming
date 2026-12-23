@@ -114,6 +114,10 @@ export default function Farm() {
   const [liveWeather, setLiveWeather] = useState(null);
   const [simMethod, setSimMethod] = useState("drip"); // drip | flood | rainfed
   const [simOpen, setSimOpen] = useState(false);
+  const [expenses, setExpenses] = useState(() => {
+    try { return JSON.parse(localStorage.getItem("mf_farm_expenses")) || []; } catch { return []; }
+  });
+  const [expForm, setExpForm] = useState({ item: "", amount: "", note: "" });
   const activeLoc = getSavedLocation();
 
   useEffect(() => {
@@ -351,6 +355,31 @@ export default function Farm() {
       },
     });
   };
+
+  const addPlotExpense = (farmId) => {
+    const amount = Number(expForm.amount);
+    if (!expForm.item.trim() || !Number.isFinite(amount) || amount <= 0) {
+      return notify("Enter expense item and positive amount (₹)");
+    }
+    const next = [
+      {
+        id: Date.now(),
+        farmId,
+        item: expForm.item.trim(),
+        amount,
+        note: expForm.note.trim(),
+        date: new Date().toLocaleDateString("en-IN"),
+      },
+      ...expenses,
+    ];
+    setExpenses(next);
+    localStorage.setItem("mf_farm_expenses", JSON.stringify(next));
+    setExpForm({ item: "", amount: "", note: "" });
+    notify("Expense recorded in Farm Journal.");
+  };
+
+  const plotExpenses = expenses.filter((e) => e.farmId === selectedPlot?.id);
+  const plotExpenseTotal = plotExpenses.reduce((s, e) => s + (Number(e.amount) || 0), 0);
 
   return (
     <div className="min-h-screen bg-[#FAF8F2] dark:bg-[#141A16] pb-24">
@@ -813,6 +842,50 @@ export default function Farm() {
                     </div>
                   </button>
                 ))}
+              </div>
+
+              {/* Plot Expense & Decision Journal (Saved Locally) */}
+              <div className="p-4 bg-[#FAF8F2] dark:bg-[#141A16] border-t border-[#E5E0D4] dark:border-[#2A362E] space-y-2.5">
+                <div className="flex items-center justify-between">
+                  <p className="text-xs font-extrabold uppercase tracking-wider text-[#1E3D26] dark:text-[#E9B94E]">
+                    Farm Expense & Decision Journal
+                  </p>
+                  <span className="text-xs font-extrabold text-[#1E3D26] dark:text-white">
+                    Recorded Total: ₹{plotExpenseTotal.toLocaleString("en-IN")}
+                  </span>
+                </div>
+                <div className="grid grid-cols-1 sm:grid-cols-4 gap-2">
+                  <input
+                    type="text"
+                    placeholder="Item (Seeds, Urea, Labour)"
+                    value={expForm.item}
+                    onChange={(e) => setExpForm({ ...expForm, item: e.target.value })}
+                    className="sm:col-span-2 bg-white dark:bg-[#1C241F] border border-[#DDD7C8] dark:border-[#2A362E] rounded-xl px-3 py-2 text-xs outline-none"
+                  />
+                  <input
+                    type="number"
+                    placeholder="Cost (₹)"
+                    value={expForm.amount}
+                    onChange={(e) => setExpForm({ ...expForm, amount: e.target.value })}
+                    className="bg-white dark:bg-[#1C241F] border border-[#DDD7C8] dark:border-[#2A362E] rounded-xl px-3 py-2 text-xs outline-none"
+                  />
+                  <button
+                    onClick={() => addPlotExpense(selectedPlot.id)}
+                    className="bg-[#1E3D26] text-white text-xs font-bold py-2 rounded-xl"
+                  >
+                    + Log Cost
+                  </button>
+                </div>
+                {plotExpenses.length > 0 && (
+                  <div className="space-y-1.5">
+                    {plotExpenses.slice(0, 5).map((ex) => (
+                      <div key={ex.id} className="bg-white dark:bg-[#1C241F] border border-[#E5E0D4] dark:border-[#2A362E] rounded-xl px-3 py-2 flex items-center justify-between text-xs">
+                        <span>{ex.item} <span className="text-[10px] text-[#5B6B61]">({ex.date})</span></span>
+                        <span className="font-bold text-[#1E3D26] dark:text-white">₹{Number(ex.amount).toLocaleString("en-IN")}</span>
+                      </div>
+                    ))}
+                  </div>
+                )}
               </div>
             </div>
           </div>

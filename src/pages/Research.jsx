@@ -50,6 +50,32 @@ export default function Research() {
     setSearchParams({});
   };
 
+  const downloadOfflineGuide = (crop) => {
+    const content = [
+      `MANA FARMING — OFFLINE CROP REFERENCE (${crop.name})`,
+      `Botanical Name: ${crop.botanical} | Category: ${crop.category} | Duration: ${crop.duration}`,
+      `Location Context: ${savedLoc.district}, ${savedLoc.state} (${zone})`,
+      `Sowing Window: ${crop.calendars[zone] || crop.calendars.Default}`,
+      `Climate: ${crop.climate}`,
+      `Soil: ${crop.soil}`,
+      `Recommended Varieties: ${crop.varieties.join(", ")}`,
+      `Seed & Spacing: ${crop.seedAndSpacing}`,
+      `Irrigation: ${crop.waterNeed} — ${crop.irrigation}`,
+      `Nutrients (SHC): ${crop.nutrients}`,
+      `IPM: ${crop.ipm}`,
+      `Harvest & Storage: ${crop.harvestAndStorage}`,
+      `Reference: ${crop.source} (Reviewed: ${crop.lastReviewed})`,
+      `Disclaimer: Verify pesticide labels with KVK / Kisan Call Centre (1800-180-1551).`,
+    ].join("\n\n");
+    const blob = new Blob([content], { type: "text/plain;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `mana-farming-${crop.id}-guide.txt`;
+    a.click();
+    URL.revokeObjectURL(url);
+  };
+
   const filtered = CROP_LIBRARY.filter((c) => {
     const q = search.toLowerCase();
     const matchQ = !q || c.name.toLowerCase().includes(q) || c.botanical.toLowerCase().includes(q) || c.overview.toLowerCase().includes(q);
@@ -206,11 +232,14 @@ export default function Research() {
                 <button onClick={() => navigate("/start")} className="bg-[#1E3D26] text-white text-xs font-bold px-3.5 py-2 rounded-xl">
                   Plan in Start Wizard →
                 </button>
-                <button onClick={() => navigate("/profit")} className="bg-[#F2F5F0] dark:bg-[#232F27] text-[#1E3D26] dark:text-[#86EFAC] border border-[#DCE4D9] dark:border-[#2A362E] text-xs font-bold px-3.5 py-2 rounded-xl">
-                  Estimate Profit
+                <button onClick={() => navigate(`/ai?crop=${encodeURIComponent(selectedCrop.name)}`)} className="bg-[#F2F5F0] dark:bg-[#232F27] text-[#1E3D26] dark:text-[#86EFAC] border border-[#DCE4D9] dark:border-[#2A362E] text-xs font-bold px-3.5 py-2 rounded-xl">
+                  Ask Mana AI Copilot
                 </button>
-                <button onClick={() => navigate("/market")} className="bg-[#FFF8E6] text-[#72551B] border border-[#EED9A1] text-xs font-bold px-3.5 py-2 rounded-xl">
-                  Find Seeds & Inputs
+                <button onClick={() => downloadOfflineGuide(selectedCrop)} className="bg-[#FFF8E6] text-[#72551B] border border-[#EED9A1] text-xs font-bold px-3.5 py-2 rounded-xl">
+                  Download Offline Guide (.txt)
+                </button>
+                <button onClick={() => navigate("/profit")} className="bg-[#FAF8F2] dark:bg-[#141A16] text-[#1E3D26] dark:text-white border border-[#E5E0D4] dark:border-[#2A362E] text-xs font-bold px-3.5 py-2 rounded-xl">
+                  Estimate Profit
                 </button>
               </div>
             </div>
