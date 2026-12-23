@@ -61,7 +61,7 @@ const NAV = [
 
 export default function BottomNav() {
   return (
-    <nav aria-label="Main navigation" className="md:hidden fixed bottom-0 left-0 right-0 z-50 bg-white/95 dark:bg-[#212422]/95 backdrop-blur-md border-t border-[#DCE6DE] dark:border-[#2F3531] shadow-nav">
+    <nav aria-label="Main navigation" className="md:hidden fixed bottom-0 left-0 right-0 z-50 bg-white/95 dark:bg-[#1C241F]/95 backdrop-blur-md border-t border-[#E5E0D4] dark:border-[#2A362E] shadow-nav">
       <ul className="max-w-md mx-auto flex items-end justify-around px-1 h-16">
         {NAV.map((item) => (
           <li key={item.path} className="flex-1 flex justify-center">
@@ -71,24 +71,24 @@ export default function BottomNav() {
                 aria-label="Sell"
                 className="relative -top-2.5 flex flex-col items-center group"
               >
-                <span className="w-11 h-11 bg-[#15803D] rounded-2xl flex items-center justify-center shadow-lg group-active:scale-95 transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ring-4 ring-[#F6FAF6] dark:ring-[#181818]">
+                <span className="w-12 h-12 bg-[#1E3D26] rounded-full flex items-center justify-center shadow-lg group-active:scale-95 transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ring-4 ring-[#FAF8F2] dark:ring-[#141A16]">
                   {item.icon(false)}
                 </span>
-                <span className="text-[9px] font-bold text-[#15803D] dark:text-[#E9B94E] font-body mt-0.5">Sell</span>
+                <span className="text-[9px] font-bold text-[#1E3D26] dark:text-[#E9B94E] font-body mt-0.5">Sell</span>
               </NavLink>
             ) : (
               <NavLink
                 to={item.path}
                 end={item.path === "/"}
                 className={({ isActive }) =>
-                  `flex flex-col items-center justify-center min-h-[48px] transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${isActive ? "text-[#15803D] dark:text-[#E9B94E]" : "text-[#8C948E]"}`
+                  `flex flex-col items-center justify-center min-h-[48px] transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${isActive ? "text-[#1E3D26] dark:text-[#E9B94E]" : "text-[#8C948E]"}`
                 }
               >
                 {({ isActive }) => (
                   <>
                     {item.icon(isActive)}
-                    <span className={`text-[9px] mt-0.5 font-body ${isActive ? "font-bold text-[#15803D] dark:text-[#E9B94E]" : "font-medium text-[#8C948E]"}`}>{item.label}</span>
-                    {isActive && <span className="w-1 h-1 bg-[#15803D] dark:bg-[#E9B94E] rounded-full mt-0.5" />}
+                    <span className={`text-[9px] mt-0.5 font-body ${isActive ? "font-bold text-[#1E3D26] dark:text-[#E9B94E]" : "font-medium text-[#8C948E]"}`}>{item.label}</span>
+                    {isActive && <span className="w-1 h-1 bg-[#1E3D26] dark:bg-[#E9B94E] rounded-full mt-0.5" />}
                   </>
                 )}
               </NavLink>

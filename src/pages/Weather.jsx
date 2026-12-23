@@ -133,21 +133,21 @@ export default function Weather() {
   const advisory = buildFarmAdvisory(current, selectedCrop.name, stage);
 
   return (
-    <div className="min-h-screen bg-[#F6FAF6] dark:bg-[#181818] pb-24">
-      <header className="sticky top-0 z-30 bg-white/95 dark:bg-[#212422]/95 backdrop-blur-md border-b border-[#DCE6DE] dark:border-[#2F3531]">
+    <div className="min-h-screen bg-[#FAF8F2] dark:bg-[#141A16] pb-24">
+      <header className="sticky top-0 z-30 bg-white/95 dark:bg-[#1C241F]/95 backdrop-blur-md border-b border-[#E5E0D4] dark:border-[#2A362E]">
         <div className="max-w-7xl mx-auto px-4 md:px-6 py-3.5 flex items-center justify-between gap-3">
           <div className="flex items-center gap-3">
-            <button onClick={() => navigate("/")} className="text-xs font-bold text-[#15803D] dark:text-[#E9B94E] bg-[#F6FAF6] dark:bg-[#181818] border border-[#DCE6DE] dark:border-[#2F3531] px-3 py-1.5 rounded-xl">
+            <button onClick={() => navigate("/")} className="text-xs font-bold text-[#1E3D26] dark:text-[#E9B94E] bg-[#F2F5F0] dark:bg-[#141A16] border border-[#DDD7C8] dark:border-[#2A362E] px-3 py-1.5 rounded-xl">
               ← Home
             </button>
             <div>
-              <h1 className="text-base md:text-lg font-extrabold text-[#15803D] dark:text-white font-heading">Weather & Farm Intelligence</h1>
-              <p className="text-[11px] text-[#636B66] dark:text-[#9CA3AF]">
+              <h1 className="text-base md:text-lg font-display text-[#1E3D26] dark:text-white">Weather & Farm Intelligence</h1>
+              <p className="text-[11px] text-[#5B6B61] dark:text-[#9CA3AF]">
                 {loc.village ? `${loc.village}, ` : ""}{loc.mandal ? `${loc.mandal}, ` : ""}{loc.district}, {loc.state} ({loc.pincode})
               </p>
             </div>
           </div>
-          <button onClick={() => fetchWeather(loc.lat, loc.lon)} className="bg-[#15803D] text-white text-xs font-bold px-3.5 py-2 rounded-xl">
+          <button onClick={() => fetchWeather(loc.lat, loc.lon)} className="bg-[#1E3D26] text-white text-xs font-bold px-3.5 py-2 rounded-xl">
             Refresh
           </button>
         </div>

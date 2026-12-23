@@ -18,15 +18,17 @@ const Weather = lazy(() => import("./pages/Weather.jsx"));
 const Messages = lazy(() => import("./pages/Messages.jsx"));
 const Transport = lazy(() => import("./pages/Transport.jsx"));
 const Students = lazy(() => import("./pages/Students.jsx"));
+const StartFarming = lazy(() => import("./pages/StartFarming.jsx"));
+const Academy = lazy(() => import("./pages/Academy.jsx"));
 
 function Loading() {
   return (
-    <div className="min-h-screen bg-[#F6FAF6] dark:bg-[#181818] p-4 max-w-7xl mx-auto space-y-4">
-      <div className="h-14 bg-[#ECF5EE] dark:bg-[#212422] rounded-2xl skeleton-pulse" />
-      <div className="h-52 bg-[#ECF5EE] dark:bg-[#212422] rounded-2xl skeleton-pulse" />
+    <div className="min-h-screen bg-[#FAF8F2] dark:bg-[#141A16] p-4 max-w-7xl mx-auto space-y-4">
+      <div className="h-14 bg-[#EFECE3] dark:bg-[#1C241F] rounded-2xl skeleton-pulse" />
+      <div className="h-52 bg-[#EFECE3] dark:bg-[#1C241F] rounded-2xl skeleton-pulse" />
       <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
-        <div className="h-40 bg-[#ECF5EE] dark:bg-[#212422] rounded-2xl skeleton-pulse" />
-        <div className="h-40 bg-[#ECF5EE] dark:bg-[#212422] rounded-2xl skeleton-pulse" />
+        <div className="h-40 bg-[#EFECE3] dark:bg-[#1C241F] rounded-2xl skeleton-pulse" />
+        <div className="h-40 bg-[#EFECE3] dark:bg-[#1C241F] rounded-2xl skeleton-pulse" />
       </div>
     </div>
   );
@@ -34,12 +36,12 @@ function Loading() {
 
 function NotFound() {
   return (
-    <div className="min-h-screen bg-[#F6FAF6] dark:bg-[#181818] flex items-center justify-center p-6 text-center pb-24">
-      <div className="bg-white dark:bg-[#212422] border border-[#DCE6DE] dark:border-[#2F3531] rounded-2xl p-8 max-w-sm w-full shadow-card">
-        <div className="w-16 h-16 bg-[#F6FAF6] dark:bg-[#181818] rounded-2xl flex items-center justify-center text-3xl mx-auto mb-4">🌾</div>
-        <h1 className="heading-6 text-[#252B27] dark:text-white">Page not found</h1>
-        <p className="body-6 text-[#636B66] dark:text-[#9CA3AF] mt-2">This page does not exist in Mana Farming.</p>
-        <Link to="/" className="inline-block mt-4 bg-[#15803D] text-white button-sm py-2.5 px-5 rounded-xl">
+    <div className="min-h-screen bg-[#FAF8F2] dark:bg-[#141A16] flex items-center justify-center p-6 text-center pb-24">
+      <div className="bg-white dark:bg-[#1C241F] border border-[#E5E0D4] dark:border-[#2A362E] rounded-2xl p-8 max-w-sm w-full shadow-card">
+        <div className="w-16 h-16 bg-[#FAF8F2] dark:bg-[#141A16] rounded-2xl flex items-center justify-center text-3xl mx-auto mb-4">🌾</div>
+        <h1 className="heading-6 text-[#1E3D26] dark:text-white">Page not found</h1>
+        <p className="body-6 text-[#5B6B61] dark:text-[#9CA3AF] mt-2">This page does not exist in Mana Farming.</p>
+        <Link to="/" className="inline-block mt-4 bg-[#1E3D26] text-white button-sm py-2.5 px-5 rounded-xl">
           Back to Home
         </Link>
       </div>
@@ -65,7 +67,7 @@ export default function App() {
 
   return (
     <HashRouter>
-      <div className="w-full relative min-h-screen bg-[#F6FAF6] dark:bg-[#181818] text-[#252B27] dark:text-[#F3F4F6] transition-colors duration-300">
+      <div className="w-full relative min-h-screen bg-[#FAF8F2] dark:bg-[#141A16] text-[#1E2923] dark:text-[#F3F4F6] transition-colors duration-300">
         <main id="main-content">
           <Suspense fallback={<Loading />}>
             <Routes>
@@ -85,6 +87,8 @@ export default function App() {
               <Route path="/messages" element={<Messages />} />
               <Route path="/transport" element={<Transport />} />
               <Route path="/students" element={<Students />} />
+              <Route path="/start" element={<StartFarming />} />
+              <Route path="/academy" element={<Academy />} />
               <Route path="*" element={<NotFound />} />
             </Routes>
           </Suspense>

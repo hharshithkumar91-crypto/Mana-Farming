@@ -120,22 +120,27 @@ describe("Repository configuration & security hygiene", () => {
     it.skip("backend security checks (backend folder is not included in this repository)", () => {});
   }
 
-  it("includes Messages and Transport pages wired in App.jsx and API client", () => {
+  it("includes Messages, Transport, Startup Wizard, and Academy pages wired in App.jsx and API client", () => {
     const srcRoot = path.resolve(__dirname, "..");
     const appJsx = fs.readFileSync(path.join(srcRoot, "App.jsx"), "utf8");
     const apiJs = fs.readFileSync(path.join(srcRoot, "api.js"), "utf8");
     expect(appJsx).toContain("/messages");
     expect(appJsx).toContain("/transport");
     expect(appJsx).toContain("/students");
+    expect(appJsx).toContain("/start");
+    expect(appJsx).toContain("/academy");
     expect(apiJs).toContain("getConversations");
     expect(apiJs).toContain("sendMessage");
     expect(apiJs).toContain("createProduct");
+    expect(apiJs).toContain("logoutAll");
+    expect(apiJs).toContain("exportAccount");
+    expect(apiJs).toContain("deactivateAccount");
     expect(apiJs.match(/\bupdateMe\s*:/g)?.length).toBe(1);
   });
 
   it("avoids Math.random price, diagnosis, or suitability fabrication across pages", () => {
     const pagesDir = path.resolve(__dirname, "../pages");
-    for (const file of ["Mandi.jsx", "Advisor.jsx", "Scan.jsx"]) {
+    for (const file of ["Mandi.jsx", "Advisor.jsx", "Scan.jsx", "StartFarming.jsx", "Academy.jsx", "ManaAI.jsx"]) {
       const content = fs.readFileSync(path.join(pagesDir, file), "utf8");
       expect(content).not.toContain("Math.random(");
     }

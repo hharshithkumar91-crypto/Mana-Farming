@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
 import { PageWrap } from "../components/Motion.jsx";
 import { CATEGORIES, DEFAULT_LISTINGS } from "../data/products.js";
 import { getProductImageFallback } from "../utils/productImages.js";
@@ -16,6 +16,7 @@ const ORDER_STEPS = ["Confirmed", "Packed", "Shipped", "Out for Delivery", "Deli
 
 export default function Sell() {
   const navigate = useNavigate();
+  const location = useLocation();
   const [tab, setTab] = useState("add"); // add | inventory | orders
   const [listings, setListings] = useState(() => {
     try {
@@ -35,25 +36,28 @@ export default function Sell() {
       const mapped = products.map((p) => ({
         id: p._id, title: p.title, seller: "My Farm", location: p.location,
         price: p.price, unit: p.unit, stock: p.stock, category: p.category,
-        img: p.imageUrl, description: p.description, minOrder: p.minOrder,
+        img: p.imageUrl, description: p.description, minOrder: p.minOrder, status: p.status || "active",
       }));
       setListings(mapped);
     }).catch(() => {});
     return () => { active = false; };
   }, []);
 
-  const [form, setForm] = useState({
-    title: "",
-    price: "",
-    mrp: "",
-    unit: "kg",
-    minOrder: "1",
-    stock: "200",
-    category: "Vegetables",
-    seller: "My Farm Store",
-    location: "Guntur, AP",
-    description: "",
-    img: PRESET_PRODUCT_IMGS[0].url,
+  const [form, setForm] = useState(() => {
+    const prefill = location.state?.prefill || {};
+    return {
+      title: prefill.title || "",
+      price: "",
+      mrp: "",
+      unit: "kg",
+      minOrder: "1",
+      stock: prefill.stock || "200",
+      category: "Vegetables",
+      seller: "My Farm Store",
+      location: "Guntur, AP",
+      description: prefill.description || "",
+      img: PRESET_PRODUCT_IMGS[0].url,
+    };
   });
   const [toast, setToast] = useState("");
   const [photoError, setPhotoError] = useState("");
@@ -158,6 +162,17 @@ export default function Sell() {
     const next = listings.map((l) => (l.id === id ? { ...l, stock } : l));
     setListings(next);
     localStorage.setItem("mf_listings", JSON.stringify(next));
+  };
+
+  const toggleListingStatus = async (item) => {
+    const nextStatus = item.status === "paused" ? "active" : "paused";
+    if (typeof item.id === "string" && api.isConfigured() && localStorage.getItem("mf_token")) {
+      try { await api.updateProduct(item.id, { status: nextStatus }); } catch (err) { return notify(err.message); }
+    }
+    const next = listings.map((l) => (l.id === item.id ? { ...l, status: nextStatus } : l));
+    setListings(next);
+    localStorage.setItem("mf_listings", JSON.stringify(next));
+    notify(nextStatus === "paused" ? "Listing paused" : "Listing resumed");
   };
 
   const deleteListing = async (id) => {
@@ -344,11 +359,19 @@ export default function Sell() {
               <div key={item.id} className="bg-white border border-[#E8E2D6] rounded-2xl p-3 flex items-center gap-3">
                 <img src={item.img} alt={item.title} onError={(event) => { event.currentTarget.onerror = null; event.currentTarget.src = getProductImageFallback(item.category); }} className="w-14 h-14 rounded-xl object-cover flex-shrink-0" />
                 <div className="flex-1 min-w-0">
-                  <p className="text-xs font-bold text-[#1A1A1A] font-heading truncate">{item.title}</p>
+                  <div className="flex items-center gap-1.5">
+                    <p className="text-xs font-bold text-[#1A1A1A] font-heading truncate">{item.title}</p>
+                    {item.status === "paused" && (
+                      <span className="text-[9px] font-bold uppercase px-1.5 py-0.5 rounded bg-[#FFF4E5] text-[#9A3412]">Paused</span>
+                    )}
+                  </div>
                   <p className="text-[10px] text-[#6B7280] font-body">₹{item.price}/{item.unit} · Stock: <strong>{item.stock}</strong></p>
                   <div className="flex items-center gap-1.5 mt-1.5">
                     <button onClick={() => updateStock(item.id, -10)} className="text-[10px] bg-[#F7F4ED] px-2 py-0.5 rounded font-bold">−10</button>
                     <button onClick={() => updateStock(item.id, 10)} className="text-[10px] bg-[#E9F2EC] text-[#15803D] px-2 py-0.5 rounded font-bold">+10</button>
+                    <button onClick={() => toggleListingStatus(item)} className="text-[10px] bg-[#FFF8E6] text-[#72551B] px-2 py-0.5 rounded font-bold">
+                      {item.status === "paused" ? "Resume" : "Pause"}
+                    </button>
                     <button onClick={() => deleteListing(item.id)} className="text-[10px] text-red-600 ml-auto font-semibold">Delete</button>
                   </div>
                 </div>

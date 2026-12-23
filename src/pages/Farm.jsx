@@ -276,31 +276,98 @@ export default function Farm() {
   const totalTasks = selectedPlot?.tasks.length || 0;
   const pct = totalTasks ? Math.round((doneTasks / totalTasks) * 100) : 0;
 
+  // Overall real task progress across all saved plots (AgriVision-inspired gauge)
+  const allDone = plots.reduce((acc, p) => acc + (p.tasks || []).filter((t) => t.done).length, 0);
+  const allTotal = plots.reduce((acc, p) => acc + (p.tasks || []).length, 0);
+  const totalAcres = plots.reduce((acc, p) => acc + (Number(p.area) || 0), 0);
+  const overallPct = allTotal ? Math.round((allDone / allTotal) * 100) : 0;
+  const gaugeArcLength = 157; // Half-circle circumference for r=50
+  const gaugeOffset = gaugeArcLength - (gaugeArcLength * overallPct) / 100;
+
+  const sendHarvestToSell = (cropName, qty, farmName) => {
+    navigate("/sell", {
+      state: {
+        prefill: {
+          title: `${cropName} — Direct Farm Lot`,
+          stock: String(qty || 100),
+          description: `Harvested from ${farmName || "my farm"}. Listed directly for buyers.`,
+        },
+      },
+    });
+  };
+
   return (
-    <div className="min-h-screen bg-[#FAF6EE] dark:bg-[#181818] pb-24">
-      <div className="bg-white dark:bg-[#212422] border-b border-[#E6DFD1] dark:border-[#2F3531] sticky top-0 z-30">
-        <div className="max-w-2xl mx-auto px-4 py-4 flex items-center justify-between gap-2">
+    <div className="min-h-screen bg-[#FAF8F2] dark:bg-[#141A16] pb-24">
+      <div className="bg-white/95 dark:bg-[#1C241F]/95 backdrop-blur-md border-b border-[#E5E0D4] dark:border-[#2A362E] sticky top-0 z-30">
+        <div className="max-w-3xl mx-auto px-4 py-4 flex items-center justify-between gap-2">
           <div className="flex items-center gap-3">
-            <button onClick={() => navigate("/")} className="text-xs font-bold text-[#15803D] dark:text-[#86EFAC] bg-[#ECF5EE] dark:bg-[#18291F] px-2.5 py-1.5 rounded-lg">
+            <button onClick={() => navigate("/")} className="text-xs font-bold text-[#1E3D26] dark:text-[#86EFAC] bg-[#F2F5F0] dark:bg-[#232F27] px-2.5 py-1.5 rounded-xl">
               ← Home
             </button>
             <div>
-              <h1 className="text-lg font-extrabold text-[#1C241B] dark:text-white font-heading">My Multiple Farms</h1>
-              <p className="text-xs text-[#5C665A] dark:text-[#9CA3AF]">
+              <h1 className="text-lg font-display text-[#1E3D26] dark:text-white leading-tight">My Multiple Farms</h1>
+              <p className="text-xs text-[#5B6B61] dark:text-[#9CA3AF]">
                 {plots.length} farm{plots.length !== 1 ? "s" : ""} · {cloudSynced ? "Cloud Synced" : "Local Mode"}
               </p>
             </div>
           </div>
-          <button
-            onClick={() => setAdding(true)}
-            className="bg-[#15803D] text-white text-xs font-bold font-heading px-3.5 py-2.5 rounded-xl active:scale-95 transition-transform"
-          >
-            + Add Farm
-          </button>
+          <div className="flex items-center gap-2">
+            <button
+              onClick={() => navigate("/start")}
+              className="hidden sm:inline-block bg-[#FFF8E6] border border-[#EED9A1] text-[#72551B] text-xs font-bold px-3 py-2 rounded-xl"
+            >
+              Wizard
+            </button>
+            <button
+              onClick={() => setAdding(true)}
+              className="bg-[#1E3D26] text-white text-xs font-bold px-3.5 py-2.5 rounded-xl active:scale-95 transition-transform"
+            >
+              + Add Farm
+            </button>
+          </div>
         </div>
       </div>
 
-      <div className="max-w-2xl mx-auto px-4 pt-4 space-y-4">
+      <div className="max-w-3xl mx-auto px-4 pt-4 space-y-4">
+        {plots.length > 0 && (
+          <section className="bg-white dark:bg-[#1C241F] border border-[#E5E0D4] dark:border-[#2A362E] rounded-3xl p-4 md:p-5 grid grid-cols-1 sm:grid-cols-3 gap-4 items-center shadow-card">
+            <div className="flex flex-col items-center justify-center">
+              <svg viewBox="0 0 120 70" className="w-36 h-20" aria-label={`Season task progress ${overallPct}%`}>
+                <path d="M 10 60 A 50 50 0 0 1 110 60" fill="none" stroke="#E5E0D4" strokeWidth="10" strokeLinecap="round" />
+                <path
+                  d="M 10 60 A 50 50 0 0 1 110 60"
+                  fill="none"
+                  stroke="#1E3D26"
+                  strokeWidth="10"
+                  strokeLinecap="round"
+                  strokeDasharray={gaugeArcLength}
+                  strokeDashoffset={gaugeOffset}
+                />
+                <text x="60" y="54" textAnchor="middle" className="fill-[#1E3D26] dark:fill-white font-extrabold text-[18px]">
+                  {overallPct}%
+                </text>
+              </svg>
+              <p className="text-[10px] font-bold uppercase tracking-wider text-[#5B6B61] dark:text-[#9CA3AF]">
+                Season Task Progress
+              </p>
+            </div>
+
+            <div className="sm:col-span-2 grid grid-cols-3 gap-2.5 text-center">
+              <div className="bg-[#FAF8F2] dark:bg-[#141A16] border border-[#EDE7DA] dark:border-[#2A362E] rounded-2xl p-3">
+                <p className="text-[10px] font-bold text-[#5B6B61] uppercase">Plots</p>
+                <p className="text-lg font-extrabold text-[#1E3D26] dark:text-white mt-0.5">{plots.length}</p>
+              </div>
+              <div className="bg-[#FAF8F2] dark:bg-[#141A16] border border-[#EDE7DA] dark:border-[#2A362E] rounded-2xl p-3">
+                <p className="text-[10px] font-bold text-[#5B6B61] uppercase">Area</p>
+                <p className="text-lg font-extrabold text-[#1E3D26] dark:text-white mt-0.5">{totalAcres.toFixed(1)} ac</p>
+              </div>
+              <div className="bg-[#FAF8F2] dark:bg-[#141A16] border border-[#EDE7DA] dark:border-[#2A362E] rounded-2xl p-3">
+                <p className="text-[10px] font-bold text-[#5B6B61] uppercase">Tasks</p>
+                <p className="text-lg font-extrabold text-[#1E3D26] dark:text-white mt-0.5">{allDone}/{allTotal}</p>
+              </div>
+            </div>
+          </section>
+        )}
         {statusMsg && (
           <div className="bg-[#ECF5EE] border border-[#86EFAC] text-[#15803D] text-xs font-bold px-4 py-2.5 rounded-xl">
             {statusMsg}
@@ -446,8 +513,8 @@ export default function Farm() {
                 </div>
                 <div className="flex items-center gap-2">
                   <button
-                    onClick={() => navigate("/sell")}
-                    className="text-xs font-bold bg-[#15803D] text-white px-2.5 py-1.5 rounded-xl"
+                    onClick={() => sendHarvestToSell(selectedPlot.crop, 100, selectedPlot.name)}
+                    className="text-xs font-bold bg-[#1E3D26] text-white px-2.5 py-1.5 rounded-xl"
                   >
                     Sell Harvest →
                   </button>
@@ -519,12 +586,20 @@ export default function Farm() {
                             Expected: {new Date(h.expectedHarvestDate).toLocaleDateString("en-IN")}
                           </p>
                         </div>
-                        <button
-                          onClick={() => advanceHarvestStatus(h)}
-                          className="text-[10px] font-bold uppercase px-2.5 py-1 rounded-lg bg-[#ECF5EE] text-[#15803D]"
-                        >
-                          {h.status} ›
-                        </button>
+                        <div className="flex items-center gap-1.5">
+                          <button
+                            onClick={() => sendHarvestToSell(h.cropName, h.estimatedQuantityKg, selectedPlot.name)}
+                            className="text-[10px] font-bold px-2.5 py-1 rounded-lg bg-[#1E3D26] text-white"
+                          >
+                            Sell →
+                          </button>
+                          <button
+                            onClick={() => advanceHarvestStatus(h)}
+                            className="text-[10px] font-bold uppercase px-2.5 py-1 rounded-lg bg-[#ECF5EE] text-[#15803D]"
+                          >
+                            {h.status} ›
+                          </button>
+                        </div>
                       </div>
                     ))}
                   </div>

@@ -11,7 +11,11 @@ async function request(path, options = {}) {
     ...(token ? { Authorization: `Bearer ${token}` } : {}),
     ...(options.headers || {}),
   };
-  const response = await fetch(`${BASE_URL}${path}`, { ...options, headers });
+  const response = await fetch(`${BASE_URL}${path}`, {
+    ...options,
+    credentials: 'include',
+    headers,
+  });
   const contentType = response.headers.get('content-type') || '';
   const data = contentType.includes('application/json') ? await response.json() : { error: await response.text() };
   if (!response.ok) throw new Error(data.error || `Request failed (${response.status})`);
@@ -22,8 +26,14 @@ export const api = {
   isConfigured: () => Boolean(BASE_URL),
   register: (body) => request('/v1/auth/register', { method: 'POST', body: JSON.stringify(body) }),
   login: (body) => request('/v1/auth/login', { method: 'POST', body: JSON.stringify(body) }),
+  logout: () => request('/v1/auth/logout', { method: 'POST', body: '{}' }),
+  logoutAll: () => request('/v1/auth/logout-all', { method: 'POST', body: '{}' }),
+  resetPassword: (body) => request('/v1/auth/reset-password', { method: 'POST', body: JSON.stringify(body) }),
   me: () => request('/v1/auth/me'),
   updateMe: (body) => request('/v1/auth/me', { method: 'PATCH', body: JSON.stringify(body) }),
+  exportAccount: () => request('/v1/auth/export'),
+  deactivateAccount: () => request('/v1/auth/me', { method: 'DELETE' }),
+  adminOverview: () => request('/v1/admin/overview'),
   sendOtp: (body) => request('/v1/auth/otp/send', { method: 'POST', body: JSON.stringify(body) }),
   verifyOtp: (body) => request('/v1/auth/otp/verify', { method: 'POST', body: JSON.stringify(body) }),
   getPrices: (params = {}) => request(`/v1/prices?${new URLSearchParams(params)}`),

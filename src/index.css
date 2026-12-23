@@ -5,20 +5,20 @@
 @layer base {
   html {
     font-family: "Manrope", "Noto Sans Telugu", system-ui, sans-serif;
-    background-color: #F6FAF6;
-    color: #252B27;
+    background-color: #FAF8F2;
+    color: #1E2923;
   }
 
   body {
-    background-color: #F6FAF6;
-    color: #252B27;
+    background-color: #FAF8F2;
+    color: #1E2923;
     -webkit-tap-highlight-color: transparent;
     text-wrap: pretty;
   }
 
   .dark body,
   html.dark {
-    background-color: #181818;
+    background-color: #141A16;
     color: #F3F4F6;
   }
 
