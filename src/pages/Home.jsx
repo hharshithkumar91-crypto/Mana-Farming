@@ -153,6 +153,8 @@ export default function Home({ dark, toggleTheme }) {
   const [activeLoc] = useState(getSavedLocation);
   const [weatherQuick, setWeatherQuick] = useState(null);
   const [lang, setLang] = useState(() => localStorage.getItem("mf_lang") || "en");
+  const [simpleMode, setSimpleMode] = useState(() => localStorage.getItem("mf_simple_mode") === "1");
+  const [largeText, setLargeText] = useState(() => localStorage.getItem("mf_large_text") === "1");
   const [search, setSearch] = useState("");
   const [selectedCat, setSelectedCat] = useState("All");
   const [listening, setListening] = useState(false);
@@ -161,6 +163,16 @@ export default function Home({ dark, toggleTheme }) {
   useEffect(() => {
     localStorage.setItem("mf_lang", lang);
   }, [lang]);
+
+  useEffect(() => {
+    localStorage.setItem("mf_simple_mode", simpleMode ? "1" : "0");
+  }, [simpleMode]);
+
+  useEffect(() => {
+    localStorage.setItem("mf_large_text", largeText ? "1" : "0");
+    document.documentElement.style.fontSize = largeText ? "18px" : "";
+    return () => { document.documentElement.style.fontSize = ""; };
+  }, [largeText]);
 
   useEffect(() => {
     const lat = activeLoc.lat || 16.3067;
@@ -244,7 +256,24 @@ export default function Home({ dark, toggleTheme }) {
   const matchingCrops = search.trim()
     ? CROP_LIBRARY.filter((c) => {
         const q = search.trim().toLowerCase();
-        return c.name.toLowerCase().includes(q) || c.botanical.toLowerCase().includes(q) || c.category.toLowerCase().includes(q);
+        return c.name.toLowerCase().includes(q) || c.botanical.toLowerCase().includes(q) || c.category.toLowerCase().includes(q) || c.overview.toLowerCase().includes(q);
+      }).slice(0, 4)
+    : [];
+
+  const ECOSYSTEM_TOPICS = [
+    { title: "Start Farming Wizard", kind: "Onboarding", path: "/start", keywords: "beginner starter plan budget soil crop" },
+    { title: "Mana Farming Academy (6 Lessons)", kind: "Academy", path: "/academy", keywords: "learn course soil seeds ipm harvest selling" },
+    { title: "Crop Doctor 2.0 (Leaf Check)", kind: "Health", path: "/scan", keywords: "disease leaf spot pest scan doctor" },
+    { title: "District Weather & Wind Alerts", kind: "Climate", path: "/weather", keywords: "rain temperature wind humidity forecast weather" },
+    { title: "Mandi Prices & Agmarknet", kind: "Markets", path: "/mandi", keywords: "mandi price msp quintal agmarknet enam" },
+    { title: "PM-KISAN, PMFBY, KCC & eNAM", kind: "Schemes", path: "/schemes", keywords: "subsidy scheme insurance credit pmkisan pmfby" },
+    { title: "Profit & Buyer Net Return", kind: "Business", path: "/profit", keywords: "profit roi expense transport commission buyer" },
+  ];
+
+  const matchingTopics = search.trim()
+    ? ECOSYSTEM_TOPICS.filter((t) => {
+        const q = search.trim().toLowerCase();
+        return t.title.toLowerCase().includes(q) || t.keywords.includes(q);
       }).slice(0, 4)
     : [];
 
@@ -337,6 +366,25 @@ export default function Home({ dark, toggleTheme }) {
             className="px-3 py-1.5 rounded-full border border-[#DDD7C8] dark:border-[#2A362E] bg-white dark:bg-[#141A16] text-xs font-bold flex-shrink-0 whitespace-nowrap"
           >
             {lang === "en" ? "తెలుగు" : lang === "te" ? "हिन्दी" : "EN"}
+          </button>
+          <button
+            onClick={() => setSimpleMode((s) => !s)}
+            title="Toggle Simple View for beginners and elders"
+            className={`px-3 py-1.5 rounded-full border text-xs font-bold flex-shrink-0 whitespace-nowrap ${
+              simpleMode ? "bg-[#E9B94E] text-[#142318] border-[#E9B94E]" : "border-[#DDD7C8] dark:border-[#2A362E] bg-white dark:bg-[#141A16]"
+            }`}
+          >
+            {simpleMode ? "Simple: ON" : "Simple View"}
+          </button>
+          <button
+            onClick={() => setLargeText((v) => !v)}
+            aria-label="Toggle large readable text"
+            title="Accessibility: Larger text"
+            className={`px-2.5 py-1.5 rounded-full border text-xs font-bold flex-shrink-0 ${
+              largeText ? "bg-[#1E3D26] text-white border-[#1E3D26]" : "border-[#DDD7C8] dark:border-[#2A362E] bg-white dark:bg-[#141A16]"
+            }`}
+          >
+            A+
           </button>
           <button
             onClick={toggleTheme}
@@ -479,6 +527,76 @@ export default function Home({ dark, toggleTheme }) {
 
         {/* Main Content */}
         <div className="flex-1 min-w-0 px-4 md:px-0 pt-4 md:pt-0 space-y-6">
+          {/* Mobile Accessibility & Simple Mode Quick Switch */}
+          <div className="md:hidden flex items-center justify-between gap-2 bg-white dark:bg-[#1C241F] border border-[#E5E0D4] dark:border-[#2A362E] rounded-2xl px-3.5 py-2">
+            <button
+              onClick={() => setSimpleMode((s) => !s)}
+              className={`text-xs font-bold px-3 py-1 rounded-full ${
+                simpleMode ? "bg-[#E9B94E] text-[#142318]" : "bg-[#F2F5F0] dark:bg-[#232F27] text-[#1E3D26] dark:text-[#86EFAC]"
+              }`}
+            >
+              {simpleMode ? "Simple Mode: ON" : "Switch to Simple View"}
+            </button>
+            <button
+              onClick={() => setLargeText((v) => !v)}
+              className={`text-xs font-bold px-3 py-1 rounded-full border ${
+                largeText ? "bg-[#1E3D26] text-white border-[#1E3D26]" : "border-[#DDD7C8] dark:border-[#2A362E]"
+              }`}
+            >
+              {largeText ? "Text A+ ON" : "Text A+"}
+            </button>
+          </div>
+
+          {simpleMode && !search && selectedCat === "All" ? (
+            <section className="bg-white dark:bg-[#1C241F] border border-[#E5E0D4] dark:border-[#2A362E] rounded-3xl p-5 md:p-6 space-y-5 shadow-card">
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <div>
+                  <p className="text-xs font-bold uppercase tracking-wider text-[#15803D] dark:text-[#E9B94E]">
+                    Simple Farmer Mode · {activeLoc.district}
+                  </p>
+                  <h2 className="text-2xl font-display text-[#1E3D26] dark:text-white mt-0.5">
+                    Easy actions for daily farming
+                  </h2>
+                </div>
+                <button
+                  onClick={() => setSimpleMode(false)}
+                  className="text-xs font-bold bg-[#F2F5F0] dark:bg-[#232F27] text-[#1E3D26] dark:text-[#86EFAC] px-4 py-2 rounded-full"
+                >
+                  Open Full Platform →
+                </button>
+              </div>
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+                {[
+                  { emoji: "🧭", title: "Start Farming Wizard", te: "కొత్త పంట ప్రణాళిక", path: "/start" },
+                  { emoji: "🎓", title: "Farming Academy", te: "వ్యవసాయ పాఠాలు", path: "/academy" },
+                  { emoji: "🚜", title: "My Farms & Tasks", te: "నా పొలాలు", path: "/farm" },
+                  { emoji: "🎙️", title: "Speak to Mana AI", te: "మాట్లాడి అడగండి", path: "/ai" },
+                  { emoji: "🔬", title: "Crop Doctor Scan", te: "ఆకు పరీక్ష", path: "/scan" },
+                  { emoji: "🌦️", title: "Weather & Rain", te: "వాతావరణ సమాచారం", path: "/weather" },
+                  { emoji: "🛒", title: "Buy & Sell Market", te: "మార్కెట్", path: "/market" },
+                  { emoji: "🏛️", title: "Govt Schemes", te: "ప్రభుత్వ పథకాలు", path: "/schemes" },
+                ].map((card) => (
+                  <button
+                    key={card.path}
+                    onClick={() => navigate(card.path)}
+                    className="bg-[#FAF8F2] dark:bg-[#141A16] border-2 border-[#E5E0D4] dark:border-[#2A362E] hover:border-[#1E3D26] rounded-2xl p-4 text-left flex items-center gap-3 min-h-[76px]"
+                  >
+                    <span className="w-12 h-12 rounded-2xl bg-white dark:bg-[#1C241F] flex items-center justify-center text-2xl flex-shrink-0 shadow-sm">
+                      {card.emoji}
+                    </span>
+                    <div>
+                      <p className="text-sm font-extrabold text-[#1E3D26] dark:text-white">{card.title}</p>
+                      <p className="text-xs font-semibold text-[#5B6B61] dark:text-[#9CA3AF]">{card.te}</p>
+                    </div>
+                  </button>
+                ))}
+              </div>
+              <p className="text-xs text-[#72551B] bg-[#FFF8E6] border border-[#EED9A1] rounded-2xl p-3.5">
+                Need expert farming help right now? Call India Kisan Call Centre free at <strong>1800-180-1551</strong> or visit your nearest Krishi Vigyan Kendra (KVK).
+              </p>
+            </section>
+          ) : (
+            <>
           {/* Editorial Hero Banner with Floating Overlapping Cards (GreenAura Style) */}
           <section className="relative">
             <div className="relative rounded-3xl overflow-hidden shadow-card min-h-[260px] md:min-h-[340px]">
@@ -692,6 +810,26 @@ export default function Home({ dark, toggleTheme }) {
                 </div>
               )}
 
+              {matchingTopics.length > 0 && (
+                <div>
+                  <h2 className="text-base font-display text-[#1E3D26] dark:text-white mb-2.5">
+                    Platform Tools, Lessons & Schemes ({matchingTopics.length})
+                  </h2>
+                  <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
+                    {matchingTopics.map((topic) => (
+                      <button
+                        key={topic.path}
+                        onClick={() => navigate(topic.path)}
+                        className="bg-[#FFF8E6] dark:bg-[#232018] border border-[#EED9A1] dark:border-[#4B3F1E] rounded-2xl p-3 text-left hover:border-[#1E3D26]"
+                      >
+                        <p className="text-[10px] font-bold uppercase text-[#926B15] dark:text-[#E9B94E]">{topic.kind}</p>
+                        <p className="text-xs font-extrabold text-[#1E2923] dark:text-white mt-0.5">{topic.title}</p>
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              )}
+
               <div>
                 <h2 className="text-xl font-display text-[#1E3D26] dark:text-white mb-3">
                   {selectedCat !== "All" ? selectedCat : `Market Results for "${search}"`} ({filtered.length})
@@ -880,6 +1018,8 @@ export default function Home({ dark, toggleTheme }) {
 
               <TaglineReveal text="Built for Indian farmers to plan smarter, trade directly, and keep the full value of every harvest." />
             </>
+          )}
+          </>
           )}
 
           {/* Brand Footer */}

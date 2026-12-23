@@ -381,6 +381,24 @@ export default function Farm() {
   const plotExpenses = expenses.filter((e) => e.farmId === selectedPlot?.id);
   const plotExpenseTotal = plotExpenses.reduce((s, e) => s + (Number(e.amount) || 0), 0);
 
+  const exportFarmSnapshot = () => {
+    const snapshot = {
+      exportedAt: new Date().toISOString(),
+      location: activeLoc,
+      plots,
+      harvests,
+      expenses,
+    };
+    const blob = new Blob([JSON.stringify(snapshot, null, 2)], { type: "application/json" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `mana-farm-snapshot-${new Date().toISOString().slice(0, 10)}.json`;
+    a.click();
+    URL.revokeObjectURL(url);
+    notify("Offline farm backup exported (.json)");
+  };
+
   return (
     <div className="min-h-screen bg-[#FAF8F2] dark:bg-[#141A16] pb-24">
       <div className="bg-white/95 dark:bg-[#1C241F]/95 backdrop-blur-md border-b border-[#E5E0D4] dark:border-[#2A362E] sticky top-0 z-30">
@@ -397,6 +415,12 @@ export default function Farm() {
             </div>
           </div>
           <div className="flex items-center gap-2">
+            <button
+              onClick={exportFarmSnapshot}
+              className="hidden sm:inline-block bg-[#F2F5F0] dark:bg-[#232F27] border border-[#DCE4D9] dark:border-[#2A362E] text-[#1E3D26] dark:text-[#86EFAC] text-xs font-bold px-3 py-2 rounded-xl"
+            >
+              Offline Backup
+            </button>
             <button
               onClick={() => navigate("/start")}
               className="hidden sm:inline-block bg-[#FFF8E6] border border-[#EED9A1] text-[#72551B] text-xs font-bold px-3 py-2 rounded-xl"
@@ -797,29 +821,34 @@ export default function Farm() {
                 ) : (
                   <div className="space-y-1.5">
                     {plotHarvests.map((h) => (
-                      <div key={h._id} className="bg-white dark:bg-[#212422] border border-[#DCE6DE] dark:border-[#2F3531] rounded-xl px-3 py-2 flex items-center justify-between gap-2">
-                        <div>
-                          <p className="text-xs font-bold text-[#1A1A1A] dark:text-white">
-                            {h.cropName} · {h.estimatedQuantityKg} kg
-                          </p>
-                          <p className="text-[10px] text-[#6B7280]">
-                            Expected: {new Date(h.expectedHarvestDate).toLocaleDateString("en-IN")}
-                          </p>
+                      <div key={h._id} className="bg-white dark:bg-[#212422] border border-[#DCE6DE] dark:border-[#2F3531] rounded-xl px-3 py-2.5 space-y-1.5">
+                        <div className="flex items-center justify-between gap-2">
+                          <div>
+                            <p className="text-xs font-bold text-[#1A1A1A] dark:text-white">
+                              {h.cropName} · {h.estimatedQuantityKg} kg
+                            </p>
+                            <p className="text-[10px] text-[#6B7280]">
+                              Expected: {new Date(h.expectedHarvestDate).toLocaleDateString("en-IN")}
+                            </p>
+                          </div>
+                          <div className="flex items-center gap-1.5">
+                            <button
+                              onClick={() => sendHarvestToSell(h.cropName, h.estimatedQuantityKg, selectedPlot.name)}
+                              className="text-[10px] font-bold px-2.5 py-1 rounded-lg bg-[#1E3D26] text-white"
+                            >
+                              Sell →
+                            </button>
+                            <button
+                              onClick={() => advanceHarvestStatus(h)}
+                              className="text-[10px] font-bold uppercase px-2.5 py-1 rounded-lg bg-[#ECF5EE] text-[#15803D]"
+                            >
+                              {h.status} ›
+                            </button>
+                          </div>
                         </div>
-                        <div className="flex items-center gap-1.5">
-                          <button
-                            onClick={() => sendHarvestToSell(h.cropName, h.estimatedQuantityKg, selectedPlot.name)}
-                            className="text-[10px] font-bold px-2.5 py-1 rounded-lg bg-[#1E3D26] text-white"
-                          >
-                            Sell →
-                          </button>
-                          <button
-                            onClick={() => advanceHarvestStatus(h)}
-                            className="text-[10px] font-bold uppercase px-2.5 py-1 rounded-lg bg-[#ECF5EE] text-[#15803D]"
-                          >
-                            {h.status} ›
-                          </button>
-                        </div>
+                        <p className="text-[10px] text-[#5B6B61] dark:text-[#9CA3AF] bg-[#FAF8F2] dark:bg-[#141A16] rounded-lg px-2 py-1">
+                          📦 Batch Passport (user record): {selectedPlot.name} ({selectedPlot.district || activeLoc.district}) · Sown {new Date(h.sowingDate).toLocaleDateString("en-IN")} · {selectedPlot.soilType || "soil"} · {h.status}
+                        </p>
                       </div>
                     ))}
                   </div>

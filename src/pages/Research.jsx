@@ -13,6 +13,11 @@ export default function Research() {
   const [compareIds, setCompareIds] = useState(["groundnut", "maize"]);
   const [compareOpen, setCompareOpen] = useState(false);
   const [savedOnly, setSavedOnly] = useState(false);
+  const [activeStageIdx, setActiveStageIdx] = useState(0);
+  const [soilLayer, setSoilLayer] = useState("topsoil"); // topsoil | subsoil | deep
+  const [atlasState, setAtlasState] = useState(() => getSavedLocation().state || "Andhra Pradesh");
+  const [atlasDistrict, setAtlasDistrict] = useState(() => getSavedLocation().district || "Guntur");
+  const [atlasOpen, setAtlasOpen] = useState(false);
   const [savedCropIds, setSavedCropIds] = useState(() => {
     try {
       const value = JSON.parse(localStorage.getItem("mf_saved_crops") || "[]");
@@ -41,9 +46,40 @@ export default function Research() {
 
   const openCrop = (crop) => {
     setSelectedCrop(crop);
+    setActiveStageIdx(0);
     setSearchParams({ crop: crop.id });
     window.scrollTo({ top: 0, behavior: "smooth" });
   };
+
+  const downloadOfflinePack = () => {
+    const pack = CROP_LIBRARY.map((c) => ({
+      id: c.id,
+      name: c.name,
+      botanical: c.botanical,
+      category: c.category,
+      duration: c.duration,
+      climate: c.climate,
+      soil: c.soil,
+      varieties: c.varieties,
+      seedAndSpacing: c.seedAndSpacing,
+      irrigation: c.irrigation,
+      nutrients: c.nutrients,
+      ipm: c.ipm,
+      harvestAndStorage: c.harvestAndStorage,
+      source: c.source,
+      lastReviewed: c.lastReviewed,
+    }));
+    const blob = new Blob([JSON.stringify({ exportedAt: new Date().toISOString(), count: pack.length, crops: pack }, null, 2)], { type: "application/json" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = "mana-farming-offline-crop-pack.json";
+    a.click();
+    URL.revokeObjectURL(url);
+  };
+
+  const atlasDistricts = Object.keys(INDIA_LOCATIONS[atlasState] || {});
+  const atlasZone = INDIA_LOCATIONS[atlasState]?.[atlasDistrict]?.zone || "Default";
 
   const closeCrop = () => {
     setSelectedCrop(null);
@@ -104,12 +140,26 @@ export default function Research() {
             </div>
           </div>
 
-          <button
-            onClick={() => setCompareOpen((v) => !v)}
-            className="bg-[#1E3D26] text-white text-xs font-bold px-3.5 py-2 rounded-xl"
-          >
-            {compareOpen ? "Close Compare" : "Compare Crops"}
-          </button>
+          <div className="flex items-center gap-2">
+            <button
+              onClick={() => setAtlasOpen((v) => !v)}
+              className="bg-[#FFF8E6] border border-[#EED9A1] text-[#72551B] text-xs font-bold px-3 py-2 rounded-xl"
+            >
+              {atlasOpen ? "Hide India Atlas" : "India Atlas"}
+            </button>
+            <button
+              onClick={downloadOfflinePack}
+              className="hidden sm:inline-block bg-[#F2F5F0] dark:bg-[#232F27] border border-[#DCE4D9] dark:border-[#2A362E] text-[#1E3D26] dark:text-[#86EFAC] text-xs font-bold px-3 py-2 rounded-xl"
+            >
+              Offline Pack
+            </button>
+            <button
+              onClick={() => setCompareOpen((v) => !v)}
+              className="bg-[#1E3D26] text-white text-xs font-bold px-3.5 py-2 rounded-xl"
+            >
+              {compareOpen ? "Close Compare" : "Compare Crops"}
+            </button>
+          </div>
         </div>
       </header>
 
@@ -130,6 +180,55 @@ export default function Research() {
             </button>
           </div>
         </div>
+
+        {/* India Agriculture Explorer (State -> District -> Zone Windows) */}
+        {atlasOpen && (
+          <section className="bg-white dark:bg-[#1C241F] border border-[#E5E0D4] dark:border-[#2A362E] rounded-3xl p-4 md:p-5 space-y-3 shadow-card">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h2 className="text-sm font-extrabold text-[#1E3D26] dark:text-white">India Agriculture Atlas</h2>
+                <p className="text-[11px] text-[#5B6B61] dark:text-[#9CA3AF]">
+                  Explore regional agro-climatic zones & seasonal crop calendars
+                </p>
+              </div>
+              <div className="flex gap-2">
+                <select
+                  value={atlasState}
+                  onChange={(e) => {
+                    const st = e.target.value;
+                    setAtlasState(st);
+                    const firstDist = Object.keys(INDIA_LOCATIONS[st] || {})[0] || "";
+                    setAtlasDistrict(firstDist);
+                  }}
+                  className="bg-[#FAF8F2] dark:bg-[#141A16] border border-[#DDD7C8] dark:border-[#2A362E] rounded-xl px-3 py-1.5 text-xs font-bold"
+                >
+                  {Object.keys(INDIA_LOCATIONS).map((s) => <option key={s}>{s}</option>)}
+                </select>
+                <select
+                  value={atlasDistrict}
+                  onChange={(e) => setAtlasDistrict(e.target.value)}
+                  className="bg-[#FAF8F2] dark:bg-[#141A16] border border-[#DDD7C8] dark:border-[#2A362E] rounded-xl px-3 py-1.5 text-xs font-bold"
+                >
+                  {atlasDistricts.map((d) => <option key={d}>{d}</option>)}
+                </select>
+              </div>
+            </div>
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-xs">
+              {CROP_LIBRARY.slice(0, 6).map((c) => (
+                <button
+                  key={c.id}
+                  onClick={() => openCrop(c)}
+                  className="text-left bg-[#FAF8F2] dark:bg-[#141A16] border border-[#EDE7DA] dark:border-[#2A362E] hover:border-[#1E3D26] rounded-2xl p-3"
+                >
+                  <p className="font-extrabold text-[#1E3D26] dark:text-[#86EFAC]">{c.name}</p>
+                  <p className="text-[11px] text-[#5B6B61] dark:text-[#9CA3AF] mt-0.5">
+                    Zone ({atlasZone}): {c.calendars[atlasZone] || c.calendars.Default}
+                  </p>
+                </button>
+              ))}
+            </div>
+          </section>
+        )}
 
         {/* Crop Comparison Tool */}
         {compareOpen && (
@@ -208,16 +307,69 @@ export default function Research() {
               ))}
             </div>
 
-            {/* Growth Stages Timeline */}
-            <div className="bg-white dark:bg-[#212422] border border-[#DCE6DE] dark:border-[#2F3531] rounded-2xl p-4">
-              <h3 className="text-sm font-extrabold font-heading mb-3">Crop Growth Stages</h3>
+            {/* Crop Time Machine (Interactive Seed-to-Harvest Stages) */}
+            <div className="bg-white dark:bg-[#1C241F] border border-[#E5E0D4] dark:border-[#2A362E] rounded-2xl p-4 space-y-3">
+              <div className="flex items-center justify-between">
+                <h3 className="text-sm font-extrabold font-heading text-[#1E3D26] dark:text-white">
+                  Mana Crop Time Machine · Seed-to-Harvest
+                </h3>
+                <span className="text-[10px] font-bold text-[#5B6B61]">Tap a stage</span>
+              </div>
               <div className="flex flex-wrap gap-2">
                 {selectedCrop.stages.map((st, idx) => (
-                  <span key={st} className="bg-[#FAF8F2] dark:bg-[#141A16] border border-[#E5E0D4] dark:border-[#2A362E] text-xs font-semibold px-3 py-1.5 rounded-xl">
+                  <button
+                    key={st}
+                    onClick={() => setActiveStageIdx(idx)}
+                    className={`text-xs font-bold px-3 py-1.5 rounded-xl border transition-colors ${
+                      activeStageIdx === idx
+                        ? "bg-[#1E3D26] text-white border-[#1E3D26]"
+                        : "bg-[#FAF8F2] dark:bg-[#141A16] border-[#E5E0D4] dark:border-[#2A362E]"
+                    }`}
+                  >
                     {idx + 1}. {st}
-                  </span>
+                  </button>
                 ))}
               </div>
+              <div className="bg-[#FAF8F2] dark:bg-[#141A16] border border-[#EDE7DA] dark:border-[#2A362E] rounded-xl p-3 text-xs text-[#334139] dark:text-[#D1D5DB]">
+                <strong>Stage {activeStageIdx + 1} ({selectedCrop.stages[activeStageIdx] || "Growth"}):</strong>{" "}
+                {activeStageIdx === 0
+                  ? selectedCrop.seedAndSpacing
+                  : activeStageIdx === selectedCrop.stages.length - 1
+                    ? selectedCrop.harvestAndStorage
+                    : activeStageIdx === 1
+                      ? selectedCrop.nutrients
+                      : `${selectedCrop.irrigation} · ${selectedCrop.ipm}`}
+              </div>
+            </div>
+
+            {/* Mana Underground Explorer (Soil Layers & Root Profile) */}
+            <div className="bg-white dark:bg-[#1C241F] border border-[#E5E0D4] dark:border-[#2A362E] rounded-2xl p-4 space-y-3">
+              <h3 className="text-sm font-extrabold font-heading text-[#1E3D26] dark:text-white">
+                Underground Soil & Root Explorer
+              </h3>
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                {[
+                  { id: "topsoil", depth: "0–15 cm", label: "Topsoil & Root Crown", tone: "bg-[#E9F5EC] border-[#86EFAC] text-[#15803D]" },
+                  { id: "subsoil", depth: "15–45 cm", label: "Subsoil Nutrient & Moisture Zone", tone: "bg-[#FFF8E6] border-[#EED9A1] text-[#72551B]" },
+                  { id: "deep", depth: "45+ cm", label: "Deep Drainage & Capillary Base", tone: "bg-[#F2F5F0] border-[#DCE4D9] text-[#1E3D26]" },
+                ].map((layer) => (
+                  <button
+                    key={layer.id}
+                    onClick={() => setSoilLayer(layer.id)}
+                    className={`rounded-xl p-3 text-left border transition-all ${layer.tone} ${soilLayer === layer.id ? "ring-2 ring-[#1E3D26]" : "opacity-80"}`}
+                  >
+                    <p className="text-[10px] font-extrabold uppercase">{layer.depth}</p>
+                    <p className="text-xs font-bold mt-0.5">{layer.label}</p>
+                  </button>
+                ))}
+              </div>
+              <p className="text-xs text-[#5B6B61] dark:text-[#D1D5DB] bg-[#FAF8F2] dark:bg-[#141A16] rounded-xl p-3 border border-[#EDE7DA] dark:border-[#2A362E]">
+                {soilLayer === "topsoil"
+                  ? `Topsoil (0–15 cm): Soil Health Card zig-zag samples come from this layer. Target profile for ${selectedCrop.name}: ${selectedCrop.soil}`
+                  : soilLayer === "subsoil"
+                    ? `Subsoil (15–45 cm): Active feeder roots absorb moisture and split NPK nutrients here. ${selectedCrop.waterNeed}.`
+                    : `Deep zone (45+ cm): Prevents root rot and waterlogging when field drainage bunds stay clear during heavy monsoon spells.`}
+              </p>
             </div>
 
             {/* Crop DNA Connections: Rotation & Ecosystem Links */}

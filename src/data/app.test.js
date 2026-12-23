@@ -139,20 +139,27 @@ describe("Repository configuration & security hygiene", () => {
     expect(apiJs.match(/\bupdateMe\s*:/g)?.length).toBe(1);
   });
 
-  it("includes Farming Journey Tracker, Risk Monitor, AI Farm Memory, Crop Comparison, and Discovery Spotlight", () => {
+  it("includes Journey Tracker, Risk Monitor, AI Farm Memory, Crop Comparison, Simple Mode, Soil Explorer, and Atlas", () => {
     const pagesDir = path.resolve(__dirname, "../pages");
     const homePage = fs.readFileSync(path.join(pagesDir, "Home.jsx"), "utf8");
     const farmPage = fs.readFileSync(path.join(pagesDir, "Farm.jsx"), "utf8");
     const aiPage = fs.readFileSync(path.join(pagesDir, "ManaAI.jsx"), "utf8");
     const startPage = fs.readFileSync(path.join(pagesDir, "StartFarming.jsx"), "utf8");
+    const researchPage = fs.readFileSync(path.join(pagesDir, "Research.jsx"), "utf8");
     const advisorPage = fs.readFileSync(path.join(pagesDir, "Advisor.jsx"), "utf8");
     const schemesPage = fs.readFileSync(path.join(pagesDir, "Schemes.jsx"), "utf8");
     expect(homePage).toContain("Discover Today");
     expect(homePage).toContain("Matching Crop Guides");
+    expect(homePage).toContain("Simple Farmer Mode");
+    expect(homePage).toContain("Platform Tools, Lessons & Schemes");
     expect(farmPage).toContain("Mana Farming Journey Tracker");
     expect(farmPage).toContain("Farming Risk Monitor");
     expect(farmPage).toContain("Digital Farm Twin");
     expect(farmPage).toContain("Farm Expense & Decision Journal");
+    expect(farmPage).toContain("Batch Passport");
+    expect(researchPage).toContain("India Agriculture Atlas");
+    expect(researchPage).toContain("Mana Crop Time Machine");
+    expect(researchPage).toContain("Underground Soil & Root Explorer");
     expect(aiPage).toContain("Farm Memory:");
     expect(aiPage).toContain("हिन्दी");
     expect(startPage).toContain("Smart Crop Comparison");
@@ -162,7 +169,7 @@ describe("Repository configuration & security hygiene", () => {
 
   it("avoids Math.random price, diagnosis, or suitability fabrication across pages", () => {
     const pagesDir = path.resolve(__dirname, "../pages");
-    for (const file of ["Mandi.jsx", "Advisor.jsx", "Scan.jsx", "StartFarming.jsx", "Academy.jsx", "ManaAI.jsx", "Home.jsx", "Farm.jsx"]) {
+    for (const file of ["Mandi.jsx", "Advisor.jsx", "Scan.jsx", "StartFarming.jsx", "Academy.jsx", "ManaAI.jsx", "Home.jsx", "Farm.jsx", "Research.jsx"]) {
       const content = fs.readFileSync(path.join(pagesDir, file), "utf8");
       expect(content).not.toContain("Math.random(");
     }
