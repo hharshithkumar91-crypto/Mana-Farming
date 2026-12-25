@@ -9,6 +9,20 @@ const userSchema = new mongoose.Schema({
   district:     { type: String, trim: true, maxlength: 80, default: '' },
   role:         { type: String, enum: ['farmer', 'buyer', 'seller', 'student', 'expert', 'moderator', 'admin'], default: 'farmer' },
   language:     { type: String, enum: ['en', 'te', 'hi'], default: 'en' },
+  modulePrefs: {
+    layoutStyle: { type: String, enum: ['simple', 'advanced'], default: 'simple' },
+    enabledWorlds: {
+      discovery: { type: Boolean, default: true },
+      intelligence: { type: Boolean, default: true },
+      smartFarm: { type: Boolean, default: true },
+      marketplace: { type: Boolean, default: true },
+      researchAcademy: { type: Boolean, default: true },
+    },
+    worldOrder: {
+      type: [String],
+      default: ['discovery', 'intelligence', 'smartFarm', 'marketplace', 'researchAcademy'],
+    },
+  },
   verified:     { type: Boolean, default: false },
   status:       { type: String, enum: ['active', 'suspended', 'deactivated'], default: 'active', index: true },
   tokenVersion: { type: Number, default: 0, min: 0 },

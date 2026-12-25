@@ -84,8 +84,21 @@ router.patch('/:id', protect, verifyResourceOwnership('Farm', 'farmer'), async (
       farm.landSizeAcres = acres;
     }
     if (body.location !== undefined) farm.location = normalizeLocation(body.location);
-    if (body.soilType !== undefined) farm.soilType = cleanText(body.soilType, 20) || 'other';
-    if (body.waterSource !== undefined) farm.waterSource = cleanText(body.waterSource, 20) || 'rainfed';
+    if (body.soilType !== undefined) {
+      if (!ALLOWED_SOILS.includes(body.soilType)) {
+        return res.status(400).json({ error: 'Invalid soil type' });
+      }
+      farm.soilType = body.soilType;
+    }
+    if (body.waterSource !== undefined) {
+      if (!ALLOWED_WATER.includes(body.waterSource)) {
+        return res.status(400).json({ error: 'Invalid water source' });
+      }
+      farm.waterSource = body.waterSource;
+    }
+    if (body.crops !== undefined) {
+      farm.crops = normalizeCrops(body.crops);
+    }
 
     await farm.save();
     res.json({ farm });

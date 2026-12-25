@@ -303,7 +303,7 @@ exports.updateMe = async (req, res) => {
     const user = await User.findById(req.user.id).select('+email');
     if (!user) return res.status(404).json({ error: 'User not found' });
 
-    const { name, district, language, email } = req.body || {};
+    const { name, district, language, email, modulePrefs } = req.body || {};
     if (typeof name === 'string') {
       const cleanName = name.trim().slice(0, 80);
       if (cleanName.length < 2) return res.status(400).json({ error: 'Name must be at least 2 characters' });
@@ -317,6 +317,24 @@ exports.updateMe = async (req, res) => {
         return res.status(400).json({ error: 'Enter a valid email address' });
       }
       user.email = cleanEmail;
+    }
+    if (modulePrefs && typeof modulePrefs === 'object') {
+      const validWorlds = ['discovery', 'intelligence', 'smartFarm', 'marketplace', 'researchAcademy'];
+      const rawOrder = Array.isArray(modulePrefs.worldOrder)
+        ? modulePrefs.worldOrder.filter((id) => validWorlds.includes(id))
+        : validWorlds;
+      const uniqueOrder = [...new Set([...rawOrder, ...validWorlds])];
+      user.modulePrefs = {
+        layoutStyle: modulePrefs.layoutStyle === 'advanced' ? 'advanced' : 'simple',
+        enabledWorlds: {
+          discovery: true,
+          intelligence: modulePrefs.enabledWorlds?.intelligence !== false,
+          smartFarm: modulePrefs.enabledWorlds?.smartFarm !== false,
+          marketplace: modulePrefs.enabledWorlds?.marketplace !== false,
+          researchAcademy: modulePrefs.enabledWorlds?.researchAcademy !== false,
+        },
+        worldOrder: uniqueOrder,
+      };
     }
 
     await user.save();

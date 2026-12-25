@@ -3,6 +3,12 @@ const mongoose = require('mongoose');
 const MODEL_REGISTRY = {
   Farm: () => require('../modules/farms/farm.model'),
   Harvest: () => require('../modules/harvests/harvest.model'),
+  WaterLog: () => require('../modules/water/waterLog.model'),
+  IoTDevice: () => require('../modules/iot/iotDevice.model'),
+  HarvestLot: () => require('../modules/traceability/harvestLot.model'),
+  BuyerDemand: () => require('../modules/demands/buyerDemand.model'),
+  ResearchNote: () => require('../modules/research/researchNote.model'),
+  PlantScan: () => require('../modules/scanner/plantScan.model'),
   Product: () => require('../models/Product'),
   Order: () => require('../models/Order'),
 };

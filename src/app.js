@@ -17,6 +17,12 @@ const messagesRoutes = require('./routes/messages');
 const farmsRoutes = require('./routes/farms');
 const harvestsRoutes = require('./routes/harvests');
 const profitRoutes = require('./routes/profit');
+const waterRoutes = require('./routes/water');
+const iotRoutes = require('./routes/iot');
+const traceabilityRoutes = require('./routes/traceability');
+const demandsRoutes = require('./routes/demands');
+const researchRoutes = require('./routes/research');
+const feedbackRoutes = require('./routes/feedback');
 const adminRoutes = require('./routes/admin');
 
 /**
@@ -65,6 +71,12 @@ function createApp({ allowedOrigins = [] } = {}) {
   app.use('/v1/farms', farmsRoutes);
   app.use('/v1/harvests', harvestsRoutes);
   app.use('/v1/market', profitRoutes);
+  app.use('/v1/water', waterRoutes);
+  app.use('/v1/iot', iotRoutes);
+  app.use('/v1/traceability', traceabilityRoutes);
+  app.use('/v1/demands', demandsRoutes);
+  app.use('/v1/research', researchRoutes);
+  app.use('/v1/feedback', feedbackRoutes);
   app.use('/v1/admin', adminRoutes);
 
   app.get('/health', (_, res) => {
