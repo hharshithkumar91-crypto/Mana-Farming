@@ -2,6 +2,7 @@ import React, { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { api } from "../api.js";
 import { getSavedLocation } from "../data/locations.js";
+import WaterIoTPanel from "../features/farms/WaterIoTPanel.jsx";
 
 const FARM_HERO_IMG = "https://images.unsplash.com/photo-1500382017468-9049fed747ef?w=1200&h=280&fit=crop&q=80";
 
@@ -917,6 +918,8 @@ export default function Farm() {
                 )}
               </div>
             </div>
+
+            <WaterIoTPanel selectedPlot={selectedPlot} />
           </div>
         )}
       </div>

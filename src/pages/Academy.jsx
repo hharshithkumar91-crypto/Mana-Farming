@@ -380,6 +380,66 @@ export default function Academy() {
             </div>
           </article>
         </div>
+
+        {/* Agriculture Glossary (EN / TE / HI) */}
+        <section className="bg-white dark:bg-[#1C241F] border border-[#E5E0D4] dark:border-[#2A362E] rounded-3xl p-5 space-y-3 shadow-card">
+          <div>
+            <h2 className="text-lg font-display text-[#1E3D26] dark:text-white">
+              Agriculture Glossary (English · తెలుగు · हिन्दी)
+            </h2>
+            <p className="text-xs text-[#5B6B61] dark:text-[#9CA3AF]">
+              Plain-language explanations of essential farming terms
+            </p>
+          </div>
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 text-xs">
+            {[
+              {
+                term: "Soil Health Card (SHC)",
+                te: "భూసార ఆరోగ్య కార్డు",
+                hi: "मृदा स्वास्थ्य कार्ड",
+                meaning: "Lab report showing your soil's N-P-K, pH, and micronutrient levels so you buy only needed fertilizers.",
+              },
+              {
+                term: "Integrated Pest Management (IPM)",
+                te: "సమగ్ర సస్యరక్షణ",
+                hi: "एकीकृत कीट प्रबंधन",
+                meaning: "Combining pheromone traps, beneficial insects, and safe sprays only when pest counts cross ETL.",
+              },
+              {
+                term: "Kharif & Rabi Seasons",
+                te: "ఖరీఫ్ & రబీ సీజన్లు",
+                hi: "खरीफ और रबी मौसम",
+                meaning: "Kharif (Vanakalam) is sown with monsoon rains (Jun–Jul); Rabi (Yasangi) is sown in Oct–Dec.",
+              },
+              {
+                term: "Drip Fertigation",
+                te: "బిందు సేద్యం ద్వారా ఎరువులు",
+                hi: "ड्रिप फर्टिगेशन",
+                meaning: "Delivering water-soluble nutrients directly to plant roots through drip lines, cutting runoff waste.",
+              },
+              {
+                term: "Alternate Wetting & Drying (AWD)",
+                te: "తడి-పొడి నీటిపారుదల",
+                hi: "वैकल्पिक गीला और सूखा सिंचाई",
+                meaning: "Allowing paddy soil to drain briefly between irrigations to save water without hurting yield.",
+              },
+              {
+                term: "Rhizobium Inoculation",
+                te: "రైజోబియం విత్తన శుద్ధి",
+                hi: "राइजोबियम बीज उपचार",
+                meaning: "Coating pulse/groundnut seeds with beneficial bacteria that fix atmospheric nitrogen in root nodules.",
+              },
+            ].map((g) => (
+              <div key={g.term} className="bg-[#FAF8F2] dark:bg-[#141A16] border border-[#EDE7DA] dark:border-[#2A362E] rounded-2xl p-3.5 space-y-1">
+                <p className="font-extrabold text-[#1E3D26] dark:text-[#E9B94E]">{g.term}</p>
+                <p className="text-[11px] font-semibold text-[#15803D] dark:text-[#86EFAC]">
+                  {g.te} · {g.hi}
+                </p>
+                <p className="text-[11px] text-[#5B6B61] dark:text-[#D1D5DB] leading-relaxed">{g.meaning}</p>
+              </div>
+            ))}
+          </div>
+        </section>
       </div>
     </div>
   );

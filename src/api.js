@@ -43,6 +43,9 @@ export const api = {
     form.append('leaf', file);
     return request('/v1/scan', { method: 'POST', body: form });
   },
+  getScanHistory: () => request('/v1/scan/history'),
+  saveScanRecord: (body) => request('/v1/scan/history', { method: 'POST', body: JSON.stringify(body) }),
+  updateScanActualHarvest: (id, body) => request(`/v1/scan/history/${encodeURIComponent(id)}/actual`, { method: 'PATCH', body: JSON.stringify(body) }),
   getSchemes: () => request('/v1/schemes'),
   getProducts: (params = {}) => request(`/v1/products?${new URLSearchParams(params)}`),
   getMyProducts: () => request('/v1/products/mine'),
@@ -71,4 +74,31 @@ export const api = {
   // True Profit Finder
   compareProfit: (body) => request('/v1/market/compare', { method: 'POST', body: JSON.stringify(body) }),
   askAi: (body) => request('/v1/ai', { method: 'POST', body: JSON.stringify(body) }),
+
+  // Water Intelligence & IoT Telemetry
+  getWaterLogs: () => request('/v1/water/my'),
+  createWaterLog: (body) => request('/v1/water', { method: 'POST', body: JSON.stringify(body) }),
+  deleteWaterLog: (id) => request(`/v1/water/${encodeURIComponent(id)}`, { method: 'DELETE' }),
+  getIotDevices: () => request('/v1/iot/devices'),
+  registerIotDevice: (body) => request('/v1/iot/devices', { method: 'POST', body: JSON.stringify(body) }),
+  getDeviceReadings: (id) => request(`/v1/iot/readings/${encodeURIComponent(id)}`),
+  deleteIotDevice: (id) => request(`/v1/iot/devices/${encodeURIComponent(id)}`, { method: 'DELETE' }),
+
+  // Product Journey & Buyer Demand Board
+  getMyLots: () => request('/v1/traceability/my'),
+  lookupLot: (lotCode) => request(`/v1/traceability/lot/${encodeURIComponent(lotCode)}`),
+  createLot: (body) => request('/v1/traceability', { method: 'POST', body: JSON.stringify(body) }),
+  addLotEvent: (id, body) => request(`/v1/traceability/${encodeURIComponent(id)}/events`, { method: 'POST', body: JSON.stringify(body) }),
+  getDemands: (params = {}) => request(`/v1/demands?${new URLSearchParams(params)}`),
+  createDemand: (body) => request('/v1/demands', { method: 'POST', body: JSON.stringify(body) }),
+  updateDemand: (id, body) => request(`/v1/demands/${encodeURIComponent(id)}`, { method: 'PATCH', body: JSON.stringify(body) }),
+
+  // Research Collaboration
+  getResearchNotes: (params = {}) => request(`/v1/research/notes?${new URLSearchParams(params)}`),
+  createResearchNote: (body) => request('/v1/research/notes', { method: 'POST', body: JSON.stringify(body) }),
+  deleteResearchNote: (id) => request(`/v1/research/notes/${encodeURIComponent(id)}`, { method: 'DELETE' }),
+
+  // Feedback & Issue Reporting
+  submitFeedback: (body) => request('/v1/feedback', { method: 'POST', body: JSON.stringify(body) }),
+  getMyFeedback: () => request('/v1/feedback/mine'),
 };

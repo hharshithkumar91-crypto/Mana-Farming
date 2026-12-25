@@ -24,6 +24,13 @@ export default function Research() {
       return Array.isArray(value) ? value.filter((id) => typeof id === "string") : [];
     } catch { return []; }
   });
+  const [recentCropIds, setRecentCropIds] = useState(() => {
+    try {
+      const value = JSON.parse(localStorage.getItem("mf_recent_crops") || "[]");
+      return Array.isArray(value) ? value.filter((id) => typeof id === "string") : [];
+    } catch { return []; }
+  });
+  const [shareNote, setShareNote] = useState("");
 
   const toggleSavedCrop = (id) => {
     setSavedCropIds((current) => {
@@ -47,8 +54,29 @@ export default function Research() {
   const openCrop = (crop) => {
     setSelectedCrop(crop);
     setActiveStageIdx(0);
+    setShareNote("");
     setSearchParams({ crop: crop.id });
+    setRecentCropIds((prev) => {
+      const next = [crop.id, ...prev.filter((id) => id !== crop.id)].slice(0, 4);
+      localStorage.setItem("mf_recent_crops", JSON.stringify(next));
+      return next;
+    });
     window.scrollTo({ top: 0, behavior: "smooth" });
+  };
+
+  const shareCropGuide = async () => {
+    const shareUrl = window.location.href;
+    try {
+      if (navigator.clipboard?.writeText) {
+        await navigator.clipboard.writeText(shareUrl);
+        setShareNote("Public crop guide link copied (no private farm data included).");
+      } else {
+        setShareNote(`Share URL: ${shareUrl}`);
+      }
+    } catch {
+      setShareNote(`Share URL: ${shareUrl}`);
+    }
+    setTimeout(() => setShareNote(""), 3000);
   };
 
   const downloadOfflinePack = () => {
@@ -158,6 +186,12 @@ export default function Research() {
               className="bg-[#1E3D26] text-white text-xs font-bold px-3.5 py-2 rounded-xl"
             >
               {compareOpen ? "Close Compare" : "Compare Crops"}
+            </button>
+            <button
+              onClick={() => navigate("/support?tab=feedback&topic=crop")}
+              className="hidden md:inline-block bg-[#F2F5F0] dark:bg-[#232F27] border border-[#DCE4D9] dark:border-[#2A362E] text-[#1E3D26] dark:text-[#86EFAC] text-xs font-bold px-3 py-2 rounded-xl"
+            >
+              Report Correction
             </button>
           </div>
         </div>
@@ -279,7 +313,14 @@ export default function Research() {
                     <span className="bg-[#FDF4DC] text-[#B7791F] text-[10px] font-bold px-2.5 py-1 rounded-lg">Duration: {selectedCrop.duration}</span>
                     <span className="text-[11px] text-[#636B66] dark:text-[#9CA3AF] ml-auto">Reviewed: {selectedCrop.lastReviewed}</span>
                   </div>
-                  <div className="flex flex-wrap items-start justify-between gap-2"><h2 className="text-2xl font-extrabold font-heading">{selectedCrop.name} <span className="text-sm font-normal italic text-[#636B66]">({selectedCrop.botanical})</span></h2><button onClick={() => toggleSavedCrop(selectedCrop.id)} className="rounded-xl border border-[#DCE6DE] px-3 py-2 text-xs font-bold text-[#15803D]" aria-pressed={savedCropIds.includes(selectedCrop.id)}>{savedCropIds.includes(selectedCrop.id) ? "♥ Saved" : "♡ Save guide"}</button></div>
+                  <div className="flex flex-wrap items-start justify-between gap-2">
+                    <h2 className="text-2xl font-extrabold font-heading">{selectedCrop.name} <span className="text-sm font-normal italic text-[#636B66]">({selectedCrop.botanical})</span></h2>
+                    <div className="flex items-center gap-2">
+                      <button onClick={() => toggleSavedCrop(selectedCrop.id)} className="rounded-xl border border-[#DCE6DE] px-3 py-2 text-xs font-bold text-[#15803D]" aria-pressed={savedCropIds.includes(selectedCrop.id)}>{savedCropIds.includes(selectedCrop.id) ? "♥ Saved" : "♡ Save guide"}</button>
+                      <button type="button" onClick={shareCropGuide} className="rounded-xl border border-[#DCE6DE] px-3 py-2 text-xs font-bold text-[#1E3D26] dark:text-white">Share Link</button>
+                    </div>
+                  </div>
+                  {shareNote && <p role="status" className="text-xs font-bold text-[#15803D]">{shareNote}</p>}
                   <p className="text-sm text-[#3F4742] dark:text-[#D1D5DB] leading-relaxed">{selectedCrop.overview}</p>
                   <div className="bg-[#F6FAF6] dark:bg-[#181818] border border-[#DCE6DE] dark:border-[#2F3531] rounded-xl p-3 text-xs">
                     <strong className="text-[#15803D] dark:text-[#E9B94E]">Sowing Window for {savedLoc.district} ({zone}):</strong>{" "}
@@ -381,8 +422,14 @@ export default function Research() {
                 Botanical family & rotation principle: pair cereal/oilseed rotations with legume pulses (Red Gram, Black Gram) after harvest to replenish soil nitrogen and break pest cycles.
               </p>
               <div className="flex flex-wrap gap-2 pt-1">
-                <button onClick={() => navigate("/start")} className="bg-[#1E3D26] text-white text-xs font-bold px-3.5 py-2 rounded-xl">
-                  Plan in Start Wizard →
+                <button onClick={() => navigate("/scan")} className="bg-[#15803D] text-white text-xs font-bold px-3.5 py-2 rounded-xl">
+                  Scan in Plant Scanner →
+                </button>
+                <button onClick={() => navigate("/agriverse")} className="bg-[#1E3D26] text-white text-xs font-bold px-3.5 py-2 rounded-xl">
+                  Plant Science 360
+                </button>
+                <button onClick={() => navigate("/farm")} className="bg-[#F2F5F0] dark:bg-[#232F27] text-[#1E3D26] dark:text-[#86EFAC] border border-[#DCE4D9] dark:border-[#2A362E] text-xs font-bold px-3.5 py-2 rounded-xl">
+                  Log in Farm Journal
                 </button>
                 <button onClick={() => navigate(`/ai?crop=${encodeURIComponent(selectedCrop.name)}`)} className="bg-[#F2F5F0] dark:bg-[#232F27] text-[#1E3D26] dark:text-[#86EFAC] border border-[#DCE4D9] dark:border-[#2A362E] text-xs font-bold px-3.5 py-2 rounded-xl">
                   Ask Mana AI Copilot
@@ -436,6 +483,20 @@ export default function Research() {
               </div>
             </div>
             {filtered.length === 0 && <div className="rounded-2xl border border-[#DCE6DE] bg-white dark:bg-[#212422] p-8 text-center"><p className="font-bold text-sm">No crop guides found</p><p className="text-xs text-[#636B66] mt-1">Try another crop name or clear the saved-only filter.</p></div>}
+            {recentCropIds.length > 0 && (
+              <div className="flex flex-wrap items-center gap-2 text-xs">
+                <span className="font-bold text-[#5B6B61] dark:text-[#9CA3AF]">Recently viewed:</span>
+                {recentCropIds.map((id) => {
+                  const item = CROP_LIBRARY.find((c) => c.id === id);
+                  if (!item) return null;
+                  return (
+                    <button key={id} type="button" onClick={() => openCrop(item)} className="px-3 py-1 rounded-full bg-white dark:bg-[#212422] border border-[#DCE6DE] dark:border-[#2F3531] font-bold text-[#15803D] dark:text-[#86EFAC]">
+                      {item.name}
+                    </button>
+                  );
+                })}
+              </div>
+            )}
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
               {filtered.map((crop) => (
                 <div key={crop.id} className="bg-white dark:bg-[#212422] border border-[#DCE6DE] dark:border-[#2F3531] rounded-2xl overflow-hidden flex flex-col shadow-card">

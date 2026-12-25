@@ -1,5 +1,6 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
+import { api } from "../api.js";
 
 const PROJECTS = [
   {
@@ -30,17 +31,49 @@ const PROJECTS = [
 
 export default function Students() {
   const navigate = useNavigate();
+  const isAuth = Boolean(api.isConfigured() && localStorage.getItem("mf_token"));
   const [notes, setNotes] = useState(() => {
     try { return JSON.parse(localStorage.getItem("mf_student_notes")) || []; } catch { return []; }
   });
-  const [form, setForm] = useState({ title: "", observation: "", crop: "Paddy" });
+  const [form, setForm] = useState({ title: "", observation: "", crop: "Paddy", institution: "" });
+  const [syncMsg, setSyncMsg] = useState("");
 
-  const addObservation = () => {
-    if (!form.title.trim() || !form.observation.trim()) return;
+  useEffect(() => {
+    if (!api.isConfigured()) return;
+    api.getResearchNotes()
+      .then((res) => {
+        if (Array.isArray(res?.notes) && res.notes.length > 0) {
+          setNotes(res.notes);
+        }
+      })
+      .catch(() => {});
+  }, []);
+
+  const addObservation = async () => {
+    setSyncMsg("");
+    if (form.title.trim().length < 4 || form.observation.trim().length < 10) {
+      return setSyncMsg("Enter a title (4+ chars) and observation (10+ chars).");
+    }
+    if (isAuth) {
+      try {
+        const res = await api.createResearchNote({
+          title: form.title.trim(),
+          crop: form.crop.trim() || "Paddy",
+          institution: form.institution.trim() || "Student Field Trial",
+          observation: form.observation.trim(),
+        });
+        setNotes((prev) => [res.note, ...prev]);
+        setForm({ title: "", observation: "", crop: "Paddy", institution: "" });
+        return setSyncMsg("Published to Mana Research Collaboration.");
+      } catch (err) {
+        return setSyncMsg(err?.message || "Could not publish to server.");
+      }
+    }
     const next = [{ id: Date.now(), ...form, date: new Date().toLocaleDateString("en-IN") }, ...notes];
     setNotes(next);
     localStorage.setItem("mf_student_notes", JSON.stringify(next));
-    setForm({ title: "", observation: "", crop: "Paddy" });
+    setForm({ title: "", observation: "", crop: "Paddy", institution: "" });
+    setSyncMsg("Saved locally. Sign in to share with the research community.");
   };
 
   return (
@@ -86,7 +119,12 @@ export default function Students() {
         </section>
 
         <section className="bg-white dark:bg-[#212422] border border-[#DCE6DE] dark:border-[#2F3531] rounded-2xl p-4 space-y-3">
-          <h3 className="text-sm font-extrabold text-[#1A1A1A] dark:text-white">Field Trial Notebook (Saved Locally)</h3>
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <h3 className="text-sm font-extrabold text-[#1A1A1A] dark:text-white">
+              Mana Research Collaboration & Field Trial Notebook
+            </h3>
+            {syncMsg && <span className="text-[11px] font-bold text-[#15803D]">{syncMsg}</span>}
+          </div>
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
             <input
               type="text"
@@ -117,10 +155,12 @@ export default function Students() {
           {notes.length > 0 && (
             <div className="space-y-2 pt-2">
               {notes.map((n) => (
-                <div key={n.id} className="bg-[#F6FAF6] dark:bg-[#181818] border border-[#DCE6DE] dark:border-[#2F3531] rounded-xl p-3">
+                <div key={n._id || n.id} className="bg-[#F6FAF6] dark:bg-[#181818] border border-[#DCE6DE] dark:border-[#2F3531] rounded-xl p-3">
                   <div className="flex items-center justify-between text-xs font-bold">
                     <span>{n.title} ({n.crop})</span>
-                    <span className="text-[10px] text-[#6B7280]">{n.date}</span>
+                    <span className="text-[10px] text-[#6B7280]">
+                      {n.date || (n.createdAt ? new Date(n.createdAt).toLocaleDateString("en-IN") : "")}
+                    </span>
                   </div>
                   <p className="text-xs text-[#636B66] dark:text-[#9CA3AF] mt-1">{n.observation}</p>
                 </div>

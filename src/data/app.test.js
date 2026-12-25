@@ -35,6 +35,9 @@ describe("Marketplace catalog integrity", () => {
     expect(item.reviewsCount).toBe(0);
     expect(item.verified).toBe(false);
     expect(item.reviews).toEqual([]);
+    const productCardSrc = fs.readFileSync(path.resolve(__dirname, "../features/discovery/ProductCard.jsx"), "utf8");
+    expect(productCardSrc).toContain("Demo Product – Not a Real Offer");
+    expect(productCardSrc.indexOf("item.sampleListing")).toBeLessThan(productCardSrc.indexOf("item.verified"));
   });
 
   it("merges cached listings cleanly with expanded catalog and preserves custom seller items", () => {

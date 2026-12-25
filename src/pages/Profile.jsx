@@ -1,6 +1,8 @@
 import React, { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { api } from "../api.js";
+import ThemeSwitcher from "../components/common/ThemeSwitcher.jsx";
+import { useTheme } from "../themes/useTheme.js";
 
 const PROFILE_KEY = "mf_profile";
 
@@ -24,8 +26,9 @@ const ROLES = [
   { id: "student", label: "Student", desc: "Learn farming, log field trials & research" },
 ];
 
-export default function Profile({ dark, toggleTheme }) {
+export default function Profile() {
   const navigate = useNavigate();
+  const { dark, toggleTheme } = useTheme();
   const [profile, setProfile] = useState(loadProfile);
   const [authMethod, setAuthMethod] = useState("password"); // password | register | otp | google
   const [authInput, setAuthInput] = useState({
@@ -542,10 +545,22 @@ export default function Profile({ dark, toggleTheme }) {
           </>
         )}
 
+        <div className="mf-card p-4 space-y-3">
+          <div>
+            <h3 className="text-sm font-bold text-[var(--mf-text)]">Visual Theme System (5 Modes)</h3>
+            <p className="text-[11px] text-[var(--mf-text-muted)] mt-0.5">
+              Choose the interface style that suits your environment — saved automatically across sessions.
+            </p>
+          </div>
+          <ThemeSwitcher variant="cards" />
+        </div>
+
         <div className="bg-white dark:bg-[#1C241F] border border-[#E5E0D4] dark:border-[#2A362E] rounded-3xl p-4 shadow-card">
           <h3 className="text-sm font-bold mb-3">Farming Tools & Shortcuts</h3>
           <div className="grid grid-cols-2 md:grid-cols-3 gap-2.5">
             {[
+              { label: "Mana AgriVerse 360", path: "/agriverse" },
+              { label: "Product Journey", path: "/journey" },
               { label: "Start Farming Wizard", path: "/start" },
               { label: "Farming Academy", path: "/academy" },
               { label: "My Multiple Farms", path: "/farm" },

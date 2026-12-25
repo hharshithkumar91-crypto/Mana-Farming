@@ -4,6 +4,7 @@ import { PageWrap, LiftCard, PressButton } from "../components/Motion.jsx";
 import { CATEGORIES as ALL_CATS, DEFAULT_LISTINGS, mergeCatalogListings } from "../data/products.js";
 import { api } from "../api.js";
 import { getProductImageFallback } from "../utils/productImages.js";
+import { useTheme } from "../themes/useTheme.js";
 
 const CATEGORIES = ALL_CATS.map((c) => c.id);
 const ORDER_STEPS = ["Confirmed", "Packed", "Shipped", "Out for Delivery", "Delivered"];
@@ -21,7 +22,8 @@ function Stars({ rating, count }) {
   );
 }
 
-export default function Market({ dark, toggleTheme }) {
+export default function Market() {
+  const { dark, toggleTheme } = useTheme();
   const locationState = useLocation().state;
   const navigate = useNavigate();
   const [tab, setTab] = useState("shop"); // shop | wishlist | orders
@@ -424,10 +426,10 @@ export default function Market({ dark, toggleTheme }) {
                     <LiftCard key={item.id} className="bg-white border border-[#E8E2D6] rounded-2xl overflow-hidden flex flex-col">
                       <div className="relative cursor-pointer" onClick={() => { setSelectedProduct(item); setDetailQty(item.minOrder || 1); }}>
                         <img src={item.img} alt={item.title} onError={(event) => { event.currentTarget.onerror = null; event.currentTarget.src = getProductImageFallback(item.category); }} className="w-full h-36 sm:h-40 object-cover" loading="lazy" />
-                        {item.verified ? (
+                        {item.sampleListing ? (
+                          <span className="absolute top-2 left-2 bg-[#FFF9E9]/95 text-[#72551B] text-[9px] font-bold px-2 py-0.5 rounded-md">Demo Product – Not a Real Offer</span>
+                        ) : item.verified ? (
                           <span className="absolute top-2 left-2 bg-[#15803D]/90 text-white text-[9px] font-bold font-heading px-2 py-0.5 rounded-md">✓ Seller verified</span>
-                        ) : item.sampleListing ? (
-                          <span className="absolute top-2 left-2 bg-[#FFF9E9]/95 text-[#72551B] text-[9px] font-bold px-2 py-0.5 rounded-md">Example listing</span>
                         ) : null}
                         <button
                           onClick={(e) => { e.stopPropagation(); toggleWishlist(item.id); }}
@@ -650,8 +652,8 @@ export default function Market({ dark, toggleTheme }) {
                 </div>
                 <h2 className="text-lg font-extrabold text-[#1A1A1A] font-heading mt-2">{selectedProduct.title}</h2>
                 <p className="text-xs text-[#6B7280] font-body mt-0.5">
-                  {selectedProduct.sampleListing ? "Example seller · " + (selectedProduct.location || "India") : <>Sold by <strong className="text-[#1A1A1A]">{selectedProduct.seller}</strong> ({selectedProduct.location || "Location not supplied"})</>}
-                  {selectedProduct.verified && " · ✓ Verified Seller"}
+                  {selectedProduct.sampleListing ? "Demo Product – Not a Real Offer · " + (selectedProduct.location || "India") : <>Sold by <strong className="text-[#1A1A1A]">{selectedProduct.seller}</strong> ({selectedProduct.location || "Location not supplied"})</>}
+                  {!selectedProduct.sampleListing && selectedProduct.verified && " · ✓ Verified Seller"}
                 </p>
               </div>
 
